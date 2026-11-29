@@ -73,6 +73,11 @@ TITLE_ONLY = <<~HTML
   <body>Synaplan documentation and release notes.</body></html>
 HTML
 
+BACKEND_404 = <<~HTML
+  <!doctype html><html><head><title>404 Not Found</title></head>
+  <body>The requested resource was not found.</body></html>
+HTML
+
 OTHER_PRODUCT = <<~HTML
   <!doctype html><html><head>
     <link rel="manifest" href="/site.webmanifest" />
@@ -99,6 +104,7 @@ cases = {
   "manifest and title" => [MANIFEST_ONLY, true],
   "title-only page" => [TITLE_ONLY, false],
   "other product" => [OTHER_PRODUCT, false],
+  "backend 404" => [BACKEND_404, false],
 }
 
 failures = cases.filter_map do |name, (body, expected)|
