@@ -17,6 +17,7 @@ Plugin.define do
     {
       :search => "body",
       :regexp => /<title[^>]*>\s*SeaweedFS Filer\b/i,
+      :version => /<title[^>]*>\s*SeaweedFS Filer\s+(?:[^\s]+\s+)?(\d+(?:\.\d+){1,2})\b/i,
       :name => "SeaweedFS Filer title",
     },
   ]

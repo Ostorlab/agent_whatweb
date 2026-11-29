@@ -91,6 +91,15 @@ if title_match
     failures << "generic storage title matched" if title_regexp.match?("<title>Storage dashboard</title>")
     failures << "body mention matched" if title_regexp.match?("<body>SeaweedFS is mentioned in a blog post.</body>")
   end
+
+  title_version = title_match[:version]
+  failures << "no title version regexp" if title_version.nil?
+  if title_version
+    extracted = title_version.match("<title>SeaweedFS Filer 30GB 4.45 abc</title>")
+    failures << "Filer title release was not extracted" if extracted.nil?
+    failures << "Filer title release was #{extracted[1].inspect}" if extracted && extracted[1] != "4.45"
+    failures << "generic storage title extracted a release" if title_version.match?("<title>Storage dashboard</title>")
+  end
 end
 
 begin
