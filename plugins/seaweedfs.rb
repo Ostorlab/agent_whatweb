@@ -10,6 +10,7 @@ Plugin.define do
   matches [
     {
       :search => "headers[server]",
+      :regexp => /SeaweedFS/i,
       :version => /SeaweedFS(?: Filer)?\s+(?:[^\s]+\s+)?(\d+(?:\.\d+){1,2})\b/i,
       :name => "SeaweedFS Server header release",
     },

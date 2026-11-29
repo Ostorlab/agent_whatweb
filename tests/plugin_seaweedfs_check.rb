@@ -51,6 +51,14 @@ failures << "no headers[server] match" if server_match.nil?
 failures << "no body title match" if title_match.nil?
 
 if server_match
+  product_regexp = server_match[:regexp]
+  failures << "no product regexp" if product_regexp.nil?
+  if product_regexp
+    failures << "SeaweedFS 30GB 4.45 did not match the product regexp" if product_regexp.match("SeaweedFS 30GB 4.45").nil?
+    failures << "nginx Server header matched the product regexp" if product_regexp.match?("nginx/1.27.0")
+    failures << "custom server matched the product regexp" if product_regexp.match?("MyCustomServer")
+  end
+
   regexp = server_match[:version]
   failures << "no version regexp" if regexp.nil?
 
