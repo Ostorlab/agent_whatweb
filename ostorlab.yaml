@@ -97,3 +97,11 @@ args:
    type: "boolean"
    description: "If the agent should start a whatweb mcp server."
    value: false
+ - name: "passive_fingerprinting"
+   type: "boolean"
+   description: "Send no request: fingerprint only the home page responses received as v3.capture.request_response, read from the message. The libraries keep the message's captured_at and period. Set in_selectors to v3.capture.request_response in the agent group to receive them."
+   value: false
+ - name: "report_vulnerabilities"
+   type: "boolean"
+   description: "Report each fingerprint found as an informational vulnerability."
+   value: true

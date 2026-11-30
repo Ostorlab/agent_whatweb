@@ -6,6 +6,7 @@ import io
 import ipaddress
 import json
 import logging
+import pathlib
 import re
 import subprocess
 import tempfile
@@ -25,6 +26,7 @@ from ostorlab.runtimes import definitions as runtime_definitions
 from rich import logging as rich_logging
 
 from agent import definitions
+from agent import received_responses
 from agent import whatweb_utils
 from agent.mcp_server import mcp_runner
 
@@ -104,6 +106,14 @@ class IPTarget(BaseTarget):
         return url
 
 
+@dataclasses.dataclass(frozen=True)
+class Fingerprint:
+    """A technology WhatWeb found, with the versions it found."""
+
+    library_name: str
+    versions: list[str | None]
+
+
 class AgentWhatWeb(
     agent.Agent, vuln_mixin.AgentReportVulnMixin, persist_mixin.AgentPersistMixin
 ):
@@ -120,6 +130,12 @@ class AgentWhatWeb(
         self._scope_domain_regex: str | None = self.args.get("scope_domain_regex")
         self._should_start_mcp_server: bool = self.args.get(
             "should_start_mcp_server", False
+        )
+        self._passive_fingerprinting: bool = self.args.get(
+            "passive_fingerprinting", False
+        )
+        self._report_vulnerabilities: bool = self.args.get(
+            "report_vulnerabilities", True
         )
 
     def start(self) -> None:
@@ -147,6 +163,10 @@ class AgentWhatWeb(
         if self._should_start_mcp_server is True:
             return
 
+        if self._passive_fingerprinting is True:
+            self._fingerprint_received_response(message)
+            return
+
         logger.info("processing message of selector : %s", message.selector)
         targets = self._prepare_targets(message)
         logger.info("Generated targets %s", targets)
@@ -163,6 +183,90 @@ class AgentWhatWeb(
                 logger.error("Error scanning target `%s`: %s", target, e)
             except subprocess.TimeoutExpired:
                 whatweb_utils.log_scan_timeout(target_url=target.target)
+
+    def _fingerprint_received_response(self, message: msg.Message) -> None:
+        """Fingerprints the home page response a message holds, without any request, and emits its libraries with
+        the message's capture time and period."""
+        if (
+            message.selector.startswith(received_responses.REQUEST_RESPONSE_SELECTOR)
+            is False
+        ):
+            logger.info(
+                "Passive fingerprinting sends no request: skipping the %s message.",
+                message.selector,
+            )
+            return
+        request = message.data.get("request", {})
+        url = str(request.get("url", ""))
+        if received_responses.is_home_page(url) is False:
+            logger.info("Skipping %s: only home pages are fingerprinted.", url)
+            return
+        target = self._get_target_from_url(url)
+        if target is None or self._is_name_in_scope(target.name) is False:
+            return
+        captured = received_responses.copied_fields(
+            message.data, received_responses.CAPTURE_FIELDS
+        )
+        period = received_responses.copied_fields(
+            message.data, received_responses.PERIOD_FIELDS
+        )
+        response = message.data.get("response")
+        if response is None:
+            self._emit_received_fingerprints(target, [], captured, period)
+            return
+        try:
+            fingerprints = self._fingerprint_response(response)
+        except subprocess.CalledProcessError as e:
+            logger.error("Error fingerprinting the response of `%s`: %s", url, e)
+            return
+        except subprocess.TimeoutExpired:
+            whatweb_utils.log_scan_timeout(target_url=url)
+            return
+        self._emit_received_fingerprints(target, fingerprints, captured, period)
+
+    def _fingerprint_response(self, response: dict[str, Any]) -> list[Fingerprint]:
+        """Runs WhatWeb on a response written to a file, so no request is sent, and reads the technologies found.
+
+        Raises:
+            subprocess.CalledProcessError: When WhatWeb failed.
+            subprocess.TimeoutExpired: When WhatWeb did not finish in time.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            response_file = pathlib.Path(directory) / "response.http"
+            output_file = pathlib.Path(directory) / "output.json"
+            response_file.write_bytes(received_responses.http_response(response))
+            self._run_whatweb(str(response_file), str(output_file))
+            if output_file.exists() is False:
+                return []
+            return self._parse_result(io.BytesIO(output_file.read_bytes()))
+
+    def _emit_received_fingerprints(
+        self,
+        target: DomainTarget,
+        fingerprints: list[Fingerprint],
+        captured: dict[str, str],
+        period: dict[str, str],
+    ) -> None:
+        """Emits the libraries of a received response with its capture time, the last with its period; one message
+        with only the site when none was found."""
+        messages: list[dict[str, Any]] = []
+        for fingerprint in fingerprints:
+            fingerprint_type = self._fingerprint_type(fingerprint.library_name)
+            versions = fingerprint.versions if len(fingerprint.versions) > 0 else [None]
+            for version in versions:
+                data = self._get_msg_data(
+                    target, fingerprint.library_name, version, fingerprint_type
+                )
+                messages.append({**data, **captured})
+                self._report_fingerprint(
+                    target, fingerprint.library_name, version, fingerprint_type
+                )
+        if len(messages) == 0:
+            site = {"name": target.name, "schema": target.schema, "port": target.port}
+            messages.append({**site, **captured})
+        messages[-1].update(period)
+        for data in messages:
+            self.emit(selector=definitions.DOMAIN_NAME_LIB_SELECTOR, data=data)
 
     def _prepare_targets(self, message: msg.Message) -> list[IPTarget | DomainTarget]:
         """Returns a list of target objects to be scanned."""
@@ -260,6 +364,12 @@ class AgentWhatWeb(
                 domain = extracted_domain.name
         if message.data.get("name") is not None:
             domain = message.data["name"]
+        return self._is_name_in_scope(domain)
+
+    def _is_name_in_scope(self, domain: str) -> bool:
+        """Check if a domain name is in the scan scope with a regular expression."""
+        if self._scope_domain_regex is None:
+            return True
         domain_in_scope = re.match(self._scope_domain_regex, domain)
         if domain_in_scope is None:
             logger.warning(
@@ -344,10 +454,19 @@ class AgentWhatWeb(
             output_file: The output file to save the scan result.
         """
         logger.info("Staring a new scan for %s .", target.name)
+        self._run_whatweb(target.target, output_file)
+
+    def _run_whatweb(self, scan_target: str, output_file: str) -> None:
+        """Runs WhatWeb on a URL, which it requests, or on a file holding an HTTP response, which it only reads.
+
+        Args:
+            scan_target: The URL or the path of the response file.
+            output_file: The output file to save the scan result.
+        """
         whatweb_command = [
             definitions.WHATWEB_PATH,
             f"--log-json-verbose={output_file}",
-            target.target,
+            scan_target,
         ]
         subprocess.run(
             whatweb_command,
@@ -359,13 +478,21 @@ class AgentWhatWeb(
     def _parse_emit_result(
         self, target: DomainTarget | IPTarget, output_file: io.BytesIO
     ) -> None:
-        """After the scan is done, parse the output json file into a dict of the scan findings."""
+        """After the scan is done, parse the output json file and emit the scan findings."""
+        for fingerprint in self._parse_result(output_file):
+            self._send_detected_fingerprints(
+                target, fingerprint.library_name, fingerprint.versions
+            )
+
+    def _parse_result(self, output_file: io.BytesIO) -> list[Fingerprint]:
+        """Parses the output json file of a scan into the technologies found, blacklisted plugins left out."""
+        fingerprints: list[Fingerprint] = []
         output_file.seek(0)
         try:
             # whatweb writes duplicate lines in some cases, breaking json. We process only the first line.
             file_contents = output_file.readlines()
             if file_contents is None or len(file_contents) == 0:
-                return
+                return fingerprints
 
             for file_content in file_contents:
                 results = json.loads(file_content)
@@ -381,7 +508,7 @@ class AgentWhatWeb(
                             # Discard blacklisted plugins.
                             if plugin not in definitions.BLACKLISTED_PLUGINS:
                                 values = list_plugin[1]
-                                versions = []
+                                versions: list[str | None] = []
                                 library_name = plugin
                                 for value in values:
                                     if "version" in value:
@@ -391,8 +518,10 @@ class AgentWhatWeb(
                                             versions.append(value["version"])
                                     if "string" in value:
                                         library_name = str(value["string"])
-                                self._send_detected_fingerprints(
-                                    target, library_name, versions
+                                fingerprints.append(
+                                    Fingerprint(
+                                        library_name=library_name, versions=versions
+                                    )
                                 )
                     else:
                         logger.warning("found result non list %s", result)
@@ -401,6 +530,7 @@ class AgentWhatWeb(
             logger.error(
                 "Exception while processing %s with message %s", output_file, e
             )
+        return fingerprints
 
     def _prepare_vulnerable_target_data(
         self, target: DomainTarget | IPTarget
@@ -444,79 +574,68 @@ class AgentWhatWeb(
             versions: The versions identified by WhatWeb scanner.
         """
         logger.info("Found fingerprint %s %s %s", target.name, library_name, versions)
-        fingerprint_type = (
-            definitions.FINGERPRINT_TYPE_MAP[library_name.lower()]
-            if (
-                library_name is not None
-                and library_name.lower() in definitions.FINGERPRINT_TYPE_MAP
-            )
-            else definitions.DEFAULT_FINGERPRINT_TYPE
+        fingerprint_type = self._fingerprint_type(library_name)
+        found_versions: list[str | None] = (
+            versions if versions is not None and len(versions) > 0 else [None]
         )
-
-        vulnerable_target_data = self._prepare_vulnerable_target_data(target)
-
-        if versions is not None and len(versions) > 0:
-            for version in versions:
-                msg_data = self._get_msg_data(
-                    target, library_name, version, fingerprint_type
-                )
-                if isinstance(target, DomainTarget):
-                    self.emit(
-                        selector=definitions.DOMAIN_NAME_LIB_SELECTOR, data=msg_data
-                    )
-                elif isinstance(target, IPTarget) and target.version == 4:
-                    self.emit(selector=definitions.IP_V4_LIB_SELECTOR, data=msg_data)
-                elif isinstance(target, IPTarget) and target.version == 6:
-                    self.emit(selector=definitions.IP_V6_LIB_SELECTOR, data=msg_data)
-
-                self.report_vulnerability(
-                    entry=kb.Entry(
-                        title=VULNZ_TITLE,
-                        risk_rating=VULNZ_ENTRY_RISK_RATING,
-                        short_description=VULNZ_SHORT_DESCRIPTION,
-                        description=VULNZ_DESCRIPTION,
-                        references={},
-                        security_issue=True,
-                        privacy_issue=False,
-                        has_public_exploit=False,
-                        targeted_by_malware=False,
-                        targeted_by_ransomware=False,
-                        targeted_by_nation_state=False,
-                    ),
-                    technical_detail=f"Found fingerprint `{library_name}`, version `{version!s}`, "
-                    f"of type `{fingerprint_type}` in target `{target.name}`",
-                    risk_rating=vuln_mixin.RiskRating.INFO,
-                    vulnerability_location=vulnerable_target_data,
-                )
-        else:
-            # No version is found.
-            msg_data = self._get_msg_data(target, library_name, None, fingerprint_type)
+        for version in found_versions:
+            msg_data = self._get_msg_data(
+                target, library_name, version, fingerprint_type
+            )
             if isinstance(target, DomainTarget):
                 self.emit(selector=definitions.DOMAIN_NAME_LIB_SELECTOR, data=msg_data)
             elif isinstance(target, IPTarget) and target.version == 4:
                 self.emit(selector=definitions.IP_V4_LIB_SELECTOR, data=msg_data)
             elif isinstance(target, IPTarget) and target.version == 6:
                 self.emit(selector=definitions.IP_V6_LIB_SELECTOR, data=msg_data)
+            self._report_fingerprint(target, library_name, version, fingerprint_type)
 
-            self.report_vulnerability(
-                entry=kb.Entry(
-                    title=VULNZ_TITLE,
-                    risk_rating=VULNZ_ENTRY_RISK_RATING,
-                    short_description=VULNZ_SHORT_DESCRIPTION,
-                    description=VULNZ_DESCRIPTION,
-                    references={},
-                    security_issue=True,
-                    privacy_issue=False,
-                    has_public_exploit=False,
-                    targeted_by_malware=False,
-                    targeted_by_ransomware=False,
-                    targeted_by_nation_state=False,
-                ),
-                technical_detail=f"Found fingerprint `{library_name}` of type "
-                f"`{fingerprint_type}` in target `{target.name}`",
-                risk_rating=vuln_mixin.RiskRating.INFO,
-                vulnerability_location=vulnerable_target_data,
+    def _fingerprint_type(self, library_name: str | None) -> str:
+        """The type of a library, `DEFAULT_FINGERPRINT_TYPE` for the ones not in `FINGERPRINT_TYPE_MAP`."""
+        if library_name is None:
+            return definitions.DEFAULT_FINGERPRINT_TYPE
+        return definitions.FINGERPRINT_TYPE_MAP.get(
+            library_name.lower(), definitions.DEFAULT_FINGERPRINT_TYPE
+        )
+
+    def _report_fingerprint(
+        self,
+        target: DomainTarget | IPTarget,
+        library_name: str | None,
+        version: str | None,
+        fingerprint_type: str,
+    ) -> None:
+        """Reports a fingerprint as an informational vulnerability, unless `report_vulnerabilities` is false."""
+        if self._report_vulnerabilities is False:
+            return
+        if version is not None:
+            technical_detail = (
+                f"Found fingerprint `{library_name}`, version `{version!s}`, "
+                f"of type `{fingerprint_type}` in target `{target.name}`"
             )
+        else:
+            technical_detail = (
+                f"Found fingerprint `{library_name}` of type "
+                f"`{fingerprint_type}` in target `{target.name}`"
+            )
+        self.report_vulnerability(
+            entry=kb.Entry(
+                title=VULNZ_TITLE,
+                risk_rating=VULNZ_ENTRY_RISK_RATING,
+                short_description=VULNZ_SHORT_DESCRIPTION,
+                description=VULNZ_DESCRIPTION,
+                references={},
+                security_issue=True,
+                privacy_issue=False,
+                has_public_exploit=False,
+                targeted_by_malware=False,
+                targeted_by_ransomware=False,
+                targeted_by_nation_state=False,
+            ),
+            technical_detail=technical_detail,
+            risk_rating=vuln_mixin.RiskRating.INFO,
+            vulnerability_location=self._prepare_vulnerable_target_data(target),
+        )
 
     def _get_msg_data(
         self,

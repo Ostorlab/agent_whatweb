@@ -1,4 +1,4 @@
-ostorlab[agent]
+ostorlab[agent]>=2.25.15
 rich
 fastmcp
 pydantic
