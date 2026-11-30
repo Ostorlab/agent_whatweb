@@ -337,11 +337,17 @@ class FakeWhatWeb:
         self._output = output
         self._targets: list[str] = []
         self._files: list[bytes] = []
+        self._options: list[list[str]] = []
 
     @property
     def targets(self) -> list[str]:
         """The URL or file each run was given."""
         return list(self._targets)
+
+    @property
+    def options(self) -> list[list[str]]:
+        """The options after the target of each run."""
+        return [list(options) for options in self._options]
 
     @property
     def files(self) -> list[bytes]:
@@ -354,6 +360,7 @@ class FakeWhatWeb:
         output_file = command[1].removeprefix("--log-json-verbose=")
         target = command[2]
         self._targets.append(target)
+        self._options.append(list(command[3:]))
         if pathlib.Path(target).is_file() is True:
             self._files.append(pathlib.Path(target).read_bytes())
         pathlib.Path(output_file).write_text(self._output + "\n")

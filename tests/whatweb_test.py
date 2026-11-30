@@ -994,6 +994,17 @@ def testWhatWebAgent_whenPassiveAndHomePageReceived_shouldFingerprintTheResponse
     )
 
 
+def testWhatWebAgent_whenPassiveAndHomePageReceived_shouldNotFollowRedirects(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    fake_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    del agent_mock
+    passive_whatweb_agent.process(conftest.archived_page())
+
+    assert fake_whatweb.options == [["--follow-redirect=never"]]
+
+
 def testWhatWebAgent_whenPassiveAndNothingFound_shouldEmitTheSiteWithTheCaptureAndPeriod(
     agent_mock: list[message.Message],
     passive_whatweb_agent: whatweb_agent.AgentWhatWeb,

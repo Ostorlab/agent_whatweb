@@ -235,7 +235,9 @@ class AgentWhatWeb(
             response_file = pathlib.Path(directory) / "response.http"
             output_file = pathlib.Path(directory) / "output.json"
             response_file.write_bytes(received_responses.http_response(response))
-            self._run_whatweb(str(response_file), str(output_file))
+            self._run_whatweb(
+                str(response_file), str(output_file), follow_redirects=False
+            )
             if output_file.exists() is False:
                 return []
             return self._parse_result(io.BytesIO(output_file.read_bytes()))
@@ -456,18 +458,23 @@ class AgentWhatWeb(
         logger.info("Staring a new scan for %s .", target.name)
         self._run_whatweb(target.target, output_file)
 
-    def _run_whatweb(self, scan_target: str, output_file: str) -> None:
+    def _run_whatweb(
+        self, scan_target: str, output_file: str, follow_redirects: bool = True
+    ) -> None:
         """Runs WhatWeb on a URL, which it requests, or on a file holding an HTTP response, which it only reads.
 
         Args:
             scan_target: The URL or the path of the response file.
             output_file: The output file to save the scan result.
+            follow_redirects: Whether WhatWeb requests the pages the target redirects to.
         """
         whatweb_command = [
             definitions.WHATWEB_PATH,
             f"--log-json-verbose={output_file}",
             scan_target,
         ]
+        if follow_redirects is False:
+            whatweb_command.append("--follow-redirect=never")
         subprocess.run(
             whatweb_command,
             cwd=definitions.WHATWEB_DIRECTORY,
