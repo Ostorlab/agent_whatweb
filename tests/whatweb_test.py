@@ -10,6 +10,7 @@ from ostorlab.agent.message import message
 from pytest_mock import plugin
 
 from agent import whatweb_agent
+from tests import conftest
 
 
 def testWhatWebAgent_withDomainMsgAndAllChecksEnabled_emitsFingerprints(
@@ -959,3 +960,140 @@ def testWhatWebAgent_whenWhatWebTimesOut_logsErrorAndContinues(
         in caplog.text
     )
     assert "with `./whatweb <url>` in the agent image." in caplog.text
+
+
+def testWhatWebAgent_whenPassiveAndHomePageReceived_shouldFingerprintTheResponseFileAndDateTheLibraries(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    fake_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    passive_whatweb_agent.process(conftest.archived_page())
+
+    assert len(fake_whatweb.targets) == 1
+    assert fake_whatweb.targets[0].startswith("http") is False
+    assert fake_whatweb.files == [
+        b"HTTP/1.1 200 OK\r\nserver: nginx\r\ncontent-type: text/html; charset=UTF-8\r\n\r\n"
+        + conftest.WORDPRESS_BODY
+    ]
+    assert [(msg.selector, msg.data.get("library_name")) for msg in agent_mock] == [
+        ("v3.fingerprint.domain_name.service.library", "nginx"),
+        ("v3.fingerprint.domain_name.service.library", "WordPress"),
+    ]
+    nginx, wordpress = (msg.data for msg in agent_mock)
+    assert (nginx["name"], nginx["schema"], nginx["port"]) == (
+        "wordpress.org",
+        "https",
+        443,
+    )
+    assert wordpress["library_version"] == "6.9"
+    assert nginx["captured_at"] == wordpress["captured_at"] == "2026-11-19T06:01:01Z"
+    assert "period_to" not in nginx
+    assert (wordpress["period_from"], wordpress["period_to"]) == (
+        "2026-10-18T05:34:47Z",
+        "2026-11-19T07:53:09Z",
+    )
+
+
+def testWhatWebAgent_whenPassiveAndHomePageReceived_shouldNotFollowRedirects(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    fake_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    del agent_mock
+    passive_whatweb_agent.process(conftest.archived_page())
+
+    assert fake_whatweb.options == [["--follow-redirect=never"]]
+
+
+def testWhatWebAgent_whenPassiveAndNothingFound_shouldEmitTheSiteWithTheCaptureAndPeriod(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    silent_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    passive_whatweb_agent.process(conftest.archived_page())
+
+    assert len(silent_whatweb.targets) == 1
+    assert [msg.data for msg in agent_mock] == [
+        {
+            "name": "wordpress.org",
+            "schema": "https",
+            "port": 443,
+            "captured_at": "2026-11-19T06:01:01Z",
+            "period_from": "2026-10-18T05:34:47Z",
+            "period_to": "2026-11-19T07:53:09Z",
+        }
+    ]
+
+
+def testWhatWebAgent_whenPassiveAndThePageHasNoResponse_shouldEmitThePeriodWithoutRunningWhatWeb(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    fake_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    passive_whatweb_agent.process(conftest.archived_page(with_response=False))
+
+    assert fake_whatweb.targets == []
+    assert [msg.data for msg in agent_mock] == [
+        {
+            "name": "wordpress.org",
+            "schema": "https",
+            "port": 443,
+            "period_from": "2026-10-18T05:34:47Z",
+            "period_to": "2026-11-19T07:53:09Z",
+        }
+    ]
+
+
+def testWhatWebAgent_whenPassiveAndRobotsTxtReceived_shouldSkipIt(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    fake_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    passive_whatweb_agent.process(
+        conftest.archived_page("https://wordpress.org/robots.txt")
+    )
+
+    assert fake_whatweb.targets == []
+    assert agent_mock == []
+
+
+def testWhatWebAgent_whenPassiveAndDomainReceived_shouldSendNoRequest(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    fake_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    passive_whatweb_agent.process(domain_msg)
+
+    assert fake_whatweb.targets == []
+    assert agent_mock == []
+
+
+def testWhatWebAgent_whenPassiveAndWhatWebTimesOut_shouldEmitNothing(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    mocker: plugin.MockerFixture,
+) -> None:
+    mocker.patch(
+        "subprocess.run",
+        side_effect=subprocess.TimeoutExpired(cmd="whatweb", timeout=300),
+    )
+
+    passive_whatweb_agent.process(conftest.archived_page())
+
+    assert agent_mock == []
+
+
+def testWhatWebAgent_whenReportVulnerabilitiesIsFalse_shouldEmitTheLibrariesOnly(
+    agent_mock: list[message.Message],
+    whatweb_agent_without_vulnerabilities: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    fake_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    whatweb_agent_without_vulnerabilities.process(domain_msg)
+
+    assert fake_whatweb.targets == ["https://ostorlab.co:443"]
+    assert [msg.selector for msg in agent_mock] == [
+        "v3.fingerprint.domain_name.service.library",
+        "v3.fingerprint.domain_name.service.library",
+    ]

@@ -76,5 +76,37 @@ git clone https://github.com/Ostorlab/agent_whatweb.git && cd agent_whatweb
 	  ```
 
 
+## Passive fingerprinting
+
+With `passive_fingerprinting` set to `true`, the agent sends no request. It fingerprints only the home page responses it
+receives as `v3.capture.request_response`, like the home pages Common Crawl captured in the past that the
+`crawl_history` agent sends to give a site's technologies a history. WhatWeb reads each response from a file and
+connects to nothing, so the technologies are those of the received page, not of the live site.
+
+- Each library keeps the message's `captured_at`; the last library of a response also carries its `period_from` and
+  `period_to`.
+- A response with no technology: one message with only the site, `captured_at` and the period.
+- A message without a response, for a period with no capture: one message with only the site and the period, without
+  running WhatWeb.
+
+The agent does not listen to `v3.capture.request_response` by default: set it in the agent group, with
+`accepted_agents` limited to the agent sending the pages, and `report_vulnerabilities` set to `false` when the
+fingerprints are not current findings.
+
+```yaml
+- key: agent/ostorlab/whatweb
+  in_selectors:
+    - v3.capture.request_response
+  accepted_agents:
+    - crawl_history
+  args:
+    - name: passive_fingerprinting
+      type: boolean
+      value: true
+    - name: report_vulnerabilities
+      type: boolean
+      value: false
+```
+
 ## License
 [Apache-2](./LICENSE)
