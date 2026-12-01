@@ -12,7 +12,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_praisonaiui_check.rb"
 
 
-def testPlugin_whenPraisonAIUILandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenPraisonAIUILandingOrLookalikes_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """Both aiui bootstrap identifiers identify the product; lookalikes do not."""
     result = subprocess.run(
         [
