@@ -55,6 +55,12 @@ NO_RELEASE = <<~HTML
   </head><body>Ghost</body></html>
 HTML
 
+PRERELEASE = <<~HTML
+  <!doctype html><html><head>
+  <meta name="generator" content="Ghost 5.0.0-beta.1">
+  </head><body>Ghost</body></html>
+HTML
+
 PROSE_LOOKALIKE = <<~HTML
   <!doctype html><html><head><title>Publishing</title></head>
   <body>We migrated from Ghost 6.76 last year.</body></html>
@@ -89,8 +95,12 @@ failures = []
 failures << "vulnerable landing did not match" unless matched?(body_patterns, VULNERABLE)
 failures << "fixed landing did not match" unless matched?(body_patterns, FIXED)
 failures << "version-less landing did not match" unless matched?(body_patterns, NO_RELEASE)
+failures << "pre-release landing did not match" unless matched?(body_patterns, PRERELEASE)
 failures << "vulnerable release not extracted" unless extracted_version(version_patterns, VULNERABLE) == "6.76"
 failures << "fixed release not extracted" unless extracted_version(version_patterns, FIXED) == "6.77"
+if extracted_version(version_patterns, PRERELEASE) != "5.0.0-beta.1"
+  failures << "pre-release version not extracted"
+end
 if matched?(body_patterns, PROSE_LOOKALIKE)
   failures << "prose lookalike matched"
 end

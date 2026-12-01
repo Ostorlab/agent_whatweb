@@ -23,8 +23,8 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => %r{<meta[^>]+name=["']generator["'][^>]+content=["']Ghost ([0-9]+\.[0-9]+(?:\.[0-9]+){0,2})["']}i,
-      :version => %r{<meta[^>]+name=["']generator["'][^>]+content=["']Ghost ([0-9]+\.[0-9]+(?:\.[0-9]+){0,2})["']}i,
+      :regexp => %r{<meta[^>]+name=["']generator["'][^>]+content=["']Ghost ([0-9]+\.[0-9]+(?:\.[0-9]+){0,2}(?:[-.][0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)["']}i,
+      :version => %r{<meta[^>]+name=["']generator["'][^>]+content=["']Ghost ([0-9]+\.[0-9]+(?:\.[0-9]+){0,2}(?:[-.][0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)["']}i,
       :name => "generator meta with release",
     },
     {
