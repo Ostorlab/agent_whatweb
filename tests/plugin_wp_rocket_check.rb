@@ -97,6 +97,9 @@ failures << "fixed landing did not match" unless matched?(body_patterns, FIXED)
 failures << "version-less landing did not match" unless matched?(body_patterns, NO_RELEASE)
 failures << "vulnerable release not extracted" unless extracted_version(version_patterns, VULNERABLE) == "3.24.1"
 failures << "fixed release not extracted" unless extracted_version(version_patterns, FIXED) == "3.24.2"
+if extracted_version(version_patterns, NO_RELEASE) != nil
+  failures << "version extracted from a version-less tag"
+end
 if extracted_version(version_patterns, DECOY_FIRST_RELEASE) != "3.24.1"
   failures << "release extracted from a generator tag without the feature marker"
 end
