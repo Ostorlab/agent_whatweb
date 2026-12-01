@@ -63,6 +63,8 @@ WRONG_PATH = '<!doctype html><html><head><script type="module" src="/assets/vite
 TEXT_MENTION = '<!doctype html><html><head><title>Docs</title></head><body><p>Use /@vite/client during development.</p></body></html>'
 PRODUCTION = '<!doctype html><html><head><script type="module" src="/assets/index-abc.js"></script></head><body></body></html>'
 NEXTJS = '<!doctype html><html><head><script src="/_next/static/chunks/main.js"></script></head><body></body></html>'
+DATA_ATTRIBUTES = '<script data-type="module" data-src="/@vite/client"></script>'
+COLON_SRC = '<script type="module" :src="/@vite/client"></script>'
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_vite_check.rb <plugins directory>"
 load File.join(plugins_directory, "vite.rb")
@@ -77,7 +79,7 @@ dot = ->(value) { value.match?(regexp) }
 
 [[REAL_LANDING, true], [BASE_PATH, true], [REORDERED, true], [SINGLE_QUOTES, true],
  [NO_TYPE, false], [WRONG_PATH, false], [TEXT_MENTION, false], [PRODUCTION, false],
- [NEXTJS, false]].each do |body, expected|
+ [NEXTJS, false], [DATA_ATTRIBUTES, false], [COLON_SRC, false]].each do |body, expected|
   actual = dot.call(body)
   abort "expected #{expected} for #{body[0, 80].inspect}, got #{actual}" if actual != expected
 end

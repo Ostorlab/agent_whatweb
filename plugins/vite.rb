@@ -10,7 +10,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /<script(?=[^>]*\btype=["']module["'])(?=[^>]*\bsrc=["'][^"']*\/@vite\/client["'])[^>]*>/i,
+      :regexp => /<script(?=[^>]*\stype=["']module["'])(?=[^>]*\ssrc=["'][^"']*\/@vite\/client["'])[^>]*>/i,
       :name => "Vite dev-server client module",
     },
   ]
