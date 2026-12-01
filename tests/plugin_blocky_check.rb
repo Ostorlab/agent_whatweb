@@ -99,11 +99,13 @@ cases = {
 
 failures = cases.filter_map do |name, (body, expected_match, expected_version)|
   matched = !body.scan(identity_regexp).empty?
+  version_matched = !body.scan(version_regexp).empty?
   extracted = body[version_regexp, 1]
   problems = []
   problems << "expected identity #{expected_match}, got #{matched}" if matched != expected_match
-  if matched && expected_match && expected_version
-    problems << "expected version #{expected_version}, got #{extracted.inspect}" if extracted != expected_version
+  problems << "expected version #{expected_version.inspect}, got #{extracted.inspect}" if extracted != expected_version
+  if expected_match == false && version_matched
+    problems << "version regexp matched a lookalike without the identity markers"
   end
   problems.empty? ? nil : "#{name}: #{problems.join(', ')}"
 end
