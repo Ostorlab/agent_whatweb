@@ -65,6 +65,13 @@ PROSE_LOOKALIKE = <<~HTML
   <body>WP Rocket 3.24.1 is a caching plugin.</body></html>
 HTML
 
+DECOY_FIRST_RELEASE = <<~HTML
+  <!doctype html><html><head>
+  <meta name="generator" content="WP Rocket 9.9.9" />
+  <meta name="generator" content="WP Rocket 3.24.1" data-wpr-features="wpr_mobile" />
+  </head><body>Example</body></html>
+HTML
+
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "wp_rocket.rb")
 plugin = Plugin.plugins.last
@@ -90,6 +97,9 @@ failures << "fixed landing did not match" unless matched?(body_patterns, FIXED)
 failures << "version-less landing did not match" unless matched?(body_patterns, NO_RELEASE)
 failures << "vulnerable release not extracted" unless extracted_version(version_patterns, VULNERABLE) == "3.24.1"
 failures << "fixed release not extracted" unless extracted_version(version_patterns, FIXED) == "3.24.2"
+if extracted_version(version_patterns, DECOY_FIRST_RELEASE) != "3.24.1"
+  failures << "release extracted from a generator tag without the feature marker"
+end
 if matched?(body_patterns, WORDPRESS_LOOKALIKE)
   failures << "WordPress generator lookalike matched"
 end

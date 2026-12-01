@@ -35,7 +35,7 @@ Plugin.define do
     {
       :search => "body",
       :regexp => %r{<meta[^>]+name=["']generator["'][^>]+content=["']WP Rocket ([0-9]+\.[0-9]+(?:\.[0-9]+){0,2})["'][^>]*data-wpr-features=}i,
-      :version => %r{<meta[^>]+name=["']generator["'][^>]+content=["']WP Rocket ([0-9]+\.[0-9]+(?:\.[0-9]+){0,2})["']}i,
+      :version => %r{<meta[^>]+name=["']generator["'][^>]+content=["']WP Rocket ([0-9]+\.[0-9]+(?:\.[0-9]+){0,2})["'][^>]*data-wpr-features=}i,
       :name => "generator meta with release",
     },
   ]
