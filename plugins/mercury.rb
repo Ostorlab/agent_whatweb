@@ -7,7 +7,8 @@
 # product's `--mercury-` theme variables; the 3.0.x login page keeps the stock
 # Jupyter login form with the Mercury title. Neither page exposes a release, so
 # version extraction is a gap; the companion CVE-2026-142241 rule reads the
-# contents-route behaviour itself.
+# contents-route behaviour itself. The 3.0.x login page predates the theme
+# variables, so the second match keys on the stock Jupyter login form instead.
 ##
 Plugin.define do
   name "Mercury"
