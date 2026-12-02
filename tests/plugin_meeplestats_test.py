@@ -12,7 +12,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_meeplestats_check.rb"
 
 
-def testPlugin_whenMeepleStatsLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenMeepleStatsLandingOrLookalikes_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """The title and manifest link identify MeepleStats; lookalikes do not."""
     result = subprocess.run(
         [
