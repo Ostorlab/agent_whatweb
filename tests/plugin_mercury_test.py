@@ -1,5 +1,7 @@
 """Behavioral tests for the Mercury plugin's landing and login markers."""
 
+from __future__ import annotations
+
 import pathlib
 import shutil
 import subprocess
