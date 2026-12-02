@@ -34,7 +34,7 @@ class Plugin
   end
 
   def respond_to_missing?(_name, _include_private = false)
-    ALLOWED.include?(name)
+    ALLOWED.include?(_name)
   end
 end
 
