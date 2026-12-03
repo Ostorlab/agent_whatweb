@@ -20,7 +20,7 @@
 # its version resource; this plugin performs no extra request.
 ##
 Plugin.define do
-  name "JetBrains TeamCity"
+  name "TeamCity"
   authors [
     "Ostorlab",
   ]
