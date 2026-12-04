@@ -5,6 +5,7 @@ landing-body regex is exercised without starting the WhatWeb runtime.
 """
 
 import pathlib
+import shutil
 import subprocess
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
@@ -13,6 +14,10 @@ CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_dgraph_check.rb"
 
 def testPlugin_whenDgraphAlphaLandingOrLookalikes_matchesOnlyTheProductMarker() -> None:
     """The Dgraph Alpha landing sentence identifies the product; lookalikes do not."""
+    assert shutil.which("ruby") is not None, (
+        "ruby is required to run plugin_dgraph_test.py; the Dgraph plugin "
+        "check is written in Ruby"
+    )
     result = subprocess.run(
         [
             "ruby",
