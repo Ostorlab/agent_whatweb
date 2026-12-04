@@ -5,7 +5,10 @@ header and browser-title regexes are exercised without starting WhatWeb.
 """
 
 import pathlib
+import shutil
 import subprocess
+
+import pytest
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_sabredav_check.rb"
@@ -13,6 +16,8 @@ CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_sabredav_check.rb"
 
 def testPlugin_whenSabreDAVResponseOrLookalikes_matchesOnlyTheProductMarkers() -> None:
     """The X-Sabre-Version header and browser title identify sabre/dav."""
+    if shutil.which("ruby") is None:
+        pytest.skip("ruby is not available in this test environment")
     result = subprocess.run(
         [
             "ruby",
