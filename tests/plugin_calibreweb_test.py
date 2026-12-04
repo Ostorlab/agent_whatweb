@@ -10,7 +10,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_calibreweb_check.rb"
 
 
-def testPlugin_whenCalibreWebLandingAndLoginOrLookalikes_matchesOnlyTheProduct() -> None:
+def testPlugin_whenCalibreWebLandingAndLoginOrLookalikes_matchesOnlyTheProduct() -> (
+    None
+):
     """The Calibre-Web title or navigation brand identifies it.
 
     CI installs Ruby via ruby/setup-ruby (see .github/workflows/pytest.yml), so
