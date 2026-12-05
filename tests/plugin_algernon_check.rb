@@ -66,6 +66,7 @@ failures << "slash header did not match" unless product_matched?(product_pattern
 failures << "vulnerable version not extracted" unless version_of(version_patterns, "Algernon 1.17.9") == "1.17.9"
 failures << "fixed version not extracted" unless version_of(version_patterns, "Algernon 1.17.10") == "1.17.10"
 failures << "slash version not extracted" unless version_of(version_patterns, "Algernon/1.18.0") == "1.18.0"
+failures << "two-part version not extracted" unless version_of(version_patterns, "Algernon 1.17") == "1.17"
 if product_matched?(product_patterns, "nginx/1.25.3")
   failures << "generic nginx header matched"
 end
