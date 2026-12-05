@@ -65,8 +65,8 @@ generic_headers = { "content-type" => "application/json" }
 title_only = '<html><head><title>悟空IM</title></head><body></body></html>'
 
 failures = []
-failures << "real body did not match" unless matches?(plugin, real_body, {})
 failures << "real header did not match" unless matches?(plugin, "", real_headers)
+failures << "body-only 401 matched" if matches?(plugin, real_body, {})
 failures << "generic 401 matched" if matches?(plugin, generic_body, generic_headers)
 failures << "title-only page matched" if matches?(plugin, title_only, {})
 failures << "empty page matched" if matches?(plugin, "", {})

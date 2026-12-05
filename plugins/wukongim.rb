@@ -17,7 +17,7 @@ Plugin.define do
     "Ostorlab",
   ]
   version "0.1"
-  description "Identifies WuKongIM, a self-hosted instant messaging server, from its manager 401 response: the exact 'Authorization header is required' JSON error and the wkhttp CORS header list ending in 'appid, noncestr, sign, timestamp'. The manager landing and the release are on protected or non-default paths, so version extraction is a gap."
+  description "Identifies WuKongIM, a self-hosted instant messaging server, from the wkhttp CORS header list ending in 'appid, noncestr, sign, timestamp' on its manager 401 response. The manager's 'Authorization header is required' JSON error is supporting context but is not matched on its own, because WhatWeb ORs every match entry and that sentence also appears in generic auth middleware. The manager landing and the release are on protected or non-default paths, so version extraction is a gap."
   website "https://github.com/WuKongIM/WuKongIM"
 
   matches [
@@ -25,11 +25,6 @@ Plugin.define do
       :search => "headers[access-control-allow-headers]",
       :regexp => /(?:^|,)\s*appid\s*,\s*noncestr\s*,\s*sign\s*,\s*timestamp\s*(?:,|$)/i,
       :name => "WuKongIM manager CORS header list",
-    },
-    {
-      :search => "body",
-      :regexp => /"error"\s*:\s*"Authorization header is required"/,
-      :name => "WuKongIM manager authentication error",
     },
   ]
 end
