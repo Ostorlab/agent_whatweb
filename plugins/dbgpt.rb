@@ -29,7 +29,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :regexp => /\A(?=.*<meta(?=[^>]*property=["']og:title["'])[^>]*content=["']DB-GPT["'])(?=.*alt=["']DB-GPT["'])(?=.*LOGO_1\.png)/mi,
+      :regexp => /\A(?=.*<meta(?=[^>]*name=["']description["'])[^>]*content=["']Revolutionizing Database Interactions with Private LLM Technology["'])(?=.*<meta(?=[^>]*property=["']og:title["'])[^>]*content=["']DB-GPT["'])(?=.*alt=["']DB-GPT["'])(?=.*LOGO_1\.png)/mi,
       :name => "DB-GPT og:title and landing branding",
     },
   ]
