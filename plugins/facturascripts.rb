@@ -2,9 +2,9 @@
 # and the login page; the release is emitted by the installer navbar. WhatWeb
 # compiles the :version regex as the matcher, so the release pattern repeats the
 # generator lookahead to require the product marker in the same body.
-GENERATOR_META = /<meta(?=[^>]*name=["']generator["'])[^>]*content=["']FacturaScripts["']/i
-RELEASE = /FacturaScripts\s+(\d{4}\.\d+(?:\.\d+)?)/i
-INSTALLER_RELEASE = /\A(?=.*#{GENERATOR_META.source}).*?#{RELEASE.source}/mi
+FACTURASCRIPTS_GENERATOR_META = /<meta(?=[^>]*name=["']generator["'])[^>]*content=["']FacturaScripts["']/i
+FACTURASCRIPTS_RELEASE = /FacturaScripts\s+(\d{4}\.\d+(?:\.\d+)?)/i
+FACTURASCRIPTS_INSTALLER_RELEASE = /\A(?=.*#{FACTURASCRIPTS_GENERATOR_META.source}).*?#{FACTURASCRIPTS_RELEASE.source}/mi
 
 Plugin.define do
   name "FacturaScripts"
@@ -18,13 +18,13 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => GENERATOR_META,
+      :regexp => FACTURASCRIPTS_GENERATOR_META,
       :name => "FacturaScripts generator meta",
     },
     {
       :search => "body",
-      :regexp => INSTALLER_RELEASE,
-      :version => INSTALLER_RELEASE,
+      :regexp => FACTURASCRIPTS_INSTALLER_RELEASE,
+      :version => FACTURASCRIPTS_INSTALLER_RELEASE,
       :name => "FacturaScripts release",
     },
   ]

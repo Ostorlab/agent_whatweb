@@ -81,7 +81,7 @@ HTML
 
 OTHER_GENERATOR = <<~HTML
   <!DOCTYPE html><html><head>
-  <meta name="generator" content="WordPress 7.1"/>
+  <meta name="generator" content="FacturaScripts Community Fork"/>
   </head><body>FacturaScripts 2026.1</body></html>
 HTML
 
@@ -112,7 +112,7 @@ cases = {
   "login without release" => [LOGIN, true, nil],
   "release string without the generator meta" => [VERSION_ONLY, false, nil],
   "generic generator with a FacturaScripts mention" => [GENERIC, false, nil],
-  "other generator with a FacturaScripts mention" => [OTHER_GENERATOR, false, nil],
+  "lookalike generator with a FacturaScripts prefix" => [OTHER_GENERATOR, false, nil],
   "reversed generator attributes" => [REVERSED_ATTRS, true, "2026.1"],
   "other product" => [OTHER_PRODUCT, false, nil],
 }
