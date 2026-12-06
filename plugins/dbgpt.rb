@@ -18,7 +18,7 @@ Plugin.define do
     "Ostorlab",
   ]
   version "0.1"
-  description "Identifies eosphoros-ai DB-GPT, the open-source AI data application, from its exported web console landing: the exact product description meta tag and the DB-GPT og:title, logo and LOGO_1.png branding. The landing carries no application release, so version extraction is a gap."
+  description "Identifies eosphoros-ai DB-GPT, the open-source AI data application, from its exported Next.js web console landing: the exact product description meta tag and the DB-GPT og:title, logo and LOGO_1.png branding. The landing carries no application release, so version extraction is a gap."
   website "https://github.com/eosphoros-ai/DB-GPT"
 
   matches [
