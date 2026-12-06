@@ -72,6 +72,19 @@ GENERIC = <<~HTML
   </head><body>FacturaScripts 2026.1</body></html>
 HTML
 
+REVERSED_ATTRS = <<~HTML
+  <!DOCTYPE html>
+  <html lang="en"><head>
+  <meta content="FacturaScripts" name="generator"/>
+  </head><body>FacturaScripts 2026.1</body></html>
+HTML
+
+OTHER_GENERATOR = <<~HTML
+  <!DOCTYPE html><html><head>
+  <meta name="generator" content="WordPress 7.1"/>
+  </head><body>FacturaScripts 2026.1</body></html>
+HTML
+
 OTHER_PRODUCT = "<!DOCTYPE html><html><head><title>Other accounting tool</title></head><body>Sign in</body></html>"
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_facturascripts_check.rb <plugins directory>"
@@ -99,6 +112,8 @@ cases = {
   "login without release" => [LOGIN, true, nil],
   "release string without the generator meta" => [VERSION_ONLY, false, nil],
   "generic generator with a FacturaScripts mention" => [GENERIC, false, nil],
+  "other generator with a FacturaScripts mention" => [OTHER_GENERATOR, false, nil],
+  "reversed generator attributes" => [REVERSED_ATTRS, true, "2026.1"],
   "other product" => [OTHER_PRODUCT, false, nil],
 }
 
