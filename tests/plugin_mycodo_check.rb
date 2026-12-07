@@ -65,9 +65,18 @@ unless regexps.empty? || versions.empty?
   failures << "other product meta matched" if regexps.any? { |regexp| regexp.match?(other) }
   failures << "generic page matched" if regexps.any? { |regexp| regexp.match?(generic) }
 
-  failures << "meta release not captured" unless versions.any? { |regexp| regexp.match(meta) }
-  failures << "apple release not captured" unless versions.any? { |regexp| regexp.match(apple) }
-  failures << "title release not captured" unless versions.any? { |regexp| regexp.match(title) }
+  {
+    "application-name" => [meta, "8.17.0"],
+    "apple-mobile-web-app-title" => [apple, "8.18.0"],
+    "title suffix" => [title, "8.17.0"],
+  }.each do |label, (landing, expected)|
+    match = versions.filter_map { |regexp| regexp.match(landing) }.first
+    if match.nil?
+      failures << "#{label} release not captured"
+    elsif match[1] != expected
+      failures << "#{label} captured #{match[1].inspect}, expected #{expected.inspect}"
+    end
+  end
 
   failures << "body-only mention captured a release" if versions.any? { |regexp| regexp.match(body_only) }
   failures << "other product captured a release" if versions.any? { |regexp| regexp.match(other) }
