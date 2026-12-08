@@ -47,25 +47,8 @@ match = plugin.matches.find { |candidate| candidate[:search] == "body" }
 failures = []
 failures << "no body match" if match.nil?
 
-REAL_INDEX = <<~HTML
-  <!DOCTYPE html>
-  <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-      <link rel="shortcut icon" type="image/ico" href="/favicon.ico" />
-      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-      <meta name="apple-mobile-web-app-title" content="Komodo" />
-      <link rel="manifest" href="/manifest.json" />
-      <title>Komodo</title>
-      <script type="module" crossorigin src="/assets/index-DQPS6L49.js"></script>
-    </head>
-    <body>
-      <div id="root"></div>
-    </body>
-  </html>
-HTML
+# Verbatim upstream ui/index.html at v2.3.4; provenance in fixtures/komodo_core/README.md.
+REAL_INDEX = File.read(File.join(__dir__, "fixtures/komodo_core/index-v2.3.4.html"))
 
 TITLE_ONLY = "<html><head><title>Komodo</title></head><body><div id=\"root\"></div></body></html>"
 NO_MANIFEST = REAL_INDEX.sub(/^\s*<link rel="manifest" href="\/manifest\.json" \/>\n/, "")
