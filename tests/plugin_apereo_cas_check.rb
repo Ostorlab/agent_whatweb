@@ -68,7 +68,7 @@ def cas_page(version)
     "<title>CAS - Central Authentication Service Login</title></head><body>" \
     "<form method=\"post\" id=\"fm1\" action=\"login\">" \
     "<input type=\"hidden\" name=\"execution\" value=\"e1s1\" /></form>" \
-    "<footer><a href=\"https://github.com/apereo/cas\">Apereo CAS</a>" \
+    "<footer id=\"casFooter\"><a href=\"https://github.com/apereo/cas\">Apereo CAS</a>" \
     "#{version_html}</footer></body></html>"
 end
 
@@ -80,6 +80,15 @@ NON_CAS_PAGE = "<html><head><title>Internal portal</title></head><body>" \
 GENERIC_VERSION_PAGE = "<html><head>" \
                        "<title>CAS - Central Authentication Service Login</title>" \
                        "</head><body><code class=\"version\">1.2.3</code></body></html>"
+
+REFERENCE_PAGE = '<html><title>SSO integration guide</title><body>' \
+                 '<a href="https://github.com/apereo/cas">Apereo CAS</a>' \
+                 '<code class="version">7.3.8.2</code></body></html>'
+DETACHED_VERSION_PAGE = cas_page(nil).sub('</body>', '<code class="version">7.3.8.2</code></body>')
+OTHER_FOOTER_VERSION_PAGE = cas_page(nil).sub('</body>', '<footer><code class="version">7.3.8.2</code></footer></body>')
+QUALIFIED_VERSION_PAGE = cas_page("7.3.8.2-SNAPSHOT")
+LONG_VERSION_PAGE = cas_page("7.3.8.2.1")
+CUSTOM_TITLE_PAGE = cas_page('7.3.9').sub('CAS - Central Authentication Service Login', 'University sign-in')
 
 failures = []
 failures << "vulnerable page did not match" unless product_matched?(product_patterns, VULNERABLE_PAGE)
@@ -94,6 +103,15 @@ end
 if version_of(version_patterns, GENERIC_VERSION_PAGE)
   failures << "generic version code extracted a CAS release"
 end
+
+failures << "qualified release was truncated" unless version_of(version_patterns, QUALIFIED_VERSION_PAGE).nil?
+failures << "long release was truncated" unless version_of(version_patterns, LONG_VERSION_PAGE).nil?
+failures << "reference link identified CAS" if product_matched?(product_patterns, REFERENCE_PAGE)
+failures << "reference link extracted a CAS release" unless version_of(version_patterns, REFERENCE_PAGE).nil?
+failures << "release outside CAS footer was extracted" unless version_of(version_patterns, DETACHED_VERSION_PAGE).nil?
+failures << "release in another footer was extracted" unless version_of(version_patterns, OTHER_FOOTER_VERSION_PAGE).nil?
+failures << "custom title lost CAS footer identity" unless product_matched?(product_patterns, CUSTOM_TITLE_PAGE)
+failures << "custom title lost CAS footer release" unless version_of(version_patterns, CUSTOM_TITLE_PAGE) == '7.3.9'
 
 if failures.empty?
   puts "Apereo CAS plugin markers OK"
