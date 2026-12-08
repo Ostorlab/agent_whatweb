@@ -7,9 +7,7 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_komodo_core_check.rb"
 
 
-def testPlugin_whenKomodoCoreLandingOrLookalikes_matchesOnlyTheProductMarkers() -> (
-    None
-):
+def testPlugin_whenKomodoCoreLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
     """The shipped index identifies Komodo Core; generic SPAs do not."""
     result = subprocess.run(
         [
