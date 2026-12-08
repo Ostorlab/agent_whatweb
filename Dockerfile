@@ -18,6 +18,11 @@ WORKDIR /WhatWeb
 # writing results, which crashes every scan thread and leaves the whatweb process spinning forever.
 RUN grep -rl 'JSON.fast_generate' lib whatweb | xargs -r sed -i 's/JSON\.fast_generate/JSON.generate/g' \
     && ! grep -rn 'fast_generate' lib whatweb
+# Ruby 4.0 ships openssl 4.0, which freezes OpenSSL::SSL::SSLContext::DEFAULT_PARAMS. WhatWeb mutates it in
+# lib/target.rb before every https request, so each https target fails with `can't modify frozen Hash`. The assignment
+# has no effect anyway: ExtendedHTTP (lib/extend-http.rb) builds its own SSLContext and never reads DEFAULT_PARAMS.
+RUN grep -rl 'SSLContext::DEFAULT_PARAMS\[:ciphers\]' lib whatweb | xargs -r sed -i '/SSLContext::DEFAULT_PARAMS\[:ciphers\]/d' \
+    && ! grep -rn 'DEFAULT_PARAMS\[:ciphers\]' lib whatweb
 COPY plugins/* /WhatWeb/plugins/
 RUN bundle install
 
