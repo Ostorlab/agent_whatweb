@@ -49,6 +49,9 @@ matches [
 
 ]
 
+# The 3.x login page does not render the release; keep the version matches
+# above for the older welcome pages.
+
 # An aggressive plugin could get the build details and GeoTools version from:
 # ./web/?wicket:bookmarkablePage=:org.geoserver.web.AboutGeoServerPage
 
