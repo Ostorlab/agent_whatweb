@@ -44,7 +44,7 @@ matches [
 # 3.x login landing: the GeoServer Wicket resource path and Spring
 # security form are product-specific and survive the themed login page.
 { :text=>'org.geoserver.web.GeoServerBasePage/favicon-ver-' },
-{ :regexp=>/<form[^>]*action=["'][^"']*\/geoserver\/j_spring_security_check["'][^>]*class=["'][^"']*gs-login-form["']/i },
+{ :regexp=>/<form(?=[^>]*gs-login-form)(?=[^>]*action=["'][^"']*\/geoserver\/j_spring_security_check["'])[^>]*>/i },
 { :regexp=>/<title>GeoServer: Welcome<\/title>[\s\S]{0,40000}?org\.geoserver\.web\.GeoServerBasePage\/favicon-ver-/i },
 
 ]

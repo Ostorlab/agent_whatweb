@@ -59,10 +59,38 @@ real_landing = <<~HTML
   </form></body></html>
 HTML
 
+# Wicket may render the form attributes in a different order.
+real_landing_class_first = <<~HTML
+  <html><head><title>GeoServer: Welcome</title>
+  <link href="./wicket/resource/org.geoserver.web.GeoServerBasePage/favicon-ver-CD7C91844A87FE589C62DFE238A2ACA7.ico" rel="shortcut icon"/>
+  </head><body>
+  <form class="gs-login-form" method="post" action="http://127.0.0.1:8081/geoserver/j_spring_security_check">
+  </form></body></html>
+HTML
+
+# Preserved upstream matches: the 2.x welcome favicon and redirect page.
+legacy_welcome = <<~HTML
+  <html><head>
+  <link rel="shortcut icon" href="resources/org.geoserver.web.GeoServerBasePage/favicon.ico"/>
+  </head><body></body></html>
+HTML
+
+legacy_redirect = <<~HTML
+  <html><body>
+  <p><b>Redirecting to the actual home page.</b></p>
+  <p>If you're stuck here, it means you don't have javascript
+  enabled. Javascript is required to actually use the GeoServer admin console.</p>
+  </body>
+</html>
+HTML
+
 title_only = "<html><head><title>GeoServer: Welcome</title></head><body>Welcome</body></html>"
-other_product = '<html><head><title>Acme Login</title></head><body><form method="post" action="/acme/j_spring_security_check" class="gs-login-form"></form></body></html>'
+other_product = '<html><head><title>Acme Login</title></head><body><form class="gs-login-form" method="post" action="/acme/j_spring_security_check"></form></body></html>'
 
 abort "real GeoServer 3.x landing did not match" unless matches?(plugin, real_landing)
+abort "class-first GeoServer 3.x landing did not match" unless matches?(plugin, real_landing_class_first)
+abort "legacy GeoServer welcome page did not match" unless matches?(plugin, legacy_welcome)
+abort "legacy GeoServer redirect page did not match" unless matches?(plugin, legacy_redirect)
 abort "title-only lookalike matched" if matches?(plugin, title_only)
 abort "other-product login matched" if matches?(plugin, other_product)
 
