@@ -47,8 +47,14 @@ jobs:
         # Match the runtime compatibility patches in the Dockerfile.
         find "$RUNNER_TEMP/WhatWeb/lib" -type f -name '*.rb' -exec sed -i 's/JSON\.fast_generate/JSON.generate/g' {} +
         sed -i '/SSLContext::DEFAULT_PARAMS\[:ciphers\]/d' "$RUNNER_TEMP/WhatWeb/lib/target.rb"
-        ! grep -rn 'fast_generate' "$RUNNER_TEMP/WhatWeb/lib" "$RUNNER_TEMP/WhatWeb/whatweb"
-        ! grep -rn 'DEFAULT_PARAMS\[:ciphers\]' "$RUNNER_TEMP/WhatWeb/lib" "$RUNNER_TEMP/WhatWeb/whatweb"
+        if grep -rn 'fast_generate' "$RUNNER_TEMP/WhatWeb/lib" "$RUNNER_TEMP/WhatWeb/whatweb"; then
+          echo 'JSON.fast_generate patch is not effective' >&2
+          exit 1
+        fi
+        if grep -rn 'DEFAULT_PARAMS\[:ciphers\]' "$RUNNER_TEMP/WhatWeb/lib" "$RUNNER_TEMP/WhatWeb/whatweb"; then
+          echo 'SSL cipher patch is not effective' >&2
+          exit 1
+        fi
         cp plugins/kiwifs.rb "$RUNNER_TEMP/WhatWeb/plugins/"
         echo "WHATWEB_BINARY=$RUNNER_TEMP/WhatWeb/whatweb" >> "$GITHUB_ENV"
     - name: Install UV
