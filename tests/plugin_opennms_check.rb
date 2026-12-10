@@ -69,6 +69,17 @@ TITLE_ONLY = "<!doctype html><html><head><title>OpenNMS Web Console</title></hea
 HORIZON_ONLY = "<!doctype html><html><head><title>Status</title></head><body><img src=\"images/opennms_horizon_title.svg\" /></body></html>"
 FORM_ONLY = "<!doctype html><html><head><title>Login</title></head><body><form action=\"j_spring_security_check\"></form></body></html>"
 OTHER_PRODUCT = "<!doctype html><html><head><title>Other console</title></head><body>OpenNMS is mentioned in prose only.</body></html>"
+LEGACY = <<~HTML
+  <!doctype html>
+  <html><head><title>OpenNMS Web Console</title></head>
+  <body>
+    <h1 id="headerlogo"><a href="index.jsp"><img src="images/logo.png" alt="OpenNMS Web Console Home"/></a></h1>
+    <p><input type="checkbox" name="_spring_security_remember_me"> Don't ask for my password for two weeks</p>
+    <p>
+      OpenNMS <a href="support/about.jsp">Copyright</a> &copy; 2002-2012
+    </p>
+  </body></html>
+HTML
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_opennms_check.rb <plugins directory>"
 load File.join(plugins_directory, "opennms.rb")
@@ -93,8 +104,14 @@ failures = cases.filter_map do |name, (body, expected)|
   "#{name}: expected #{expected}, got #{actual}" if actual != expected
 end
 
+legacy_matches = plugin.matches.reject { |match| match[:search] == "body" }
+legacy_regexps = legacy_matches.filter_map { |match| Regexp.new(match[:regexp]) if match[:regexp] }
+legacy_strings = legacy_matches.filter_map { |match| [Regexp.new(match[:string]), match[:offset]] if match[:string] }
+failures << "legacy header/remember-me: expected a match" unless legacy_regexps.any? { |regexp| !LEGACY.scan(regexp).empty? }
+failures << "legacy copyright year: expected 2012" unless legacy_strings.any? { |regexp, offset| LEGACY.scan(regexp).any? { |captures| captures[offset] == "2012" } }
+
 if failures.empty?
-  puts "plugin_opennms_check: all #{cases.length} cases passed"
+  puts "plugin_opennms_check: all #{cases.length} cases and the legacy rules passed"
 else
   warn failures.join("\n")
   exit 1
