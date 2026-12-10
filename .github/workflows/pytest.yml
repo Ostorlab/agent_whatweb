@@ -38,10 +38,17 @@ jobs:
     - name: Install the WhatWeb runtime for plugin integration checks
       run: |
         gem install --no-document addressable json ipaddr getoptlong resolv-replace
-        git clone --depth 1 https://github.com/urbanadventurer/WhatWeb.git "$RUNNER_TEMP/WhatWeb"
+        task_whatweb_revision="$(sed -n 's/^ARG WHATWEB_REVISION=//p' Dockerfile)"
+        test -n "$task_whatweb_revision"
+        git init "$RUNNER_TEMP/WhatWeb"
+        git -C "$RUNNER_TEMP/WhatWeb" remote add origin https://github.com/urbanadventurer/WhatWeb.git
+        git -C "$RUNNER_TEMP/WhatWeb" fetch --depth 1 origin "$task_whatweb_revision"
+        git -C "$RUNNER_TEMP/WhatWeb" checkout --detach FETCH_HEAD
         # Match the runtime compatibility patches in the Dockerfile.
         find "$RUNNER_TEMP/WhatWeb/lib" -type f -name '*.rb' -exec sed -i 's/JSON\.fast_generate/JSON.generate/g' {} +
         sed -i '/SSLContext::DEFAULT_PARAMS\[:ciphers\]/d' "$RUNNER_TEMP/WhatWeb/lib/target.rb"
+        ! grep -rn 'fast_generate' "$RUNNER_TEMP/WhatWeb/lib" "$RUNNER_TEMP/WhatWeb/whatweb"
+        ! grep -rn 'DEFAULT_PARAMS\[:ciphers\]' "$RUNNER_TEMP/WhatWeb/lib" "$RUNNER_TEMP/WhatWeb/whatweb"
         cp plugins/kiwifs.rb "$RUNNER_TEMP/WhatWeb/plugins/"
         echo "WHATWEB_BINARY=$RUNNER_TEMP/WhatWeb/whatweb" >> "$GITHUB_ENV"
     - name: Install UV

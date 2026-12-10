@@ -12,7 +12,9 @@ RUN pip install --prefix=/install -r /requirement.txt
 FROM base
 RUN apk update && apk add --virtual build-dependencies build-base ruby ruby-dev git yaml-dev
 RUN gem install bundler getoptlong resolv-replace
-RUN git clone https://github.com/urbanadventurer/WhatWeb.git
+ARG WHATWEB_REVISION=d279d93042d034f3fd29d5a893d44ccc0595d3f8
+RUN git clone https://github.com/urbanadventurer/WhatWeb.git \
+    && git -C WhatWeb checkout --detach "$WHATWEB_REVISION"
 WORKDIR /WhatWeb
 # JSON.fast_generate was removed from the json gem shipped with recent Ruby (3.4.x). WhatWeb still calls it when
 # writing results, which crashes every scan thread and leaves the whatweb process spinning forever.

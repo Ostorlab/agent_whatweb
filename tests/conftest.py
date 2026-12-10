@@ -2,7 +2,6 @@
 
 import json
 import pathlib
-import random
 from collections.abc import Sequence
 from typing import Any
 
@@ -113,7 +112,7 @@ def whatweb_test_agent(
             bus_url="NA",
             bus_exchange_topic="NA",
             redis_url="redis://redis",
-            healthcheck_port=random.randint(4000, 5000),
+            healthcheck_port=0,
             args=[
                 definitions.Arg(
                     name="schema", type="string", value=json.dumps("https").encode()
@@ -165,7 +164,7 @@ def test_agent() -> whatweb_agent.AgentWhatWeb:
             bus_exchange_topic="NA",
             redis_url="redis://redis",
             args=[],
-            healthcheck_port=random.randint(4000, 5000),
+            healthcheck_port=0,
         )
         return whatweb_agent.AgentWhatWeb(agent_definition, agent_settings)
 
@@ -227,7 +226,7 @@ def whatweb_agent_with_mcp_server(
             bus_url="NA",
             bus_exchange_topic="NA",
             redis_url="redis://redis",
-            healthcheck_port=random.randint(4000, 5000),
+            healthcheck_port=0,
             args=[
                 definitions.Arg(
                     name="should_start_mcp_server",
@@ -266,7 +265,7 @@ def _whatweb_agent(args: Sequence[tuple[str, str, Any]]) -> whatweb_agent.AgentW
             bus_url="NA",
             bus_exchange_topic="NA",
             redis_url="redis://redis",
-            healthcheck_port=random.randint(4000, 5000),
+            healthcheck_port=0,
             args=[
                 definitions.Arg(
                     name=name, type=arg_type, value=json.dumps(value).encode()
