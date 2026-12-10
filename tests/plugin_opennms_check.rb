@@ -60,6 +60,9 @@ VULNERABLE = <<~HTML
   </html>
 HTML
 
+# The fixed release ships the same login page: the CVE-2026-149771 rule reads
+# the anonymous Jolokia behaviour, not the page, so the fingerprint must match
+# both the vulnerable and fixed landings. Keep the fixture equal on purpose.
 FIXED = VULNERABLE
 
 TITLE_ONLY = "<!doctype html><html><head><title>OpenNMS Web Console</title></head><body>OpenNMS docs.</body></html>"
