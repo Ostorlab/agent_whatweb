@@ -22,15 +22,23 @@ Plugin.define do
   description "Identifies MagnusBilling, the open-source VoIP billing and management platform, from its single-page landing: the exact MagnusBilling title together with the shipped resources/init.css or resources/images/logo.ico asset. The landing carries no application release, so version extraction is a gap."
   website "https://github.com/magnussolution/magnusbilling"
 
+  # Keep every pattern linear and bounded: WhatWeb runs every plugin regex on
+  # every page, and an unbounded [\s\S]* lookahead backtracks on non-ASCII
+  # pages. The shipped landing keeps these markers within a few KiB.
   matches [
     {
       :search => "body",
-      :regexp => /\A(?=[\s\S]*<title[^>]*>\s*MagnusBilling\s*<\/title>)(?=[\s\S]*resources\/(?:init\.css|images\/logo\.ico))/i,
+      :regexp => /<title[^>]*>\s*MagnusBilling\s*<\/title>.{0,8192}?resources\/(?:init\.css|images\/logo\.ico)/im,
       :name => "MagnusBilling title and shipped resource",
     },
     {
       :search => "body",
-      :regexp => /\A(?=[\s\S]*<title[^>]*>\s*MagnusBilling\s*<\/title>)(?=[\s\S]*id=["']name-system["'])/i,
+      :regexp => /resources\/(?:init\.css|images\/logo\.ico).{0,8192}?<title[^>]*>\s*MagnusBilling\s*<\/title>/im,
+      :name => "MagnusBilling shipped resource and title",
+    },
+    {
+      :search => "body",
+      :regexp => /<title[^>]*>\s*MagnusBilling\s*<\/title>.{0,8192}?id=["']name-system["']/im,
       :name => "MagnusBilling title and loading shell",
     },
   ]
