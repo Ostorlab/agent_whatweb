@@ -35,6 +35,15 @@ jobs:
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: "3.4"
+    - name: Install the WhatWeb runtime for plugin integration checks
+      run: |
+        gem install --no-document addressable json ipaddr getoptlong resolv-replace
+        git clone --depth 1 https://github.com/urbanadventurer/WhatWeb.git "$RUNNER_TEMP/WhatWeb"
+        # Match the runtime compatibility patches in the Dockerfile.
+        find "$RUNNER_TEMP/WhatWeb/lib" -type f -name '*.rb' -exec sed -i 's/JSON\.fast_generate/JSON.generate/g' {} +
+        sed -i '/SSLContext::DEFAULT_PARAMS\[:ciphers\]/d' "$RUNNER_TEMP/WhatWeb/lib/target.rb"
+        cp plugins/kiwifs.rb "$RUNNER_TEMP/WhatWeb/plugins/"
+        echo "WHATWEB_BINARY=$RUNNER_TEMP/WhatWeb/whatweb" >> "$GITHUB_ENV"
     - name: Install UV
       run: |
         python -m pip install --upgrade pip
