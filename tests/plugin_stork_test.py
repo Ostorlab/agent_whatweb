@@ -6,7 +6,10 @@ runtime.
 """
 
 import pathlib
+import shutil
 import subprocess
+
+import pytest
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_stork_check.rb"
@@ -14,6 +17,8 @@ CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_stork_check.rb"
 
 def testPlugin_whenStorkLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
     """The Stork title plus Angular entry points identify it; lookalikes do not."""
+    if shutil.which("ruby") is None:
+        pytest.skip("ruby interpreter not available")
     result = subprocess.run(
         [
             "ruby",
