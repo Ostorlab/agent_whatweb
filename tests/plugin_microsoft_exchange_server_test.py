@@ -4,7 +4,9 @@ import pathlib
 import subprocess
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
-CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_microsoft_exchange_server_check.rb"
+CHECK_SCRIPT = (
+    pathlib.Path(__file__).parent / "plugin_microsoft_exchange_server_check.rb"
+)
 
 
 def testPlugin_whenShippedExchangeBuildHeadersOrLookalikes_matchesOnlyExchangeBuilds() -> (
