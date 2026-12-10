@@ -10,7 +10,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /OpenL\s+Studio[\s\S]*?OpenL[\s-]+Tablets/i,
+      :regexp => /<title[^>]*>\s*OpenL\s+Studio\s*<\/title>[\s\S]*?OpenL[\s-]+Tablets/i,
       :name => "OpenL Studio landing",
     },
   ]

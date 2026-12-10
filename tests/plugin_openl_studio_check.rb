@@ -70,6 +70,12 @@ if match
     failures << "product-only lookalike matched" if regexp.match?(
       "<title>Rules engine</title><body>OpenL Tablets</body>"
     )
+    failures << "article mentioning both products matched" if regexp.match?(
+      "<title>Rules engine comparison</title><body>OpenL Studio is part of OpenL Tablets.</body>"
+    )
+    failures << "non-product title matched" if regexp.match?(
+      "<title>OpenL Studio tutorial</title><body>OpenL Tablets</body>"
+    )
     failures << "other product matched" if regexp.match?(
       "<title>Other app</title><body>hello</body>"
     )
