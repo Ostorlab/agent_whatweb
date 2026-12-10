@@ -17,6 +17,8 @@
 # aggression) and makes no extra request. Exchange 2019 and Subscription
 # Edition share the 15.2 branch, so the version is reported as observed rather
 # than interpreted.
+# This plugin deliberately covers Exchange 2013 and later; Exchange 2010
+# remains outside the canonical plugin scope.
 ##
 Plugin.define do
   name "Microsoft Exchange Server"
@@ -24,18 +26,16 @@ Plugin.define do
     "Ostorlab",
   ]
   version "0.1"
-  description "Microsoft Exchange Server. The Outlook Web App virtual directory publishes the server build in the X-OWA-Version response header, which identifies the product and the observed release for the asset inventory and vulnerable-component matching."
+  description "Microsoft Exchange Server 2013 and later. The Outlook Web App virtual directory publishes the server build in the X-OWA-Version response header, which identifies the product and the observed release for the asset inventory and vulnerable-component matching."
   website "https://learn.microsoft.com/exchange/"
 
+  build_pattern = /\A\s*(15\.(?:0|1|2)\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4}))\s*\z/
   matches [
     {
       :search => "headers[x-owa-version]",
-      :regexp => /\A\s*15\.(?:0|1|2)\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})\s*\z/,
+      :regexp => build_pattern,
+      :version => build_pattern,
       :name => "X-OWA-Version Exchange build header",
-    },
-    {
-      :search => "headers[x-owa-version]",
-      :version => /\A\s*(15\.(?:0|1|2)\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4}))\s*\z/,
     },
   ]
 end

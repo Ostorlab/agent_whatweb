@@ -105,7 +105,7 @@ check_product(plugin.matches, headers_with(" 15.2.2562.58 "), "15.2.2562.58", "h
   ["qualified build", "15.2.2562.57 (internal)"],
   ["folded duplicate", "15.2.2562.57, 15.2.2562.58"],
   ["three-part build", "15.2.2562"],
-  ["non-Exchange major", "14.0.1497.2"],
+  ["Exchange 2010 outside the supported scope", "14.0.1497.2"],
   ["empty value", ""],
 ].each do |label, value|
   headers = headers_with(value)

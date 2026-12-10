@@ -28,15 +28,13 @@ Plugin.define do
   description "Microsoft SharePoint Server. The MicrosoftSharePointTeamServices response header publishes the server build, which identifies the product and the observed release for the asset inventory and vulnerable-component matching."
   website "https://learn.microsoft.com/sharepoint/"
 
+  build_pattern = /\A\s*((?:12|14|15|16)\.0\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4}))\s*\z/
   matches [
     {
       :search => "headers[microsoftsharepointteamservices]",
-      :regexp => /\A\s*(?:12|14|15|16)\.0\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})\s*\z/,
+      :regexp => build_pattern,
+      :version => build_pattern,
       :name => "MicrosoftSharePointTeamServices SharePoint build header",
-    },
-    {
-      :search => "headers[microsoftsharepointteamservices]",
-      :version => /\A\s*((?:12|14|15|16)\.0\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4}))\s*\z/,
     },
   ]
 end
