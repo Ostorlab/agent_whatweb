@@ -63,6 +63,9 @@ if match
     failures << "JSF landing did not match" unless regexp.match?(jsf_landing)
     failures << "SPA landing did not match" unless regexp.match?(spa_landing)
     failures << "hyphenated product did not match" unless regexp.match?(hyphenated)
+    failures << "marker-before-title landing did not match" unless regexp.match?(
+      '<meta name="description" content="OpenL Tablets rules"><title>OpenL Studio</title>'
+    )
 
     failures << "title-only lookalike matched" if regexp.match?(
       "<title>OpenL Studio</title><body>Welcome</body>"
