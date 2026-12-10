@@ -55,7 +55,7 @@ jobs:
           echo 'SSL cipher patch is not effective' >&2
           exit 1
         fi
-        cp plugins/kiwifs.rb "$RUNNER_TEMP/WhatWeb/plugins/"
+        cp plugins/* "$RUNNER_TEMP/WhatWeb/plugins/"
         echo "WHATWEB_BINARY=$RUNNER_TEMP/WhatWeb/whatweb" >> "$GITHUB_ENV"
     - name: Install UV
       run: |
