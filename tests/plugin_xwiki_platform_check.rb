@@ -90,6 +90,23 @@ failures << "modern fixed page did not match" if text_regexps.none? { |r| MODERN
 failures << "data-attribute-only page did not match" if text_regexps.none? { |r| DATA_ONLY.match?(r) }
 failures << "lookalike matched" if text_regexps.any? { |r| LOOKALIKE.match?(r) }
 
+data_marker = text_matches.find { |match| match[:name] == "XWiki Platform page data attributes" }
+licence_marker = text_matches.find { |match| match[:name] == "XWiki Platform licence footer" }
+if data_marker.nil?
+  failures << "data-attribute marker is missing"
+else
+  data_regexp = Regexp.new(data_marker[:regexp])
+  failures << "data-attribute marker did not match modern page" unless MODERN_VULNERABLE.match?(data_regexp)
+  failures << "data-attribute marker did not match data-only page" unless DATA_ONLY.match?(data_regexp)
+end
+if licence_marker.nil?
+  failures << "licence-footer marker is missing"
+else
+  licence_regexp = Regexp.new(licence_marker[:regexp])
+  failures << "licence-footer marker did not match modern page" unless MODERN_VULNERABLE.match?(licence_regexp)
+  failures << "licence-footer marker did not match legacy page" unless LEGACY.match?(licence_regexp)
+end
+
 vulnerable_version = version_for(version_matches, MODERN_VULNERABLE)
 fixed_version = version_for(version_matches, MODERN_FIXED)
 legacy_version = version_for(version_matches, LEGACY)
