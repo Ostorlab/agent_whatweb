@@ -46,7 +46,7 @@ VULNERABLE = <<~HTML
       <title>XX-Net</title>
       <link rel="icon" href='/img/XX-Net/favicon.ico'>
   </head>
-  <body><div id="version_on_logo"></div></body>
+  <body><div id="version_on_logo">5.16.7</div></body>
   </html>
 HTML
 
