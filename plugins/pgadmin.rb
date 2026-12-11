@@ -18,7 +18,7 @@ Plugin.define do
     "Ostorlab",
   ]
   version "0.1"
-  description "Identifies the pgAdmin 4 login page from its product title and the pgadmin_commons.js asset. The page carries an integer cache-buster, not the marketing release, so version extraction is a gap."
+  description "Identifies the pgAdmin 4 login page (served with a 401 at the root or a mount prefix) from its product title and the pgadmin_commons.js asset. The page carries an integer cache-buster, not the marketing release, so version extraction is a gap."
   website "https://www.pgadmin.org/"
 
   matches [
