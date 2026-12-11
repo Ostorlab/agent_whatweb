@@ -120,10 +120,18 @@ end
 
 # Exercise the same upstream runtime and plugin installation as the Dockerfile in CI.
 if ENV.key?("WHATWEB_BINARY")
+  require "fileutils"
   require "json"
   require "open3"
   require "socket"
   require "tmpdir"
+
+  # The Dockerfile copies the plugins into WhatWeb at image build. The host
+  # pytest workflow installs a WhatWeb checkout without this new plugin, so
+  # install it next to the configured binary before the runtime check.
+  whatweb_root = File.dirname(ENV.fetch("WHATWEB_BINARY"))
+  FileUtils.cp(File.join(plugins_directory, "ignition.rb"),
+               File.join(whatweb_root, "plugins"))
 
   server = TCPServer.new("127.0.0.1", 0)
   fixtures = cases.values.map(&:first)
