@@ -22,7 +22,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /data-xwiki-wiki="xwiki"/i,
+      :regexp => /data-xwiki-wiki="[^"]+"/i,
       :name => "XWiki Platform page data attributes",
     },
     {

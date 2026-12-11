@@ -63,6 +63,7 @@ LEGACY = <<~HTML
 HTML
 
 DATA_ONLY = '<!doctype html><html data-xwiki-wiki="xwiki"><body>Home</body></html>'
+SUBWIKI = '<!doctype html><html data-xwiki-wiki="engineering"><body>Home</body></html>'
 LOOKALIKE = '<!doctype html><html><head><title>XWiki docs mirror</title></head><body>XWiki is a wiki platform. This is not an XWiki instance.</body></html>'
 GENERIC = '<!doctype html><html><body><div id="xwikilicence"></div><div id="xwikiplatformversion">Other App 1.0.0</div></body></html>'
 
@@ -98,6 +99,7 @@ else
   data_regexp = Regexp.new(data_marker[:regexp])
   failures << "data-attribute marker did not match modern page" unless MODERN_VULNERABLE.match?(data_regexp)
   failures << "data-attribute marker did not match data-only page" unless DATA_ONLY.match?(data_regexp)
+  failures << "data-attribute marker did not match sub-wiki page" unless SUBWIKI.match?(data_regexp)
 end
 if licence_marker.nil?
   failures << "licence-footer marker is missing"
