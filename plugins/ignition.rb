@@ -31,8 +31,8 @@ Plugin.define do
     },
     {
       :search => "body",
-      :regexp => /com\.cirruslink\.mqtt|\/res\/mqtt-engine\/engineModule\.js/,
-      :name => "Cirrus Link MQTT module",
+      :regexp => /"com\.cirruslink\.mqtt[^"]*"\s*:\s*"\/res\/mqtt-engine\/[^"]+"/,
+      :name => "Cirrus Link MQTT module import",
     },
   ]
 end
