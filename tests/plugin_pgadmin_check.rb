@@ -46,7 +46,7 @@ VULNERABLE = <<~HTML
   </head><body><div id="pgadmin-login"></div></body></html>
 HTML
 
-FIXED = VULNERABLE.sub("ver=91900", "ver=92000")
+FIXED = VULNERABLE.gsub("ver=91900", "ver=92000")
 
 TITLE_ONLY = "<!doctype html><html><head><title>pgAdmin 4</title></head><body>pgAdmin documentation.</body></html>"
 ASSET_ONLY = "<!doctype html><html><head><title>Console</title></head><body><script src=\"/browser/pgadmin_commons.js?ver=91900\"></script></body></html>"
