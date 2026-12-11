@@ -75,6 +75,17 @@ IMPORT_ONLY = <<~HTML
   </head><body></body></html>
 HTML
 
+MODULE_PROSE = <<~HTML
+  <!DOCTYPE html><html><head><title>Notes</title></head>
+  <body>The com.cirruslink.mqtt package is mentioned here in prose only.</body></html>
+HTML
+
+MODULE_KEY_WITHOUT_ASSET = <<~HTML
+  <!DOCTYPE html><html><head><title>Other</title>
+  <script type="systemjs-importmap">{"imports":{"com.cirruslink.mqtt.engine.gateway":"/res/other/engine.js"}}</script>
+  </head><body></body></html>
+HTML
+
 OTHER_PRODUCT = <<~HTML
   <!DOCTYPE html><html><head><title>Other</title>
   <script type="systemjs-importmap">{"imports":{"@some/other-web-ui":"/res/OtherWebUi.js"}}</script>
@@ -86,7 +97,7 @@ load File.join(plugins_directory, "ignition.rb")
 
 plugin = Plugin.plugins.fetch(0)
 product_match = plugin.matches.find { |match| match[:name] == "Ignition web UI import map" }
-module_match = plugin.matches.find { |match| match[:name] == "Cirrus Link MQTT module" }
+module_match = plugin.matches.find { |match| match[:name] == "Cirrus Link MQTT module import" }
 abort "expected the Ignition web UI import-map match" if product_match.nil?
 abort "expected the Cirrus Link MQTT module match" if module_match.nil?
 
@@ -100,6 +111,8 @@ cases = {
   "asset without the import map" => [ASSET_ONLY, false, false],
   "import map without the asset" => [IMPORT_ONLY, false, false],
   "other product import map" => [OTHER_PRODUCT, false, false],
+  "module name in prose only" => [MODULE_PROSE, false, false],
+  "module key without the engine asset" => [MODULE_KEY_WITHOUT_ASSET, false, false],
 }
 
 failures = cases.filter_map do |name, (body, expected_product, expected_module)|
