@@ -2,6 +2,7 @@
 #
 # Usage: ruby plugin_xxnet_check.rb <plugins directory>
 # Exits 1 if a genuine XX-Net landing does not match, or a lookalike does.
+# The vulnerable and fixed fixtures differ by their version text.
 
 class Plugin
   @plugins = []
