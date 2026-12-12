@@ -1,4 +1,5 @@
 # Run passive product fixtures through an installed WhatWeb runtime.
+# Cases contain body, expected product, and optional expected version / HTTP status.
 require "fileutils"
 require "json"
 require "open3"
@@ -12,7 +13,7 @@ def check_whatweb_runtime(plugin_name, plugin_file, cases, plugins_directory)
                File.join(whatweb_root, "plugins"))
 
   server = TCPServer.new("127.0.0.1", 0)
-  fixtures = cases.values.map(&:first)
+  fixtures = cases.values
   worker = Thread.new do
     loop do
       socket = server.accept
@@ -23,8 +24,10 @@ def check_whatweb_runtime(plugin_name, plugin_file, cases, plugins_directory)
         while (line = socket.gets) && line != "\r\n"
           # Consume the request headers before writing the response.
         end
-        body = fixtures.fetch(path.delete_prefix("/").to_i)
-        socket.write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n" \
+        body, _, _, http_status = fixtures.fetch(path.delete_prefix("/").to_i)
+        http_status ||= 200
+        reason = http_status == 401 ? "Unauthorized" : "OK"
+        socket.write("HTTP/1.1 #{http_status} #{reason}\r\nContent-Type: text/html; charset=utf-8\r\n" \
                      "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}")
       ensure
         socket.close
@@ -43,10 +46,17 @@ def check_whatweb_runtime(plugin_name, plugin_file, cases, plugins_directory)
       abort stdout + stderr unless status.success?
       results = JSON.parse(File.read(output))
       abort "WhatWeb did not return every fixture" unless results.length == cases.length
-      cases.each_with_index do |(name, (_, expected_product)), index|
+      cases.each_with_index do |(name, (_, expected_product, expected_version, expected_status)), index|
         result = results.find { |entry| entry.fetch("target") == urls[index] }
-        actual = result && result.fetch("plugins").key?(plugin_name)
+        abort "real WhatWeb: #{name}: missing result" if result.nil?
+        expected_status ||= 200
+        abort "real WhatWeb: #{name}: wrong HTTP status" unless result.fetch("http_status") == expected_status
+        actual = result.fetch("plugins").key?(plugin_name)
         abort "real WhatWeb: #{name}: expected #{expected_product}, got #{actual}" unless actual == expected_product
+        if expected_version
+          versions = result.fetch("plugins").fetch(plugin_name).fetch("version", [])
+          abort "real WhatWeb: #{name}: wrong version #{versions.inspect}" unless versions == [expected_version]
+        end
       end
       puts "real WhatWeb: all #{cases.length} #{plugin_name} cases passed"
     end
