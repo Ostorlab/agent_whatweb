@@ -22,7 +22,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /\A(?=.*<title[^>]*>\s*NewClaw\s*(?:—|&#8212;|&mdash;)\s*Chat\s*<\/title>)/mi,
+      :regexp => /\A(?=.*<title[^>]*>\s*NewClaw\s*(?:—|&#8212;|&#x2014;|&mdash;)\s*Chat\s*<\/title>)/mi,
       :name => "NewClaw dashboard title",
     },
   ]
