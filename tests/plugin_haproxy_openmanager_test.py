@@ -10,7 +10,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_haproxy_openmanager_check.rb"
 
 
-def testPlugin_whenHAProxyOpenManagerLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenHAProxyOpenManagerLandingOrLookalikes_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """The exact title and management-description meta tag identify the product."""
     if shutil.which("ruby") is None:
         pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
