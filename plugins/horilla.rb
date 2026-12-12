@@ -10,7 +10,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /(?=[\s\S]*id=["']passwordLoginForm["'])(?=[\s\S]*(?:oh-onboarding-card|alt=["']Horilla["']))/i,
+      :regexp => /\A(?=.*id=["']passwordLoginForm["'])(?=.*(?:oh-onboarding-card|alt=["']Horilla["']))/mi,
       :name => "Horilla login page",
     },
   ]
