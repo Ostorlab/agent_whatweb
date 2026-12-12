@@ -60,67 +60,10 @@ failures << "legacy release comment: expected 8.4.0, got #{versions.inspect}" un
 abort failures.join("\n") unless failures.empty?
 puts "mapserver: #{cases.size + 1} cases passed"
 
-
-# Exercise the same upstream runtime and plugin installation as the Dockerfile in CI.
-# Legacy URL-scoped/version predicates are covered by the DSL cases above.
-# The engine fixtures below exercise current markers and the legacy passive block.
-runtime_cases = cases.reject { |name, _| name == 'legacy regular expression error' }
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
 if ENV.key?("WHATWEB_BINARY")
-  require "fileutils"
-  require "json"
-  require "open3"
-  require "socket"
-  require "tmpdir"
-
-  # The Dockerfile copies the plugins into WhatWeb at image build. The host
-  # pytest workflow installs a WhatWeb checkout without this new plugin, so
-  # install it next to the configured binary before the runtime check.
-  whatweb_root = File.dirname(ENV.fetch("WHATWEB_BINARY"))
-  FileUtils.cp(File.join(plugins_directory, "mapserver.rb"),
-               File.join(whatweb_root, "plugins"))
-
-  server = TCPServer.new("127.0.0.1", 0)
-  fixtures = runtime_cases.values.map(&:first)
-  worker = Thread.new do
-    loop do
-      socket = server.accept
-      begin
-        request = socket.gets
-        next if request.nil?
-        path = request.split.fetch(1)
-        while (line = socket.gets) && line != "\r\n"
-          # Consume the request headers before writing the response.
-        end
-        body = fixtures.fetch(path.delete_prefix("/").to_i)
-        socket.write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n" \
-                     "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}")
-      ensure
-        socket.close
-      end
-    end
-  end
-
-  begin
-    Dir.mktmpdir("mapserver-whatweb") do |directory|
-      output = File.join(directory, "results.json")
-      urls = runtime_cases.keys.each_index.map { |index| "http://127.0.0.1:#{server.addr[1]}/#{index}" }
-      stdout, stderr, status = Open3.capture3(
-        "ruby", ENV.fetch("WHATWEB_BINARY"), "--plugins=MapServer", "--color=never",
-        "--aggression=1", "--log-json=#{output}", *urls
-      )
-      abort stdout + stderr unless status.success?
-      results = JSON.parse(File.read(output))
-      abort "WhatWeb did not return every fixture" unless results.length == runtime_cases.length
-      runtime_cases.each_with_index do |(name, (_, expected_product)), index|
-        result = results.find { |entry| entry.fetch("target") == urls[index] }
-        actual = result && result.fetch("plugins").key?("MapServer")
-        abort "real WhatWeb: #{name}: expected #{expected_product}, got #{actual}" unless actual == expected_product
-      end
-      puts "real WhatWeb: all #{runtime_cases.length} MapServer cases passed"
-    end
-  ensure
-    worker.kill
-    worker.join
-    server.close
-  end
+  require_relative "whatweb_runtime_check"
+  # Legacy URL-scoped/version predicates retain their separate DSL checks.
+  runtime_cases = cases.reject { |case_name, _| case_name == "legacy regular expression error" }
+  check_whatweb_runtime("MapServer", "mapserver.rb", runtime_cases, plugins_directory)
 end
