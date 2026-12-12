@@ -21,7 +21,8 @@ class Plugin
   end
   def method_missing(*_args); end
 end
-load File.join(ARGV.fetch(0), 'mapserver.rb')
+plugins_directory = ARGV.fetch(0)
+load File.join(plugins_directory, 'mapserver.rb')
 plugin = Plugin.plugins.fetch(0)
 def observations(plugin, body)
   matches = plugin.matches.filter_map do |match|
@@ -58,3 +59,11 @@ versions = observations(plugin, version_body).flat_map { |match| Array(match[:ve
 failures << "legacy release comment: expected 8.4.0, got #{versions.inspect}" unless versions.include?('8.4.0')
 abort failures.join("\n") unless failures.empty?
 puts "mapserver: #{cases.size + 1} cases passed"
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  # Legacy URL-scoped/version predicates retain their separate DSL checks.
+  runtime_cases = cases.reject { |case_name, _| case_name == "legacy regular expression error" }
+  check_whatweb_runtime("MapServer", "mapserver.rb", runtime_cases, plugins_directory)
+end

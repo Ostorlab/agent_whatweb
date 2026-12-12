@@ -17,7 +17,8 @@ class Plugin
   end
   def method_missing(*_args); end
 end
-load File.join(ARGV.fetch(0), 'newclaw.rb')
+plugins_directory = ARGV.fetch(0)
+load File.join(plugins_directory, 'newclaw.rb')
 regex = Plugin.plugins.fetch(0).matches.fetch(0).fetch(:regexp)
 cases = {
   'literal dash' => ['<title>NewClaw — Chat</title>', true],
@@ -36,3 +37,9 @@ failures = cases.filter_map do |name, (body, expected)|
 end
 abort failures.join("\n") unless failures.empty?
 puts "newclaw: #{cases.size} cases passed"
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("NewClaw", "newclaw.rb", cases, plugins_directory)
+end
