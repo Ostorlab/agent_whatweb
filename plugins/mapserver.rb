@@ -1,24 +1,50 @@
+##
+# This file is part of WhatWeb and may be subject to
+# redistribution and commercial restrictions. Please see the WhatWeb
+# web site for more information on licensing and terms of use.
+# https://morningstarsecurity.com/research/whatweb
+##
 Plugin.define do
-  name "MapServer"
-  authors [
-    "Ostorlab",
-  ]
-  version "0.1"
-  description "Identifies the MapServer open-source GIS web mapping engine from its CGI error page. The landing error names the product; the release is not extracted here."
-  website "https://mapserver.org/"
+name "MapServer"
+authors [
+  "Aung Khant, http://yehg.net",
+  "Brendan Coles <bcoles@gmail.com>", # v0.2 # 2011-07-30 # Added examples URLs, added passive match and added google dork.
+  "Andrew Horton", # v0.3 # Replaced aggressive function with matches
+  "Ostorlab", # v0.4 # Added current CGI error-page markers.
+]
+version "0.4"
+description "Detect MapServer CGI application (http://www.mapserver.org/)"
 
-  matches [
-    {
-      :name => "MapServer CGI error title",
-      :regexp => /<TITLE>\s*MapServer Message\s*<\/TITLE>/i,
-    },
-    {
-      :name => "msCGILoadMap error",
-      :text => "msCGILoadMap(): Web application error",
-    },
-    {
-      :name => "loadParams error",
-      :text => "loadParams(): Web application error",
-    },
-  ]
+# Google results as at 2011-07-30 #
+# 210 for inurl:cgi-bin/mapserv/?map
+# 133 for inurl:"cgi-bin/mapserv/?map"
+#  80 for inurl:"cgi-bin/mapserv.exe/?map"
+
+# Dorks #
+dorks [
+'inurl:cgi-bin/mapserv/?map'
+]
+
+
+
+matches [
+ {:name => "MapServer CGI error title", :regexp => /<TITLE>\s*MapServer Message\s*<\/TITLE>/i},
+ {:name => "msCGILoadMap error", :text => "msCGILoadMap(): Web application error"},
+ {:name => "loadParams error", :text => "loadParams(): Web application error"},
+ {:name=>"Version", :url=>"?map=*", :version=>/<\/HEAD>\s*<!\-\- MapServer version (.*?)\s/ },
+ {:name => "Invalid Map Parameter", :url=>"/cgi-bin/mapserv/?map=*", :regexp=>/<BODY BGCOLOR="#FFFFFF">\s*msLoadMap\(\): Regular expression error/},
+ {:name => "Invalid Map Parameter", :url=>"/cgi-bin/mapserv/?map=*", :regexp=>/<HEAD><TITLE>MapServer Message<\/TITLE><\/HEAD>\s*<!\-\- MapServer version/}
+]
+
+# Passive #
+passive do
+	m=[]
+	# Error Message # Empty QUERY_STRING
+	if @body == "No query information to decode. QUERY_STRING is set, but empty.\n"
+		m << { :name=>"Error Message" }
+	end
+	# Return passive matches
+	m
+end
+
 end
