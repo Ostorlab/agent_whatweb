@@ -24,12 +24,12 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /(?:<title[^>]*>\s*Blinko\s*<\/title>[\s\S]*<meta\s+name=["']application-name["']\s+content=["']Blinko["']|<meta\s+name=["']application-name["']\s+content=["']Blinko["'][\s\S]*<title[^>]*>\s*Blinko\s*<\/title>)/i,
+      :regexp => /(?:<title[^>]*>\s*Blinko\s*<\/title>[\s\S]*<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Blinko"|'Blinko')|<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Blinko"|'Blinko')[\s\S]*<title[^>]*>\s*Blinko\s*<\/title>)/i,
       :name => "Blinko title and application-name",
     },
     {
       :search => "body",
-      :regexp => /(?:<title[^>]*>\s*Blinko\s*<\/title>[\s\S]*<meta\s+name=["']description["']\s+content=["']Blinko self-hosted personal note["']|<meta\s+name=["']description["']\s+content=["']Blinko self-hosted personal note["'][\s\S]*<title[^>]*>\s*Blinko\s*<\/title>)/i,
+      :regexp => /(?:<title[^>]*>\s*Blinko\s*<\/title>[\s\S]*<meta\s+name=(?:"description"|'description')\s+content=(?:"Blinko self-hosted personal note"|'Blinko self-hosted personal note')|<meta\s+name=(?:"description"|'description')\s+content=(?:"Blinko self-hosted personal note"|'Blinko self-hosted personal note')[\s\S]*<title[^>]*>\s*Blinko\s*<\/title>)/i,
       :name => "Blinko title and self-hosted description",
     },
   ]
