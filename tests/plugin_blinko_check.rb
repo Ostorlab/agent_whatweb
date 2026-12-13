@@ -47,7 +47,8 @@ def product_matched?(patterns, body)
   patterns.any? { |pattern| body.match?(pattern) }
 end
 
-# Reduced from the shipped app/index.html at blinko revision 178e4b35.
+# Reduced from the shipped app/index.html at blinko revision
+# 178e4b3538a21823a50ac2481e653d56cb1ffa86.
 LANDING = <<~HTML
   <!doctype html>
   <html lang="en">
@@ -72,6 +73,12 @@ PROSE = '<title>Notes</title><p>We compared Blinko with other tools.</p>'
 cases = {
   'shipped landing' => [LANDING, true],
   'title before application-name' => ['<title>Blinko</title><meta name="application-name" content="Blinko">', true],
+  'application-name before title' => ['<meta name="application-name" content="Blinko"><title>Blinko</title>', true],
+  'title before description' => ['<title>Blinko</title><meta name="description" content="Blinko self-hosted personal note">', true],
+  'description before title' => ['<meta name="description" content="Blinko self-hosted personal note"><title>Blinko</title>', true],
+  'single-quoted multiline markers' => ["<title> BLINKO </title>\n<meta name='application-name'\ncontent='BLINKO'>", true],
+  'application-name lookalike' => ['<title>Blinko</title><meta name="application-name" content="Blinko clone">', false],
+  'description lookalike' => ['<title>Blinko</title><meta name="description" content="Blinko self-hosted personal note clone">', false],
   'title-only page' => [TITLE_ONLY, false],
   'meta-only page' => [META_ONLY, false],
   'description-only page' => [DESCRIPTION_ONLY, false],
@@ -86,3 +93,9 @@ failures = cases.filter_map do |name, (body, expected_product)|
 end
 abort failures.join("\n") unless failures.empty?
 puts "blinko: all #{cases.length} marker cases passed"
+
+
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("Blinko", "blinko.rb", cases, plugins_directory)
+end
