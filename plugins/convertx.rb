@@ -41,7 +41,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :version => /Powered by\s*(?:<[^>]*>\s*)*ConvertX\s*(?:<[^>]*>\s*)*v(\d+\.\d+\.\d+)/mi,
+      :version => /\A(?=.*<title[^>]*>\s*ConvertX \| (?:Login|Setup|Register|Results|Account)\s*<\/title>)(?=.*href="[^"]*\/site\.webmanifest")(?=.*Powered by\s*(?:<[^>]*>\s*)*ConvertX\s*(?:<[^>]*>\s*)*v(\d+\.\d+\.\d+))/mi,
       :name => "ConvertX release footer",
     },
   ]

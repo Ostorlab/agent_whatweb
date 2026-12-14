@@ -70,6 +70,11 @@ UNRELATED = <<~HTML
   <body><div id="app">Unrelated.</div></body></html>
 HTML
 
+FOOTER_ONLY = <<~HTML
+  <!doctype html><html><head><title>Release notes</title></head>
+  <body><footer>Powered by <a href="https://github.com/C4illin/ConvertX">ConvertX</a> v0.20.0</footer></body></html>
+HTML
+
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "convertx.rb")
 plugin = Plugin.plugins.last
@@ -91,6 +96,10 @@ failures << "WEBROOT JSON landing did not match" unless matched?(product_pattern
 failures << "title-only lookalike matched" if matched?(product_patterns, TITLE_ONLY)
 failures << "manifest-only lookalike matched" if matched?(product_patterns, MANIFEST_ONLY)
 failures << "unrelated lookalike matched" if matched?(product_patterns, UNRELATED)
+failures << "footer-only lookalike matched" if matched?(product_patterns, FOOTER_ONLY)
+if version_patterns.any? { |pattern| FOOTER_ONLY.match?(pattern) }
+  failures << "footer-only lookalike extracted a version"
+end
 
 version = version_patterns.filter_map { |pattern| SETUP.match(pattern)&.[](1) }.first
 failures << "release footer did not extract 0.20.0" unless version == "0.20.0"
