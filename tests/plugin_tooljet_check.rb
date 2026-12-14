@@ -76,6 +76,7 @@ HTML
 PYODIDE_AND_LOADER = '<title>Loading...</title><script src="assets/libs/pyodide-0.23.2/pyodide.js"></script><div id="app-loader"></div>'
 PYODIDE_AND_LOGO = '<title>Loading...</title><script src="assets/libs/pyodide-0.23.2/pyodide.js"></script><link rel="icon" href="assets/images/logo.svg" />'
 
+# Every lookahead in the plugin is pinned by a negative case below.
 cases = {
   'on-premise shell' => [LANDING, true],
   'title and loader only' => [TITLE_ONLY, false],
