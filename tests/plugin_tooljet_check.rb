@@ -73,6 +73,8 @@ SAME_MARKERS_OTHER_PRODUCT = <<~HTML
   <link rel="icon" href="assets/images/logo.svg" />
   <div id="app-loader"></div>
 HTML
+PYODIDE_AND_LOADER = '<title>Loading...</title><script src="assets/libs/pyodide-0.23.2/pyodide.js"></script><div id="app-loader"></div>'
+PYODIDE_AND_LOGO = '<title>Loading...</title><script src="assets/libs/pyodide-0.23.2/pyodide.js"></script><link rel="icon" href="assets/images/logo.svg" />'
 
 cases = {
   'on-premise shell' => [LANDING, true],
@@ -80,6 +82,8 @@ cases = {
   'Pyodide only' => [PYODIDE_ONLY, false],
   'logo only' => [LOGO_ONLY, false],
   'loader and logo without Pyodide' => [SAME_MARKERS_OTHER_PRODUCT, false],
+  'Pyodide and loader without logo' => [PYODIDE_AND_LOADER, false],
+  'Pyodide and logo without loader' => [PYODIDE_AND_LOGO, false],
 }
 
 failures = cases.filter_map do |name, (body, expected)|
