@@ -10,7 +10,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_openbiliclaw_check.rb"
 
 
-def testPlugin_whenOpenBiliclawLandingsOrLookalikes_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenOpenBiliclawLandingsOrLookalikes_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """The desktop, setup and mobile landings identify the product; lookalikes do not."""
     if shutil.which("ruby") is None:
         pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
