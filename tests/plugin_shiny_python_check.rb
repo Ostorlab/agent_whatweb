@@ -1,8 +1,9 @@
-# Behavioral check for the Shiny for Python plugin's product-specific markers.
+# Behavioral checks for the Shiny for Python plugin's product markers.
 #
 # Usage: ruby plugin_shiny_python_check.rb <plugins directory>
 # Exits 1 if a genuine Shiny for Python landing does not match or a lookalike
-# does.
+# does. When WHATWEB_BINARY is set, the same fixtures also run through the
+# installed WhatWeb runtime (the agent_whatweb CI image does this).
 
 class Plugin
   @plugins = []
@@ -104,28 +105,34 @@ def matched?(patterns, page)
   patterns.any? { |pattern| page.match?(pattern) }
 end
 
-failures = []
-failures << "1.9.0 landing did not match" unless matched?(product_patterns, REAL_190)
-failures << "1.10.0 landing did not match" unless matched?(product_patterns, REAL_1100)
-failures << "asset-only landing did not match" unless matched?(product_patterns, ASSET_ONLY)
-failures << "plain mention matched" if matched?(product_patterns, PLAIN)
-failures << "jQuery-only manifest matched" if matched?(product_patterns, JQUERY_META)
-failures << "prose asset path matched" if matched?(product_patterns, PROSE)
-failures << "unrelated page matched" if matched?(product_patterns, UNRELATED)
+# name => [body, expected product, expected version, expected HTTP status]
+cases = {
+  'real 1.9.0 landing' => [REAL_190, true, '1.9.0', 200],
+  'real 1.10.0 landing' => [REAL_1100, true, '1.10.0', 200],
+  'asset-only landing' => [ASSET_ONLY, true, '1.8.0', 200],
+  'plain Shiny mention' => [PLAIN, false, nil, 200],
+  'jQuery-only manifest' => [JQUERY_META, false, nil, 200],
+  'prose asset path' => [PROSE, false, nil, 200],
+  'unrelated page' => [UNRELATED, false, nil, 200],
+}
 
-version_190 = version_patterns.filter_map { |pattern| REAL_190.match(pattern)&.[](1) }.first
-version_1100 = version_patterns.filter_map { |pattern| REAL_1100.match(pattern)&.[](1) }.first
-version_asset = version_patterns.filter_map { |pattern| ASSET_ONLY.match(pattern)&.[](1) }.first
-failures << "1.9.0 landing did not extract 1.9.0" unless version_190 == "1.9.0"
-failures << "1.10.0 landing did not extract 1.10.0" unless version_1100 == "1.10.0"
-failures << "asset-only landing did not extract 1.8.0" unless version_asset == "1.8.0"
-if version_patterns.any? { |pattern| PROSE.match?(pattern) }
-  failures << "prose lookalike extracted a version"
+failures = cases.filter_map do |name, (body, expected, _, _)|
+  actual = matched?(product_patterns, body)
+  "#{name}: expected #{expected}, got #{actual}" if actual != expected
 end
+cases.each do |name, (body, expected, expected_version, _)|
+  next unless expected && expected_version
 
-if failures.empty?
-  puts "Shiny for Python plugin markers OK"
-else
-  warn failures.join("\n")
-  exit 1
+  version = version_patterns.filter_map { |pattern| body.match(pattern)&.[](1) }.first
+  failures << "#{name}: expected release #{expected_version}, got #{version.inspect}" unless version == expected_version
+end
+if version_patterns.any? { |pattern| PROSE.match?(pattern) }
+  failures << "prose asset path extracted a version"
+end
+abort failures.join("\n") unless failures.empty?
+puts "Shiny for Python: all #{cases.size} marker cases passed"
+
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("Shiny for Python", "shiny_python.rb", cases, plugins_directory)
 end
