@@ -56,13 +56,15 @@ OTHER_MCP_405 = '{"status":"Method Not Allowed","error":"streaming is not suppor
 MENTIONS_TOOLBOX = '<html><title>Toolbox</title><p>A toolbox for developers.</p></html>'
 HEALTHZ = '{"status":"ok"}'
 
+# Four-element tuples match the shared harness: body, expected product,
+# expected version, HTTP status. The /mcp marker is served with its real 405.
 cases = {
-  'real default landing greeting' => [LANDING, true],
-  'real /mcp transport error' => [MCP_405, true],
-  'generic hello world' => [GENERIC_HELLO, false],
-  'other MCP server transport error' => [OTHER_MCP_405, false],
-  'page that merely mentions a toolbox' => [MENTIONS_TOOLBOX, false],
-  'healthz document' => [HEALTHZ, false],
+  'real default landing greeting' => [LANDING, true, nil, 200],
+  'real /mcp transport error' => [MCP_405, true, nil, 405],
+  'generic hello world' => [GENERIC_HELLO, false, nil, 200],
+  'other MCP server transport error' => [OTHER_MCP_405, false, nil, 405],
+  'page that merely mentions a toolbox' => [MENTIONS_TOOLBOX, false, nil, 200],
+  'healthz document' => [HEALTHZ, false, nil, 200],
 }
 
 failures = cases.filter_map do |name, (body, expected)|
