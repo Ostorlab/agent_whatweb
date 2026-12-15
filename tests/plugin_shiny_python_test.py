@@ -16,7 +16,9 @@ CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_shiny_python_check.rb"
 
 
 @pytest.mark.skipif(shutil.which("ruby") is None, reason="ruby is not installed")
-def testPlugin_whenShinyPythonLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenShinyPythonLandingOrLookalikes_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """The 1.9.0/1.10.0/asset pages identify Shiny for Python; lookalikes do not."""
     result = subprocess.run(
         ["ruby", str(CHECK_SCRIPT), str(PLUGINS_DIRECTORY)],
