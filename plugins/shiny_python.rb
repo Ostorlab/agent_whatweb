@@ -10,8 +10,9 @@
 # and loads the framework asset from a release-named directory:
 #
 #   <script src="lib/shiny-1.9.0/shiny.js"></script>
+#   <script src="lib/shiny-1.10.0/shiny.min.js"></script>
 #
-# The release-named `lib/shiny-<release>/shiny.js` asset is specific to
+# The release-named `lib/shiny-<release>/shiny(.min).js` asset is specific to
 # py-htmltools. Shiny for R also emits an `application/html-dependencies`
 # manifest, but it names its entries `shiny-javascript[...]` (or, in older
 # releases, `shiny[...]`) and loads `shared/shiny-<release>/shiny.min.js`, so
@@ -28,13 +29,13 @@ Plugin.define do
     "Ostorlab",
   ]
   version "0.1"
-  description "Identifies Shiny for Python from the py-htmltools release-named lib/shiny-<release>/shiny.js asset and extracts the framework release."
+  description "Identifies Shiny for Python from the py-htmltools release-named lib/shiny-<release>/shiny.js or shiny.min.js asset and extracts the framework release."
   website "https://shiny.posit.co/py/"
 
   matches [
     {
       :search => "body",
-      :regexp => %r{<script[^>]*\bsrc="[^"]*\blib/shiny-\d+\.\d+(?:\.\d+)?/shiny\.js"}mi,
+      :regexp => %r{<script[^>]*\bsrc="[^"]*\blib/shiny-\d+\.\d+(?:\.\d+)?/shiny(?:\.min)?\.js"}mi,
       :name => "Shiny for Python release asset",
     },
     {

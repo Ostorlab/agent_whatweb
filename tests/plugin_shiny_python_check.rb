@@ -61,7 +61,7 @@ REAL_1100 = <<~HTML
     <head>
       <meta charset="utf-8"/>
       <script type="application/html-dependencies">requirejs[2.3.6];jquery[3.6.0];shiny[1.10.0];shiny-busy-indicators[1.10.0];bootstrap[5.3.8]</script>
-      <script src="lib/shiny-1.10.0/shiny.js"></script>
+      <script src="lib/shiny-1.10.0/shiny.min.js"></script>
     </head>
     <body><div id="app">fixture</div></body>
   </html>
@@ -111,10 +111,10 @@ plugins_directory = ARGV[0]
 load File.join(plugins_directory, "shiny_python.rb")
 plugin = Plugin.plugins.last
 product_patterns = plugin.matches
-                         .select { |match| match[:search] == "body" && match[:regexp] }
+                         .select { |match| (match[:search].nil? || match[:search] == "body") && match[:regexp] }
                          .flat_map { |match| match.values.grep(Regexp) }
 version_patterns = plugin.matches
-                         .select { |match| match[:search] == "body" && match[:version] }
+                         .select { |match| (match[:search].nil? || match[:search] == "body") && match[:version] }
                          .flat_map { |match| match.values.grep(Regexp) }
 
 def matched?(patterns, page)
