@@ -92,6 +92,13 @@ PYSHINY_META = <<~HTML
   </head><body>fixture</body></html>
 HTML
 
+R_SHINY = <<~HTML
+  <!DOCTYPE html><html><head>
+  <script type="application/html-dependencies">jquery[3.6.0];shiny[1.7.4];bootstrap[3.4.1]</script>
+  <script src="shared/shiny-1.7.4/shiny.min.js"></script>
+  </head><body>fixture</body></html>
+HTML
+
 UNRELATED = <<~HTML
   <!DOCTYPE html><html><head><title>Dashboard</title></head>
   <body><div id="app">Unrelated application.</div></body></html>
@@ -120,6 +127,7 @@ cases = {
   'jQuery-only manifest' => [JQUERY_META, false, nil, 200],
   'another package ending in shiny' => [PYSHINY_META, false, nil, 200],
   'prose asset path' => [PROSE, false, nil, 200],
+  'R Shiny landing' => [R_SHINY, false, nil, 200],
   'unrelated page' => [UNRELATED, false, nil, 200],
 }
 
@@ -135,6 +143,9 @@ cases.each do |name, (body, expected, expected_version, _)|
 end
 if version_patterns.any? { |pattern| PROSE.match?(pattern) }
   failures << "prose asset path extracted a version"
+end
+if version_patterns.any? { |pattern| R_SHINY.match?(pattern) }
+  failures << "R Shiny landing extracted a version"
 end
 abort failures.join("\n") unless failures.empty?
 puts "Shiny for Python: all #{cases.size} marker cases passed"

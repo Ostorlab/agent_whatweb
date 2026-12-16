@@ -11,10 +11,12 @@
 #
 #   <script src="lib/shiny-1.9.0/shiny.js"></script>
 #
-# Both carry an authoritative release. Shiny for R and other htmltools users do
-# not emit the `application/html-dependencies` meta or the
-# `lib/shiny-<release>/shiny.js` asset path, and a page that merely mentions
-# Shiny does not match.
+# The release-named `lib/shiny-<release>/shiny.js` asset is specific to
+# py-htmltools. Shiny for R also emits an `application/html-dependencies`
+# manifest, but it names its entries `shiny-javascript[...]` (or, in older
+# releases, `shiny[...]`) and loads `shared/shiny-<release>/shiny.min.js`, so
+# the manifest alone is not a Python marker. The plugin therefore keys on the
+# Python-specific asset path; a page that merely mentions Shiny does not match.
 #
 # The companion Asteroid CVE-2026-123726 rule reads the same landing marker and
 # then compares a same-origin and a foreign-origin WebSocket handshake; this
@@ -26,24 +28,14 @@ Plugin.define do
     "Ostorlab",
   ]
   version "0.1"
-  description "Identifies Shiny for Python from the py-htmltools application/html-dependencies manifest or the release-named lib/shiny-<release>/shiny.js asset, and extracts the framework release."
+  description "Identifies Shiny for Python from the py-htmltools release-named lib/shiny-<release>/shiny.js asset and extracts the framework release."
   website "https://shiny.posit.co/py/"
 
   matches [
     {
       :search => "body",
-      :regexp => %r{(?:^|[^A-Za-z0-9_-])shiny\[\d+\.\d+(?:\.\d+)?\]}mi,
-      :name => "Shiny for Python dependency manifest",
-    },
-    {
-      :search => "body",
       :regexp => %r{<script[^>]*\bsrc="[^"]*\blib/shiny-\d+\.\d+(?:\.\d+)?/shiny\.js"}mi,
       :name => "Shiny for Python release asset",
-    },
-    {
-      :search => "body",
-      :version => %r{(?:^|[^A-Za-z0-9_-])shiny\[(\d+\.\d+(?:\.\d+)?)\]}mi,
-      :name => "Shiny for Python release",
     },
     {
       :search => "body",
