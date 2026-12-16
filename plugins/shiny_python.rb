@@ -32,7 +32,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => %r{<script[^>]*type="application/html-dependencies"[^>]*>[^<]*\bshiny\[\d+\.\d+(?:\.\d+)?\]}mi,
+      :regexp => %r{(?:^|[^A-Za-z0-9_-])shiny\[\d+\.\d+(?:\.\d+)?\]}mi,
       :name => "Shiny for Python dependency manifest",
     },
     {
@@ -42,7 +42,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :version => %r{<script[^>]*type="application/html-dependencies"[^>]*>[^<]*\bshiny\[(\d+\.\d+(?:\.\d+)?)\]}mi,
+      :version => %r{(?:^|[^A-Za-z0-9_-])shiny\[(\d+\.\d+(?:\.\d+)?)\]}mi,
       :name => "Shiny for Python release",
     },
     {

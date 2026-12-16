@@ -86,6 +86,12 @@ PROSE = <<~HTML
   <body><p>Load the file <code>lib/shiny-1.9.0/shiny.js</code> from the build.</p></body></html>
 HTML
 
+PYSHINY_META = <<~HTML
+  <!DOCTYPE html><html><head>
+  <script type="application/html-dependencies">requirejs[2.3.6];pyshiny[1.0.0]</script>
+  </head><body>fixture</body></html>
+HTML
+
 UNRELATED = <<~HTML
   <!DOCTYPE html><html><head><title>Dashboard</title></head>
   <body><div id="app">Unrelated application.</div></body></html>
@@ -112,6 +118,7 @@ cases = {
   'asset-only landing' => [ASSET_ONLY, true, '1.8.0', 200],
   'plain Shiny mention' => [PLAIN, false, nil, 200],
   'jQuery-only manifest' => [JQUERY_META, false, nil, 200],
+  'another package ending in shiny' => [PYSHINY_META, false, nil, 200],
   'prose asset path' => [PROSE, false, nil, 200],
   'unrelated page' => [UNRELATED, false, nil, 200],
 }
