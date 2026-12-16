@@ -28,12 +28,12 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /\A(?=.*<title[^>]*>\s*One API\s*<\/title>)(?=.*<link[^>]+rel=["']icon["'][^>]*href=["'][^"']*logo\.png["'])/mi,
+      :regexp => /\A(?=.*<title[^>]*>\s*One API\s*<\/title>)(?=.*<link(?=[^>]*\srel=["']icon["'])(?=[^>]*\shref=["'][^"']*logo\.png["'])[^>]*>)/mi,
       :name => "One API title and shipped icon",
     },
     {
       :search => "body",
-      :regexp => /\A(?=.*<title[^>]*>\s*One API\s*<\/title>)(?=.*<meta(?=[^>]*name=["']description["'])[^>]*content=["'][^"']*OpenAI\s*接口聚合管理)/mi,
+      :regexp => /\A(?=.*<title[^>]*>\s*One API\s*<\/title>)(?=.*<meta(?=[^>]*\sname=["']description["'])(?=[^>]*\scontent=["'][^"']*OpenAI\s*接口聚合管理)[^>]*>)/mi,
       :name => "One API title and shipped description meta",
     },
   ]

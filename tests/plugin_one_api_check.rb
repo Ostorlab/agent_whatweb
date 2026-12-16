@@ -5,6 +5,7 @@
 
 class Plugin
   @plugins = []
+  ALLOWED = %i[name authors version description website].freeze
 
   class << self
     attr_reader :plugins
@@ -16,9 +17,11 @@ class Plugin
     end
   end
 
-  def name(value = nil)
-    @name = value unless value.nil?
-    @name
+  ALLOWED.each do |attribute|
+    define_method(attribute) do |value = nil|
+      instance_variable_set("@#{attribute}", value) unless value.nil?
+      instance_variable_get("@#{attribute}")
+    end
   end
 
   def matches(value = nil)
@@ -26,12 +29,12 @@ class Plugin
     @matches || []
   end
 
-  def method_missing(*_args, &_block)
-    nil
+  def method_missing(name, *_args, &_block)
+    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
   end
 
-  def respond_to_missing?(*_args)
-    true
+  def respond_to_missing?(name, _include_private = false)
+    ALLOWED.include?(name) || name == :matches
   end
 end
 
@@ -46,6 +49,22 @@ REAL = <<~HTML
   <script defer="defer" src="/static/js/main.c58925f6.js"></script></head>
   <body><noscript>You need to enable JavaScript to run this app.</noscript>
   <div id="root"></div></body></html>
+HTML
+
+# Attribute order is not significant: each shipped companion marker may appear
+# with its attributes reversed independently of the other.
+REVERSED_ICON = <<~HTML
+  <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/>
+  <link href="logo.png" rel="icon"/>
+  <title>One API</title></head>
+  <body><div id="root"></div></body></html>
+HTML
+
+REVERSED_DESCRIPTION = <<~HTML
+  <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/>
+  <meta content="OpenAI 接口聚合管理，支持多种渠道" name="description"/>
+  <title>One API</title></head>
+  <body><div id="root"></div></body></html>
 HTML
 
 # A deployment that rewrote the icon path still carries the description meta.
@@ -81,7 +100,7 @@ load File.join(plugins_directory, "one_api.rb")
 plugin = Plugin.plugins.last
 product_patterns = plugin.matches
                          .select { |match| match[:search] == "body" && match[:regexp] }
-                         .flat_map { |match| match.values.grep(Regexp) }
+                         .map { |match| match[:regexp] }
 
 def matched?(patterns, page)
   patterns.any? { |pattern| page.match?(pattern) }
@@ -89,6 +108,8 @@ end
 
 failures = []
 failures << "released landing did not match" unless matched?(product_patterns, REAL)
+failures << "reversed-icon landing did not match" unless matched?(product_patterns, REVERSED_ICON)
+failures << "reversed-description landing did not match" unless matched?(product_patterns, REVERSED_DESCRIPTION)
 failures << "description-only landing did not match" unless matched?(product_patterns, DESCRIPTION_ONLY)
 failures << "title-only lookalike matched" if matched?(product_patterns, TITLE_ONLY)
 failures << "icon-only lookalike matched" if matched?(product_patterns, ICON_ONLY)
@@ -106,6 +127,8 @@ if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
   cases = {
     "released landing" => [REAL, true, nil, 200],
+    "reversed-icon landing" => [REVERSED_ICON, true, nil, 200],
+    "reversed-description landing" => [REVERSED_DESCRIPTION, true, nil, 200],
     "description-only landing" => [DESCRIPTION_ONLY, true, nil, 200],
     "title-only lookalike" => [TITLE_ONLY, false, nil, 200],
     "icon-only lookalike" => [ICON_ONLY, false, nil, 200],
