@@ -99,22 +99,28 @@ plugins_directory = ARGV[0]
 load File.join(plugins_directory, "one_api.rb")
 plugin = Plugin.plugins.last
 product_patterns = plugin.matches
-                         .select { |match| match[:search] == "body" && match[:regexp] }
+                         .select { |match| (match[:search].nil? || match[:search] == "body") && match[:regexp] }
                          .map { |match| match[:regexp] }
 
 def matched?(patterns, page)
   patterns.any? { |pattern| page.match?(pattern) }
 end
 
-failures = []
-failures << "released landing did not match" unless matched?(product_patterns, REAL)
-failures << "reversed-icon landing did not match" unless matched?(product_patterns, REVERSED_ICON)
-failures << "reversed-description landing did not match" unless matched?(product_patterns, REVERSED_DESCRIPTION)
-failures << "description-only landing did not match" unless matched?(product_patterns, DESCRIPTION_ONLY)
-failures << "title-only lookalike matched" if matched?(product_patterns, TITLE_ONLY)
-failures << "icon-only lookalike matched" if matched?(product_patterns, ICON_ONLY)
-failures << "wrong-title description lookalike matched" if matched?(product_patterns, DESCRIPTION_ONLY_WRONG_TITLE)
-failures << "unrelated lookalike matched" if matched?(product_patterns, UNRELATED)
+FIXTURES = {
+  'released landing' => [REAL, true],
+  'reversed-icon landing' => [REVERSED_ICON, true],
+  'reversed-description landing' => [REVERSED_DESCRIPTION, true],
+  'description-only landing' => [DESCRIPTION_ONLY, true],
+  'title-only lookalike' => [TITLE_ONLY, false],
+  'icon-only lookalike' => [ICON_ONLY, false],
+  'wrong-title description lookalike' => [DESCRIPTION_ONLY_WRONG_TITLE, false],
+  'unrelated lookalike' => [UNRELATED, false],
+}.freeze
+
+failures = FIXTURES.filter_map do |name, (page, expected)|
+  actual = matched?(product_patterns, page)
+  "#{name}: expected #{expected}, got #{actual}" if actual != expected
+end
 
 if failures.empty?
   puts "One API plugin markers OK"
@@ -125,15 +131,6 @@ end
 
 if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
-  cases = {
-    "released landing" => [REAL, true, nil, 200],
-    "reversed-icon landing" => [REVERSED_ICON, true, nil, 200],
-    "reversed-description landing" => [REVERSED_DESCRIPTION, true, nil, 200],
-    "description-only landing" => [DESCRIPTION_ONLY, true, nil, 200],
-    "title-only lookalike" => [TITLE_ONLY, false, nil, 200],
-    "icon-only lookalike" => [ICON_ONLY, false, nil, 200],
-    "wrong-title description lookalike" => [DESCRIPTION_ONLY_WRONG_TITLE, false, nil, 200],
-    "unrelated lookalike" => [UNRELATED, false, nil, 200],
-  }
+  cases = FIXTURES.transform_values { |page, expected| [page, expected, nil, 200] }
   check_whatweb_runtime("One API", "one_api.rb", cases, plugins_directory)
 end
