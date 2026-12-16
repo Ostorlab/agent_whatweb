@@ -1,9 +1,7 @@
 """Behavioral tests for the ICTBroadcast plugin's product markers.
 
 The Ruby check loads the plugin with a minimal DSL stand-in, so the landing
-regex is exercised without starting the WhatWeb runtime. When
-``WHATWEB_BINARY`` is set it can also run the real WhatWeb runtime over the same
-fixtures.
+regex is exercised without starting the WhatWeb runtime.
 """
 
 import pathlib
