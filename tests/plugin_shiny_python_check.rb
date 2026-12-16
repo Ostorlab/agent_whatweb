@@ -7,6 +7,7 @@
 
 class Plugin
   @plugins = []
+  ALLOWED = %i[name authors version description website].freeze
 
   class << self
     attr_reader :plugins
@@ -18,9 +19,11 @@ class Plugin
     end
   end
 
-  def name(value = nil)
-    @name = value unless value.nil?
-    @name
+  ALLOWED.each do |attribute|
+    define_method(attribute) do |value = nil|
+      instance_variable_set("@#{attribute}", value) unless value.nil?
+      instance_variable_get("@#{attribute}")
+    end
   end
 
   def matches(value = nil)
@@ -28,12 +31,12 @@ class Plugin
     @matches || []
   end
 
-  def method_missing(*_args, &_block)
-    nil
+  def method_missing(name, *_args, &_block)
+    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
   end
 
-  def respond_to_missing?(*_args)
-    true
+  def respond_to_missing?(name, _include_private = false)
+    ALLOWED.include?(name) || name == :matches
   end
 end
 
