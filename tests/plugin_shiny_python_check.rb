@@ -73,6 +73,18 @@ ASSET_ONLY = <<~HTML
   </head><body>fixture</body></html>
 HTML
 
+SINGLE_QUOTED_ASSET = <<~HTML
+  <!DOCTYPE html><html><head><title>App</title>
+  <script src='lib/shiny-1.9.0/shiny.js'></script>
+  </head><body>fixture</body></html>
+HTML
+
+UNQUOTED_ASSET = <<~HTML
+  <!DOCTYPE html><html><head><title>App</title>
+  <script src=lib/shiny-1.9.0/shiny.min.js></script>
+  </head><body>fixture</body></html>
+HTML
+
 PLAIN = <<~HTML
   <!DOCTYPE html><html><head><title>Shiny documentation</title></head>
   <body><p>Shiny is a framework for building interactive web applications.</p></body></html>
@@ -126,6 +138,8 @@ cases = {
   'real 1.9.0 landing' => [REAL_190, true, '1.9.0', 200],
   'real 1.10.0 landing' => [REAL_1100, true, '1.10.0', 200],
   'asset-only landing' => [ASSET_ONLY, true, '1.8.0', 200],
+  'single-quoted asset landing' => [SINGLE_QUOTED_ASSET, true, '1.9.0', 200],
+  'unquoted asset landing' => [UNQUOTED_ASSET, true, '1.9.0', 200],
   'plain Shiny mention' => [PLAIN, false, nil, 200],
   'jQuery-only manifest' => [JQUERY_META, false, nil, 200],
   'another package ending in shiny' => [PYSHINY_META, false, nil, 200],

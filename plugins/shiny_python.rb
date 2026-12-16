@@ -35,13 +35,9 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => %r{<script[^>]*\bsrc="[^"]*\blib/shiny-\d+\.\d+(?:\.\d+)?/shiny(?:\.min)?\.js"}mi,
+      :regexp => %r{<script[^>]*\bsrc=(?:"[^"]*"|'[^']*'|[^\s>]*)\blib/shiny-\d+\.\d+(?:\.\d+)?/shiny(?:\.min)?\.js}mi,
+      :version => %r{<script[^>]*\bsrc=(?:"[^"]*"|'[^']*'|[^\s>]*)\blib/shiny-(\d+\.\d+(?:\.\d+)?)/shiny(?:\.min)?\.js}mi,
       :name => "Shiny for Python release asset",
-    },
-    {
-      :search => "body",
-      :version => %r{<script[^>]*\bsrc="[^"]*\blib/shiny-(\d+\.\d+(?:\.\d+)?)/shiny(?:\.min)?\.js"}mi,
-      :name => "Shiny for Python release from asset path",
     },
   ]
 end
