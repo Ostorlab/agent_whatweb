@@ -1,5 +1,6 @@
 # Run passive product fixtures through an installed WhatWeb runtime.
-# Cases contain body, expected product, and optional expected version / HTTP status.
+# Cases contain body, expected product, and optional expected version / HTTP status /
+# content type (default text/html).
 require "fileutils"
 require "json"
 require "open3"
@@ -24,10 +25,11 @@ def check_whatweb_runtime(plugin_name, plugin_file, cases, plugins_directory)
         while (line = socket.gets) && line != "\r\n"
           # Consume the request headers before writing the response.
         end
-        body, _, _, http_status = fixtures.fetch(path.delete_prefix("/").to_i)
+        body, _, _, http_status, content_type = fixtures.fetch(path.delete_prefix("/").to_i)
         http_status ||= 200
+        content_type ||= "text/html; charset=utf-8"
         reason = http_status == 401 ? "Unauthorized" : "OK"
-        socket.write("HTTP/1.1 #{http_status} #{reason}\r\nContent-Type: text/html; charset=utf-8\r\n" \
+        socket.write("HTTP/1.1 #{http_status} #{reason}\r\nContent-Type: #{content_type}\r\n" \
                      "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}")
       ensure
         socket.close

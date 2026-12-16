@@ -18,8 +18,12 @@ class Plugin
   end
 
   ALLOWED.each do |attribute|
-    define_method(attribute) do |value = nil|
-      instance_variable_set("@#{attribute}", value) unless value.nil?
+    define_method(attribute) do |*value, &block|
+      if block
+        instance_variable_set("@#{attribute}", block)
+      elsif !value.empty?
+        instance_variable_set("@#{attribute}", value.length == 1 ? value.first : value)
+      end
       instance_variable_get("@#{attribute}")
     end
   end
@@ -97,6 +101,8 @@ end
 
 if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
-  cases = FIXTURES.transform_values { |page, expected| [page, expected, nil, 200] }
+  cases = FIXTURES.transform_values do |page, expected|
+    [page, expected, nil, 200, "text/plain; charset=utf-8"]
+  end
   check_whatweb_runtime("Monibuca", "monibuca.rb", cases, plugins_directory)
 end

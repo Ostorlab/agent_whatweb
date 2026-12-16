@@ -28,7 +28,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /\bvisit:\S*\r?\nMonibuca Engine\b/,
+      :regexp => /\Avisit:[^\r\n]*\r?\nMonibuca Engine\b/,
       :name => "Monibuca visit landing and engine banner",
     },
   ]
