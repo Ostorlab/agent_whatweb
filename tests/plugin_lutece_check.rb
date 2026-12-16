@@ -27,12 +27,28 @@ class Plugin
     @matches || []
   end
 
-  def method_missing(*_args, &_block)
-    nil
+  def authors(value = nil)
+    @authors = value
+  end
+
+  def version(value = nil)
+    @version = value
+  end
+
+  def description(value = nil)
+    @description = value
+  end
+
+  def website(value = nil)
+    @website = value
+  end
+
+  def method_missing(name, *_args, &_block)
+    raise NoMethodError, "unknown plugin DSL method #{name}"
   end
 
   def respond_to_missing?(*_args)
-    true
+    false
   end
 end
 
@@ -77,6 +93,8 @@ LANDING = <<~HTML
   </html>
 HTML
 REVERSED = '<meta content="LUTECE 7.0.0" name="generator"><script src="themes/skin/shared/js/util/lutece-actions.js"></script>'
+META_ONLY = '<meta name="generator" content="LUTECE 8.0.2">'
+META_ONLY_REVERSED = '<meta content="LUTECE 7.0.0" name="generator">'
 ASSET_ONLY = '<title>Portal</title><script src="themes/skin/shared/js/util/lutece-actions.js"></script>'
 TITLE_ONLY = '<title>LUTECE Site Support - Home</title><p>Lutece documentation.</p>'
 PROSE = '<title>Downloads</title><p>Built with the Lutece platform.</p>'
@@ -87,6 +105,8 @@ cases = {
   'official 8.0.2 landing' => [LANDING, true, '8.0.2'],
   'synthetic 7.0.0 landing' => [LANDING.sub('8.0.2', '7.0.0'), true, '7.0.0'],
   'reversed attribute order' => [REVERSED, true, '7.0.0'],
+  'meta-only landing' => [META_ONLY, true, '8.0.2'],
+  'meta-only reversed landing' => [META_ONLY_REVERSED, true, '7.0.0'],
   'default theme asset only' => [ASSET_ONLY, true, nil],
   'title-only page' => [TITLE_ONLY, false, nil],
   'prose mention' => [PROSE, false, nil],
