@@ -814,6 +814,50 @@ def testWhatWebAgent_withCiscoBroadWorksDetection_emitsFingerprints(
             )
 
 
+def testWhatWebAgent_withICTBroadcastDetection_emitsFingerprintWithoutVersion(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """Test that a regexp/name-only WhatWeb match emits a versionless fingerprint."""
+    detail = (
+        "Found fingerprint `ICTBroadcast` of type `BACKEND_COMPONENT` in target "
+        "`ostorlab.co`"
+    )
+
+    mocker.patch("subprocess.run", return_value=None)
+    with tempfile.TemporaryFile() as fp:
+        mocker.patch("tempfile.NamedTemporaryFile", return_value=fp)
+        with open(
+            f"{pathlib.Path(__file__).parent}/ictbroadcast_output.json", "rb"
+        ) as op:
+            fp.write(op.read())
+            fp.seek(0)
+
+            whatweb_test_agent.process(domain_msg)
+
+            assert len(agent_mock) > 0
+            ictbroadcast_messages = [
+                fingerprint_msg
+                for fingerprint_msg in agent_mock
+                if fingerprint_msg.data.get("library_name") == "ICTBroadcast"
+            ]
+            assert len(ictbroadcast_messages) == 1
+            assert ictbroadcast_messages[0].data.get("library_version") is None
+            assert any(
+                vuln_msg.data.get("title") == "Tech Stack Fingerprint"
+                for vuln_msg in agent_mock
+            )
+            assert any(
+                vuln_msg.data.get("risk_rating") == "INFO" for vuln_msg in agent_mock
+            )
+            assert any(
+                vuln_msg.data.get("technical_detail") == detail
+                for vuln_msg in agent_mock
+            )
+
+
 def testWhatWebAgent_withLinkMsgDetectsPlex_emitsPlexFingerprints(
     agent_mock: list[message.Message],
     whatweb_test_agent: whatweb_agent.AgentWhatWeb,

@@ -63,7 +63,24 @@ HTML
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "ictbroadcast.rb")
 
-regexp = Plugin.plugins.first.matches.first[:regexp]
+if Plugin.plugins.empty?
+  warn "FAIL: ictbroadcast.rb did not register a plugin"
+  exit 1
+end
+
+plugin = Plugin.plugins.first
+matches = plugin.matches || []
+regexps = matches.filter_map do |match|
+  next unless match.is_a?(Hash)
+  next unless match[:search].nil? || match[:search] == "body"
+  next unless match.key?(:regexp) && !match[:regexp].nil?
+
+  match[:regexp]
+end
+if regexps.empty?
+  warn "FAIL: ICTBroadcast plugin has no nil/body :regexp match entry"
+  exit 1
+end
 
 def assert_match(regexp, text, label)
   return if regexp.match?(text)
@@ -79,8 +96,22 @@ def assert_no_match(regexp, text, label)
   exit 1
 end
 
-assert_match(regexp, ROOT_LANDING, "root landing")
-assert_match(regexp, SPACED_LANDING, "spaced landing")
-assert_no_match(regexp, MARKETING_LOOKALIKE, "marketing lookalike")
-assert_no_match(regexp, UNRELATED_LOOKALIKE, "unrelated lookalike")
+[
+  [ROOT_LANDING, "root landing"],
+  [SPACED_LANDING, "spaced landing"],
+].each do |text, label|
+  regexps.each_with_index do |regexp, index|
+    assert_match(regexp, text, "#{label} (regexp #{index})")
+  end
+end
+
+[
+  [MARKETING_LOOKALIKE, "marketing lookalike"],
+  [UNRELATED_LOOKALIKE, "unrelated lookalike"],
+].each do |text, label|
+  regexps.each_with_index do |regexp, index|
+    assert_no_match(regexp, text, "#{label} (regexp #{index})")
+  end
+end
+
 puts "ICTBroadcast plugin check passed"
