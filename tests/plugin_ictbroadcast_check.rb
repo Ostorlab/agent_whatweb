@@ -17,22 +17,17 @@ class Plugin
     end
   end
 
-  def name(value = nil)
-    @name = value unless value.nil?
-    @name
-  end
+  %i[
+    aggressive authors description dorks matches name passive version website
+  ].each do |attribute|
+    define_method(attribute) do |value = nil|
+      instance_variable_set("@#{attribute}", value) unless value.nil?
+      instance_variable_get("@#{attribute}")
+    end
 
-  def matches(value = nil)
-    @matches = value unless value.nil?
-    @matches || []
-  end
-
-  def method_missing(*_args, &_block)
-    nil
-  end
-
-  def respond_to_missing?(*_args)
-    true
+    define_method("#{attribute}=") do |value|
+      instance_variable_set("@#{attribute}", value)
+    end
   end
 end
 
