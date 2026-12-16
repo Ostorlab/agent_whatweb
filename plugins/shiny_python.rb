@@ -40,7 +40,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :version => %r{<script[^>]*\bsrc="[^"]*\blib/shiny-(\d+\.\d+(?:\.\d+)?)/shiny\.js"}mi,
+      :version => %r{<script[^>]*\bsrc="[^"]*\blib/shiny-(\d+\.\d+(?:\.\d+)?)/shiny(?:\.min)?\.js"}mi,
       :name => "Shiny for Python release from asset path",
     },
   ]
