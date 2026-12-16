@@ -5,6 +5,7 @@ regex is exercised without starting the WhatWeb runtime.
 """
 
 import pathlib
+import shutil
 import subprocess
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
@@ -15,8 +16,12 @@ def testPlugin_whenIctBroadcastLandingOrLookalikes_matchesOnlyTheProductMarkers(
     None
 ):
     """The login landings identify ICTBroadcast; marketing lookalikes do not."""
+    ruby = shutil.which("ruby")
+    assert ruby is not None, (
+        "ruby is required to exercise the ICTBroadcast plugin check"
+    )
     result = subprocess.run(
-        ["ruby", str(CHECK_SCRIPT), str(PLUGINS_DIRECTORY)],
+        [ruby, str(CHECK_SCRIPT), str(PLUGINS_DIRECTORY)],
         capture_output=True,
         text=True,
         timeout=120,
