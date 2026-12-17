@@ -69,6 +69,16 @@ UNRELATED = <<~HTML
   <body><div id="app">Unrelated.</div></body></html>
 HTML
 
+# The landing text embedded after a prefix (a documentation render) is not a
+# live landing: the marker is anchored to the start of the response.
+PREFIXED = <<~HTML
+  <!doctype html><html><body><pre>
+  visit:/
+  Monibuca Engine v5.0.0 StartTime:2026-12-16 20:00:00 +0000 UTC
+  Plugin LogRotate Version:dev
+  </pre></body></html>
+HTML
+
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "monibuca.rb")
 plugin = Plugin.plugins.last
@@ -85,6 +95,7 @@ FIXTURES = {
   'deep-path landing' => [DEEP_PATH, true],
   'engine mention only' => [MENTION_ONLY, false],
   'unrelated page' => [UNRELATED, false],
+  'embedded landing text' => [PREFIXED, false],
 }.freeze
 
 failures = FIXTURES.filter_map do |name, (page, expected)|
@@ -101,8 +112,10 @@ end
 
 if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
-  cases = FIXTURES.transform_values do |page, expected|
-    [page, expected, nil, 200, "text/plain; charset=utf-8"]
+  plain_text = ['released landing', 'deep-path landing'].freeze
+  cases = FIXTURES.to_h do |name, (page, expected)|
+    content_type = plain_text.include?(name) ? "text/plain; charset=utf-8" : nil
+    [name, [page, expected, nil, 200, content_type]]
   end
   check_whatweb_runtime("Monibuca", "monibuca.rb", cases, plugins_directory)
 end
