@@ -77,7 +77,17 @@ if Plugin.plugins.empty?
 end
 
 plugin = Plugin.plugins.first
+unless plugin.name == "EleSync"
+  warn "FAIL: EleSync plugin name expected \"EleSync\", got #{plugin.name.inspect}"
+  exit 1
+end
+
 matches = plugin.matches || []
+unless matches.any? { |match| match.is_a?(Hash) && match[:search] == "body" }
+  warn "FAIL: EleSync plugin defines no :search => body match entry"
+  exit 1
+end
+
 regexps = matches.filter_map do |match|
   next unless match.is_a?(Hash)
   next unless match[:search].nil? || match[:search] == "body"
