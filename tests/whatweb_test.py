@@ -1141,3 +1141,44 @@ def testWhatWebAgent_whenReportVulnerabilitiesIsFalse_shouldEmitTheLibrariesOnly
         "v3.fingerprint.domain_name.service.library",
         "v3.fingerprint.domain_name.service.library",
     ]
+
+
+def testWhatWebAgent_withEleSyncDetection_emitsFingerprintWithoutVersion(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A regexp/name-only EleSync match emits a versionless fingerprint."""
+    detail = (
+        "Found fingerprint `EleSync` of type `BACKEND_COMPONENT` in target "
+        "`ostorlab.co`"
+    )
+
+    mocker.patch("subprocess.run", return_value=None)
+    with tempfile.TemporaryFile() as fp:
+        mocker.patch("tempfile.NamedTemporaryFile", return_value=fp)
+        with open(f"{pathlib.Path(__file__).parent}/elesync_output.json", "rb") as op:
+            fp.write(op.read())
+            fp.seek(0)
+
+            whatweb_test_agent.process(domain_msg)
+
+            elesync_messages = [
+                fingerprint_msg
+                for fingerprint_msg in agent_mock
+                if fingerprint_msg.data.get("library_name") == "EleSync"
+            ]
+            assert len(elesync_messages) == 1
+            assert elesync_messages[0].data.get("library_version") is None
+            assert any(
+                vuln_msg.data.get("title") == "Tech Stack Fingerprint"
+                for vuln_msg in agent_mock
+            )
+            assert any(
+                vuln_msg.data.get("risk_rating") == "INFO" for vuln_msg in agent_mock
+            )
+            assert any(
+                vuln_msg.data.get("technical_detail") == detail
+                for vuln_msg in agent_mock
+            )
