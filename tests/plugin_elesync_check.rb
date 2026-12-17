@@ -68,6 +68,22 @@ UNRELATED_LOOKALIKE = <<~HTML
   <html><head><title>Some other dashboard</title></head><body></body></html>
 HTML
 
+DASHBOARD_ASSET_WRONG_TITLE = <<~HTML
+  <!doctype html>
+  <html><head>
+  <title>Some other dashboard</title>
+  <link rel="stylesheet" href="/static/dashboard-command-center.css">
+  </head><body></body></html>
+HTML
+
+LOGIN_ASSET_WRONG_TITLE = <<~HTML
+  <!doctype html>
+  <html><head>
+  <title>Sign in</title>
+  <script src="/static/login.js"></script>
+  </head><body></body></html>
+HTML
+
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "elesync.rb")
 
@@ -110,6 +126,8 @@ fixtures = [
   [MARKETING_LOOKALIKE, false, "marketing lookalike"],
   [TITLE_ONLY, false, "title-only lookalike"],
   [UNRELATED_LOOKALIKE, false, "unrelated lookalike"],
+  [DASHBOARD_ASSET_WRONG_TITLE, false, "dashboard asset with wrong title"],
+  [LOGIN_ASSET_WRONG_TITLE, false, "login asset with wrong title"],
 ]
 
 fixtures.each do |page, expected, label|
