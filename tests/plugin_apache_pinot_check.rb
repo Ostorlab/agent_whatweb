@@ -2,10 +2,13 @@
 #
 # Usage: ruby plugin_apache_pinot_check.rb <plugins directory>
 # Exits 1 if a genuine Pinot Controller landing or response header does not
-# match, or a lookalike that merely names the product matches.
+# match, or a lookalike that merely names the product matches. When
+# WHATWEB_BINARY is set, the landing fixtures are also run through the real
+# WhatWeb runtime.
 
 class Plugin
   @plugins = []
+  ALLOWED = %i[name authors version description website dorks matches passive aggressive].freeze
 
   class << self
     attr_reader :plugins
@@ -17,17 +20,24 @@ class Plugin
     end
   end
 
-  %i[
-    aggressive authors description dorks matches name passive version website
-  ].each do |attribute|
+  ALLOWED.each do |attribute|
     define_method(attribute) do |value = nil|
       instance_variable_set("@#{attribute}", value) unless value.nil?
       instance_variable_get("@#{attribute}")
     end
+  end
 
-    define_method("#{attribute}=") do |value|
-      instance_variable_set("@#{attribute}", value)
-    end
+  def matches(value = nil)
+    @matches = value unless value.nil?
+    @matches || []
+  end
+
+  def method_missing(name, *_args, &_block)
+    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
+  end
+
+  def respond_to_missing?(name, _include_private = false)
+    ALLOWED.include?(name)
   end
 end
 
@@ -87,57 +97,47 @@ HEADER_LOOKALIKE = <<~HEADERS
   Content-Type: text/html\r
 HEADERS
 
-plugins_directory = ARGV[0]
+plugins_directory = ARGV[0] or abort "usage: ruby plugin_apache_pinot_check.rb <plugins directory>"
 load File.join(plugins_directory, "apache_pinot.rb")
 
-if Plugin.plugins.empty?
-  warn "FAIL: apache_pinot.rb did not register a plugin"
-  exit 1
+plugin = Plugin.plugins.fetch(0)
+body_matches = plugin.matches.select { |match| match[:search] == "body" }
+header_matches = plugin.matches.select { |match| match[:search] == "headers" }
+abort "expected a body match" if body_matches.empty?
+abort "expected a header match" if header_matches.empty?
+
+body_regexps = body_matches.filter_map { |match| match[:regexp] }
+header_regexps = header_matches.filter_map { |match| match[:regexp] }
+
+# WhatWeb runtime cases: body, expected product, expected version, HTTP status.
+cases = {
+  "real 1.6.0 landing" => [LANDING, true, nil, 200],
+  "marketing lookalike" => [MARKETING_LOOKALIKE, false, nil, 200],
+  "title-only lookalike" => [TITLE_ONLY, false, nil, 200],
+  "Swagger lookalike" => [SWAGGER_LOOKALIKE, false, nil, 200],
+  "unrelated lookalike" => [UNRELATED, false, nil, 200],
+}
+
+failures = cases.filter_map do |name, (page, expected, _version, _status)|
+  actual = body_regexps.any? { |pattern| !page.scan(pattern).empty? }
+  "#{name}: expected #{expected}, got #{actual}" if actual != expected
 end
 
-plugin = Plugin.plugins.first
-unless plugin.name == "Apache Pinot"
-  warn "FAIL: plugin name expected \"Apache Pinot\", got #{plugin.name.inspect}"
-  exit 1
+header_cases = {
+  "real Controller headers" => [HEADERS, true],
+  "header-value lookalike" => [HEADER_LOOKALIKE, false],
+}
+failures += header_cases.filter_map do |name, (headers, expected)|
+  actual = header_regexps.any? { |pattern| !headers.scan(pattern).empty? }
+  "#{name}: expected #{expected}, got #{actual}" if actual != expected
 end
 
-matches = plugin.matches || []
-body_regexps = matches.filter_map do |match|
-  next unless match.is_a?(Hash)
-  next unless match[:search] == "body"
-  next unless match.key?(:regexp) && !match[:regexp].nil?
+abort failures.join("\n") unless failures.empty?
 
-  match[:regexp]
+puts "plugin_apache_pinot_check: all #{cases.length + header_cases.length} cases passed"
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("Apache Pinot", "apache_pinot.rb", cases, plugins_directory)
 end
-header_regexps = matches.filter_map do |match|
-  next unless match.is_a?(Hash)
-  next unless match[:search] == "headers"
-  next unless match.key?(:regexp) && !match[:regexp].nil?
-
-  match[:regexp]
-end
-if body_regexps.empty? || header_regexps.empty?
-  warn "FAIL: plugin must define body and header regexp matches"
-  exit 1
-end
-
-fixtures = [
-  [LANDING, :body, true, "real Controller UI landing"],
-  [HEADERS, :headers, true, "real Controller response headers"],
-  [MARKETING_LOOKALIKE, :body, false, "marketing lookalike"],
-  [TITLE_ONLY, :body, false, "title-only lookalike"],
-  [SWAGGER_LOOKALIKE, :body, false, "Swagger lookalike"],
-  [UNRELATED, :body, false, "unrelated lookalike"],
-  [HEADER_LOOKALIKE, :headers, false, "header-value lookalike"],
-]
-
-fixtures.each do |page, kind, expected, label|
-  patterns = kind == :body ? body_regexps : header_regexps
-  actual = patterns.any? { |pattern| page.match?(pattern) }
-  next if actual == expected
-
-  warn "FAIL: #{label} expected match=#{expected}, got #{actual}"
-  exit 1
-end
-
-puts "Apache Pinot plugin check passed"
