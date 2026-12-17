@@ -15,7 +15,9 @@ CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_apache_pinot_check.rb"
 def testPlugin_whenApachePinotController_matchesOnlyTheProductMarkers() -> None:
     """The Controller landing and headers identify Pinot; lookalikes do not."""
     ruby = shutil.which("ruby")
-    assert ruby is not None, "ruby is required to exercise the Apache Pinot plugin check"
+    assert ruby is not None, (
+        "ruby is required to exercise the Apache Pinot plugin check"
+    )
     result = subprocess.run(
         [ruby, str(CHECK_SCRIPT), str(PLUGINS_DIRECTORY)],
         capture_output=True,
