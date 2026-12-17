@@ -68,6 +68,11 @@ HEADERS = <<~HEADERS
   Content-Type: text/html\r
 HEADERS
 
+CONTROLLER_HEADERS = {
+  "Pinot-Controller-Host" => "pinot-controller",
+  "Pinot-Controller-Version" => "Unknown",
+}.freeze
+
 MARKETING_LOOKALIKE = <<~HTML
   <!doctype html>
   <html><head><title>Apache Pinot - real-time analytics</title></head>
@@ -97,6 +102,10 @@ HEADER_LOOKALIKE = <<~HEADERS
   Content-Type: text/html\r
 HEADERS
 
+HEADER_LOOKALIKE_HEADERS = {
+  "X-Powered-By" => "Pinot-Controller-Host",
+}.freeze
+
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_apache_pinot_check.rb <plugins directory>"
 load File.join(plugins_directory, "apache_pinot.rb")
 
@@ -110,7 +119,7 @@ body_regexps = body_matches.filter_map { |match| match[:regexp] }
 header_regexps = header_matches.filter_map { |match| match[:regexp] }
 
 # WhatWeb runtime cases: body, expected product, expected version, HTTP status.
-cases = {
+body_cases = {
   "real 1.6.0 landing" => [LANDING, true, nil, 200],
   "marketing lookalike" => [MARKETING_LOOKALIKE, false, nil, 200],
   "title-only lookalike" => [TITLE_ONLY, false, nil, 200],
@@ -118,7 +127,7 @@ cases = {
   "unrelated lookalike" => [UNRELATED, false, nil, 200],
 }
 
-failures = cases.filter_map do |name, (page, expected, _version, _status)|
+failures = body_cases.filter_map do |name, (page, expected, _version, _status)|
   actual = body_regexps.any? { |pattern| !page.scan(pattern).empty? }
   "#{name}: expected #{expected}, got #{actual}" if actual != expected
 end
@@ -134,10 +143,14 @@ end
 
 abort failures.join("\n") unless failures.empty?
 
-puts "plugin_apache_pinot_check: all #{cases.length + header_cases.length} cases passed"
+puts "plugin_apache_pinot_check: all #{body_cases.length + header_cases.length} cases passed"
 
 # Exercise the installed WhatWeb runtime when integration checks are enabled.
 if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
-  check_whatweb_runtime("Apache Pinot", "apache_pinot.rb", cases, plugins_directory)
+  runtime_cases = body_cases.merge(
+    "real Controller headers" => ["", true, nil, 200, "text/html", CONTROLLER_HEADERS],
+    "header-value lookalike" => ["", false, nil, 200, "text/html", HEADER_LOOKALIKE_HEADERS],
+  )
+  check_whatweb_runtime("Apache Pinot", "apache_pinot.rb", runtime_cases, plugins_directory)
 end

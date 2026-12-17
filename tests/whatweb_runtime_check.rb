@@ -25,12 +25,16 @@ def check_whatweb_runtime(plugin_name, plugin_file, cases, plugins_directory)
         while (line = socket.gets) && line != "\r\n"
           # Consume the request headers before writing the response.
         end
-        body, _, _, http_status, content_type = fixtures.fetch(path.delete_prefix("/").to_i)
+        body, _, _, http_status, content_type, extra_headers =
+          fixtures.fetch(path.delete_prefix("/").to_i)
         http_status ||= 200
         content_type ||= "text/html; charset=utf-8"
+        extra_headers ||= {}
         reason = http_status == 401 ? "Unauthorized" : "OK"
+        fixture_headers = extra_headers.map { |name, value| "#{name}: #{value}\r\n" }.join
         socket.write("HTTP/1.1 #{http_status} #{reason}\r\nContent-Type: #{content_type}\r\n" \
-                     "Content-Length: #{body.bytesize}\r\nConnection: close\r\n\r\n#{body}")
+                     "#{fixture_headers}Content-Length: #{body.bytesize}\r\n" \
+                     "Connection: close\r\n\r\n#{body}")
       ensure
         socket.close
       end
