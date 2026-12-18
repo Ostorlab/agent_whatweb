@@ -7,7 +7,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_monoscope_check.rb"
 
 
-def testPlugin_whenMonoscopeBuildHeaderOrLoginPage_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenMonoscopeBuildHeaderOrLoginPage_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """The build header and the login title identify Monoscope, not a lookalike."""
     result = subprocess.run(
         [
