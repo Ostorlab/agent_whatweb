@@ -87,6 +87,9 @@ failures << "Monoscope build header did not match" unless header_matched?(header
 failures << "Monoscope login page did not match" unless body_matched?(body_patterns, LOGIN_PAGE)
 failures << "title-only lookalike matched" if body_matched?(body_patterns, TITLE_LOOKALIKE)
 failures << "other product login page matched" if body_matched?(body_patterns, OTHER_PRODUCT)
+# The negative headers keep the product-specific prefix but change a later
+# segment, or move the asset path after the host, so a regexp that loses the
+# \A anchor would be caught here.
 failures << "unrelated build header matched" if header_matched?(header_patterns, "/public/assets/other/index.js")
 failures << "sibling asset path matched" if header_matched?(header_patterns, "/public/assets/web-components/other/index.js")
 failures << "asset path after the host matched" if header_matched?(header_patterns, "https://monoscope.tech/public/assets/web-components/dist/js/index.js")
