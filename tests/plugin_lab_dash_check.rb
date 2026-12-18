@@ -90,13 +90,15 @@ load File.join(plugins_directory, "lab_dash.rb")
 plugin = Plugin.plugins.last
 body_patterns = plugin.matches
                        .select { |match| match[:search] == "body" }
-                       .flat_map { |match| match.values.grep(Regexp) }
+                       .map { |match| match[:regexp] }
 
 def body_matched?(patterns, page)
   patterns.any? { |pattern| page.match?(pattern) }
 end
 
 failures = []
+failures << "plugin name changed" unless plugin.name == "Lab Dash"
+failures << "plugin website changed" unless plugin.website == "https://github.com/AnthonyGress/lab-dash"
 failures << "Lab Dash landing did not match" unless body_matched?(body_patterns, LAB_DASH_LANDING)
 failures << "Vite build landing did not match" unless body_matched?(body_patterns, VITE_BUILD_LANDING)
 failures << "title-only lookalike matched" if body_matched?(body_patterns, TITLE_ONLY_LOOKALIKE)
