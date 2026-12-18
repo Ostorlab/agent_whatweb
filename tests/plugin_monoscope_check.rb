@@ -1,0 +1,100 @@
+# Behavioral check for the Monoscope plugin's product-specific markers.
+#
+# Usage: ruby plugin_monoscope_check.rb <plugins directory>
+# Exits 1 if a genuine Monoscope response does not match or a lookalike does.
+
+class Plugin
+  @plugins = []
+  ALLOWED = %i[name authors version description website dorks matches passive aggressive].freeze
+
+  class << self
+    attr_reader :plugins
+
+    def define(&block)
+      plugin = new
+      plugin.instance_eval(&block)
+      @plugins << plugin
+    end
+  end
+
+  ALLOWED.each do |attribute|
+    define_method(attribute) do |value = nil|
+      instance_variable_set("@#{attribute}", value) unless value.nil?
+      instance_variable_get("@#{attribute}")
+    end
+  end
+
+  def matches(value = nil)
+    @matches = value unless value.nil?
+    @matches || []
+  end
+
+  def method_missing(name, *_args, &_block)
+    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
+  end
+
+  def respond_to_missing?(name, _include_private = false)
+    ALLOWED.include?(name)
+  end
+end
+
+# Captured from the public Monoscope application (checked 2026-12-18). The
+# asset hash is opaque and is not a release.
+BUILD_HEADER = "/public/assets/web-components/dist/js/index.DqrSsEFn.js"
+
+LOGIN_PAGE = <<~HTML
+  <!doctype html>
+  <html lang="en"><head>
+  <title>Log in — Monoscope</title>
+  <meta name="description" content="Monoscope — Log in — Monoscope">
+  </head><body>
+  <p>Log in to see what happened in production while you were away.</p>
+  </body></html>
+HTML
+
+TITLE_LOOKALIKE = <<~HTML
+  <!doctype html>
+  <html lang="en"><head><title>Monoscope</title></head>
+  <body>Monoscope documentation and a mention of the project.</body></html>
+HTML
+
+OTHER_PRODUCT = <<~HTML
+  <!doctype html>
+  <html lang="en"><head><title>Log in — Example</title></head>
+  <body>Sign in to Example.</body></html>
+HTML
+
+plugins_directory = ARGV[0]
+load File.join(plugins_directory, "monoscope.rb")
+plugin = Plugin.plugins.last
+body_patterns = plugin.matches
+                       .select { |match| match[:search] == "body" }
+                       .flat_map { |match| match.values.grep(Regexp) }
+header_patterns = plugin.matches
+                        .select { |match| match[:search].to_s.start_with?("headers[") }
+                        .flat_map { |match| match.values.grep(Regexp) }
+
+def body_matched?(patterns, page)
+  patterns.any? { |pattern| page.match?(pattern) }
+end
+
+def header_matched?(patterns, value)
+  patterns.any? { |pattern| value.match?(pattern) }
+end
+
+failures = []
+failures << "Monoscope build header did not match" unless header_matched?(header_patterns, BUILD_HEADER)
+failures << "Monoscope login page did not match" unless body_matched?(body_patterns, LOGIN_PAGE)
+failures << "title-only lookalike matched" if body_matched?(body_patterns, TITLE_LOOKALIKE)
+failures << "other product login page matched" if body_matched?(body_patterns, OTHER_PRODUCT)
+failures << "unrelated build header matched" if header_matched?(header_patterns, "/public/assets/other/index.js")
+
+begin
+  Plugin.new.instance_eval { websit "https://example.test" }
+  failures << "misspelled DSL attribute was accepted"
+rescue NoMethodError
+  # expected: the stand-in rejects an unknown DSL attribute
+end
+
+puts failures
+exit(failures.empty? ? 0 : 1)
