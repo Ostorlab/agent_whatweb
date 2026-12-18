@@ -96,14 +96,21 @@ def body_matched?(patterns, page)
   patterns.any? { |pattern| page.match?(pattern) }
 end
 
+cases = {
+  "Lab Dash landing" => [LAB_DASH_LANDING, true],
+  "Vite build landing" => [VITE_BUILD_LANDING, true],
+  "title-only lookalike" => [TITLE_ONLY_LOOKALIKE, false],
+  "asset-only lookalike" => [ASSET_ONLY_LOOKALIKE, false],
+  "unrelated page lookalike" => [UNRELATED_LOOKALIKE, false],
+}
+
 failures = []
 failures << "plugin name changed" unless plugin.name == "Lab Dash"
 failures << "plugin website changed" unless plugin.website == "https://github.com/AnthonyGress/lab-dash"
-failures << "Lab Dash landing did not match" unless body_matched?(body_patterns, LAB_DASH_LANDING)
-failures << "Vite build landing did not match" unless body_matched?(body_patterns, VITE_BUILD_LANDING)
-failures << "title-only lookalike matched" if body_matched?(body_patterns, TITLE_ONLY_LOOKALIKE)
-failures << "asset-only lookalike matched" if body_matched?(body_patterns, ASSET_ONLY_LOOKALIKE)
-failures << "unrelated page matched" if body_matched?(body_patterns, UNRELATED_LOOKALIKE)
+cases.each do |name, (body, expected)|
+  actual = body_matched?(body_patterns, body)
+  failures << "#{name}: expected #{expected}, got #{actual}" if actual != expected
+end
 
 begin
   Plugin.new.instance_eval { websit "https://example.test" }
@@ -112,5 +119,11 @@ rescue NoMethodError
   # expected: the stand-in rejects an unknown DSL attribute
 end
 
-puts failures
-exit(failures.empty? ? 0 : 1)
+abort failures.join("\n") unless failures.empty?
+puts "lab_dash: all #{cases.length + 2} cases passed"
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("Lab Dash", "lab_dash.rb", cases, plugins_directory)
+end
