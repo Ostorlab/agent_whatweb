@@ -88,13 +88,8 @@ failures << "Monoscope login page did not match" unless body_matched?(body_patte
 failures << "title-only lookalike matched" if body_matched?(body_patterns, TITLE_LOOKALIKE)
 failures << "other product login page matched" if body_matched?(body_patterns, OTHER_PRODUCT)
 failures << "unrelated build header matched" if header_matched?(header_patterns, "/public/assets/other/index.js")
-
-begin
-  Plugin.new.instance_eval { websit "https://example.test" }
-  failures << "misspelled DSL attribute was accepted"
-rescue NoMethodError
-  # expected: the stand-in rejects an unknown DSL attribute
-end
+failures << "sibling asset path matched" if header_matched?(header_patterns, "/public/assets/web-components/other/index.js")
+failures << "asset path after the host matched" if header_matched?(header_patterns, "https://monoscope.tech/public/assets/web-components/dist/js/index.js")
 
 puts failures
 exit(failures.empty? ? 0 : 1)

@@ -1,12 +1,19 @@
 """Behavioral tests for the Monoscope plugin's product markers."""
 
 import pathlib
+import shutil
 import subprocess
+
+import pytest
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_monoscope_check.rb"
 
 
+@pytest.mark.skipif(
+    shutil.which("ruby") is None,
+    reason="ruby is required for the WhatWeb plugin check",
+)
 def testPlugin_whenMonoscopeBuildHeaderOrLoginPage_matchesOnlyTheProductMarkers() -> (
     None
 ):
