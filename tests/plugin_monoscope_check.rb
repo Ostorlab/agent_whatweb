@@ -67,12 +67,16 @@ HTML
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "monoscope.rb")
 plugin = Plugin.plugins.last
+
+# Only the declared detection regexp is a marker; a future :version or other
+# metadata regexp must not be matched against the fixtures.
 body_patterns = plugin.matches
-                       .select { |match| match[:search] == "body" }
-                       .flat_map { |match| match.values.grep(Regexp) }
-header_patterns = plugin.matches
-                        .select { |match| match[:search].to_s.start_with?("headers[") }
-                        .flat_map { |match| match.values.grep(Regexp) }
+                      .select { |match| match[:search] == "body" }
+                      .map { |match| match[:regexp] }
+header_matches = plugin.matches.select do |match|
+  match[:search].to_s.casecmp("headers[x-monoscope-build]").zero?
+end
+header_patterns = header_matches.map { |match| match[:regexp] }
 
 def body_matched?(patterns, page)
   patterns.any? { |pattern| page.match?(pattern) }
@@ -83,6 +87,9 @@ def header_matched?(patterns, value)
 end
 
 failures = []
+unless header_matches.any?
+  failures << "Monoscope build header is not keyed on x-monoscope-build"
+end
 failures << "Monoscope build header did not match" unless header_matched?(header_patterns, BUILD_HEADER)
 failures << "Monoscope login page did not match" unless body_matched?(body_patterns, LOGIN_PAGE)
 failures << "title-only lookalike matched" if body_matched?(body_patterns, TITLE_LOOKALIKE)
