@@ -5,8 +5,8 @@
 
 require_relative "whatweb_plugin_stub"
 
-# Mirrors the compiled 4.1.2/4.2.0 landing: a large inline bundle before the
-# mount element.
+# Mirrors the compiled 4.1.2/4.2.0 landing: the mount element is printed
+# first and the large inline bundle follows it.
 PRODUCT_LANDING = <<~HTML
   <!DOCTYPE HTML>
   <html lang="en">
