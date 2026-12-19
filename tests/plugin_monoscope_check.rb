@@ -68,17 +68,29 @@ plugins_directory = ARGV[0]
 load File.join(plugins_directory, "monoscope.rb")
 plugin = Plugin.plugins.last
 
-# Only the declared detection regexp is a marker; a future :version or other
-# metadata regexp must not be matched against the fixtures.
+# Mirror WhatWeb's precompile_regular_expressions: a match may declare :regexp
+# (Regexp or String), :text (a body marker escaped into a regexp) or :string.
+# Only the declared marker regexp is used; a future :version or other metadata
+# regexp must not be matched against the fixtures.
+def marker_pattern(match)
+  regexp = match[:regexp]
+  return regexp if regexp.is_a?(Regexp)
+  return Regexp.new(regexp) if regexp.is_a?(String)
+  return Regexp.new(Regexp.escape(match[:text])) if match.key?(:text)
+  return Regexp.new(match[:string]) if match.key?(:string)
+
+  nil
+end
+
 body_patterns = plugin.matches
                       .select { |match| match[:search].nil? || match[:search] == "body" }
-                      .map { |match| match[:regexp] }
+                      .filter_map { |match| marker_pattern(match) }
 header_matches = plugin.matches.select do |match|
   search = match[:search].to_s
   capture = search.match(/\Aheaders\[(.*)\]\z/)
   !capture.nil? && capture[1].casecmp("x-monoscope-build").zero?
 end
-header_patterns = header_matches.map { |match| match[:regexp] }
+header_patterns = header_matches.filter_map { |match| marker_pattern(match) }
 
 def body_matched?(patterns, page)
   patterns.any? { |pattern| page.match?(pattern) }
@@ -89,6 +101,7 @@ def header_matched?(patterns, value)
 end
 
 failures = []
+failures << "plugin name is not Monoscope" unless plugin.name == "Monoscope"
 unless header_matches.any?
   failures << "Monoscope build header is not keyed on x-monoscope-build"
 end
