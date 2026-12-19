@@ -79,6 +79,20 @@ OTHER_PRODUCT = <<~HTML
   </head><body><h1>Acme</h1></body></html>
 HTML
 
+AGENTA_TITLE_ACME_OG = <<~HTML
+  <!doctype html><html><head>
+    <meta property="og:site_name" content="Acme" />
+    <title>Agenta</title>
+  </head><body><h1>Agenta</h1></body></html>
+HTML
+
+DOCS_TITLE_AGENTA_OG = <<~HTML
+  <!doctype html><html><head>
+    <meta property="og:site_name" content="Agenta" />
+    <title>Agenta Docs</title>
+  </head><body><h1>Agenta documentation</h1></body></html>
+HTML
+
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_agenta_check.rb <plugins directory>"
 load File.join(plugins_directory, "agenta.rb")
 
@@ -97,6 +111,8 @@ cases = {
   "og-only page" => [OG_ONLY, false],
   "docs title page" => [DOCS_TITLE, false],
   "other product" => [OTHER_PRODUCT, false],
+  "Agenta title with Acme og:site_name" => [AGENTA_TITLE_ACME_OG, false],
+  "Agenta Docs title with Agenta og:site_name" => [DOCS_TITLE_AGENTA_OG, false],
 }
 
 failures = cases.filter_map do |name, (body, expected)|
@@ -109,4 +125,10 @@ if failures.empty?
 else
   warn failures.join("\n")
   exit 1
+end
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("Agenta", "agenta.rb", cases, plugins_directory)
 end
