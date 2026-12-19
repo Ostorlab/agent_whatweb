@@ -71,7 +71,7 @@ plugin = Plugin.plugins.last
 # Only the declared detection regexp is a marker; a future :version or other
 # metadata regexp must not be matched against the fixtures.
 body_patterns = plugin.matches
-                      .select { |match| match[:search] == "body" }
+                      .select { |match| match[:search].nil? || match[:search] == "body" }
                       .map { |match| match[:regexp] }
 header_matches = plugin.matches.select do |match|
   search = match[:search].to_s
