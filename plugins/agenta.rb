@@ -10,7 +10,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /\A(?=.*<title[^>]*>\s*Agenta\s*<\/title>)(?=.*og:site_name[^>]*content=["']Agenta["'])/mi,
+      :regexp => /\A(?=.*<title[^>]*>\s*Agenta\s*<\/title>)(?=.*(?:og:site_name[^>]*?content\s*=\s*["']Agenta["']|content\s*=\s*["']Agenta["'][^>]*?og:site_name))/mi,
       :name => "Agenta document title and og:site_name marker",
     },
   ]

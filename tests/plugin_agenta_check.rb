@@ -3,40 +3,7 @@
 # Usage: ruby plugin_agenta_check.rb <plugins directory>
 # Exits 1 if a genuine Agenta landing does not match or a lookalike matches.
 
-class Plugin
-  @plugins = []
-  ALLOWED = %i[name authors version description website dorks matches passive aggressive].freeze
-
-  class << self
-    attr_reader :plugins
-
-    def define(&block)
-      plugin = new
-      plugin.instance_eval(&block)
-      @plugins << plugin
-    end
-  end
-
-  ALLOWED.each do |attribute|
-    define_method(attribute) do |value = nil|
-      instance_variable_set("@#{attribute}", value) unless value.nil?
-      instance_variable_get("@#{attribute}")
-    end
-  end
-
-  def matches(value = nil)
-    @matches = value unless value.nil?
-    @matches || []
-  end
-
-  def method_missing(name, *_args, &_block)
-    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
-  end
-
-  def respond_to_missing?(_name, _include_private = false)
-    ALLOWED.include?(_name)
-  end
-end
+require_relative "whatweb_plugin_stub"
 
 # Mirrors web/mobile/src/pages/_document.tsx and _app.tsx at v0.133.1.
 PRODUCT_LANDING = <<~HTML
@@ -93,6 +60,13 @@ DOCS_TITLE_AGENTA_OG = <<~HTML
   </head><body><h1>Agenta documentation</h1></body></html>
 HTML
 
+REVERSED_META_ORDER_LANDING = <<~HTML
+  <!doctype html><html lang="en"><head>
+    <meta content="Agenta" property="og:site_name" />
+    <title>Agenta</title>
+  </head><body><div id="__next"></div></body></html>
+HTML
+
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_agenta_check.rb <plugins directory>"
 load File.join(plugins_directory, "agenta.rb")
 
@@ -107,6 +81,7 @@ regexp = Regexp.new(match[:regexp])
 cases = {
   "Agenta landing" => [PRODUCT_LANDING, true],
   "Agenta fixed landing" => [PRODUCT_FIXED_LANDING, true],
+  "reversed meta attribute order" => [REVERSED_META_ORDER_LANDING, true],
   "title-only page" => [TITLE_ONLY, false],
   "og-only page" => [OG_ONLY, false],
   "docs title page" => [DOCS_TITLE, false],

@@ -3,40 +3,7 @@
 # Usage: ruby plugin_kiwifs_check.rb <plugins directory>
 # Exits 1 if a genuine KiwiFS landing does not match, or a lookalike does.
 
-class Plugin
-  @plugins = []
-  ALLOWED = %i[name authors version description website dorks matches passive aggressive].freeze
-
-  class << self
-    attr_reader :plugins
-
-    def define(&block)
-      plugin = new
-      plugin.instance_eval(&block)
-      @plugins << plugin
-    end
-  end
-
-  ALLOWED.each do |attribute|
-    define_method(attribute) do |value = nil|
-      instance_variable_set("@#{attribute}", value) unless value.nil?
-      instance_variable_get("@#{attribute}")
-    end
-  end
-
-  def matches(value = nil)
-    @matches = value unless value.nil?
-    @matches || []
-  end
-
-  def method_missing(name, *_args, &_block)
-    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
-  end
-
-  def respond_to_missing?(name, _include_private = false)
-    ALLOWED.include?(name)
-  end
-end
+require_relative "whatweb_plugin_stub"
 
 # The real 0.19.64 and 0.19.65 landings differ only in the hashed asset names.
 VULNERABLE = <<~HTML
