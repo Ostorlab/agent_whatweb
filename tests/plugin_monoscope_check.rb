@@ -74,7 +74,9 @@ body_patterns = plugin.matches
                       .select { |match| match[:search] == "body" }
                       .map { |match| match[:regexp] }
 header_matches = plugin.matches.select do |match|
-  match[:search].to_s.casecmp("headers[x-monoscope-build]").zero?
+  search = match[:search].to_s
+  capture = search.match(/\Aheaders\[(.*)\]\z/)
+  !capture.nil? && capture[1].casecmp("x-monoscope-build").zero?
 end
 header_patterns = header_matches.map { |match| match[:regexp] }
 
