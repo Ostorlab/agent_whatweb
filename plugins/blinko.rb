@@ -8,12 +8,23 @@
 #   <meta name="application-name" content="Blinko" />
 #   <meta name="description" content="Blinko self-hosted personal note" />
 #
-# Requiring the exact title together with the application-name meta (or the
-# self-hosted description) avoids matching a page that only mentions Blinko in
-# prose. A deployment that rebranded the shipped <title> while keeping both
-# product metadata markers is identified by the third match. The landing
-# carries no release, so the plugin extracts no version.
+# Requiring the title together with one metadata marker avoids matching a page
+# that only mentions Blinko in prose. A deployment that rebranded the shipped
+# <title> while keeping both product metadata markers is identified by the
+# metadata pair. The landing carries no release, so the plugin extracts no
+# version.
 ##
+title_marker = /<title[^>]*>\s*Blinko\s*<\/title>/
+application_name_marker = /<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Blinko"|'Blinko')/
+description_marker = /<meta\s+name=(?:"description"|'description')\s+content=(?:"Blinko self-hosted personal note"|'Blinko self-hosted personal note')/
+
+marker_pair = lambda do |first, second|
+  /(?:#{first.source}[\s\S]*#{second.source}|#{second.source}[\s\S]*#{first.source})/i
+end
+title_and_application_name = marker_pair.call(title_marker, application_name_marker)
+title_and_description = marker_pair.call(title_marker, description_marker)
+application_name_and_description = marker_pair.call(application_name_marker, description_marker)
+
 Plugin.define do
   name "Blinko"
   authors [
@@ -26,17 +37,17 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /(?:<title[^>]*>\s*Blinko\s*<\/title>[\s\S]*<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Blinko"|'Blinko')|<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Blinko"|'Blinko')[\s\S]*<title[^>]*>\s*Blinko\s*<\/title>)/i,
+      :regexp => title_and_application_name,
       :name => "Blinko title and application-name",
     },
     {
       :search => "body",
-      :regexp => /(?:<title[^>]*>\s*Blinko\s*<\/title>[\s\S]*<meta\s+name=(?:"description"|'description')\s+content=(?:"Blinko self-hosted personal note"|'Blinko self-hosted personal note')|<meta\s+name=(?:"description"|'description')\s+content=(?:"Blinko self-hosted personal note"|'Blinko self-hosted personal note')[\s\S]*<title[^>]*>\s*Blinko\s*<\/title>)/i,
+      :regexp => title_and_description,
       :name => "Blinko title and self-hosted description",
     },
     {
       :search => "body",
-      :regexp => /(?:<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Blinko"|'Blinko')[\s\S]*<meta\s+name=(?:"description"|'description')\s+content=(?:"Blinko self-hosted personal note"|'Blinko self-hosted personal note')|<meta\s+name=(?:"description"|'description')\s+content=(?:"Blinko self-hosted personal note"|'Blinko self-hosted personal note')[\s\S]*<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Blinko"|'Blinko'))/i,
+      :regexp => application_name_and_description,
       :name => "Blinko application-name and self-hosted description",
     },
   ]
