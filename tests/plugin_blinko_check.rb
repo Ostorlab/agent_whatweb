@@ -69,9 +69,23 @@ DESCRIPTION_ONLY = '<title>Notes</title><meta name="description" content="Blinko
 OTHER_TITLE = '<title>Blinko clone</title><meta name="application-name" content="Blinko">'
 OTHER_DESCRIPTION = '<title>Blinko</title><meta name="description" content="A different note app">'
 PROSE = '<title>Notes</title><p>We compared Blinko with other tools.</p>'
+REBRANDED = <<~HTML
+  <!doctype html>
+  <html lang="en">
+  <head>
+    <meta name="application-name" content="Blinko" />
+    <meta name="description" content="Blinko self-hosted personal note" />
+    <title>Team Notes</title>
+  </head>
+  <body><div id="root"></div></body>
+  </html>
+HTML
 
 cases = {
   'shipped landing' => [LANDING, true],
+  'rebranded title with both product metadata markers' => [REBRANDED, true],
+  'rebranded title without the description marker' => ['<title>Team Notes</title><meta name="application-name" content="Blinko">', false],
+  'rebranded title without the application-name marker' => ['<title>Team Notes</title><meta name="description" content="Blinko self-hosted personal note">', false],
   'title before application-name' => ['<title>Blinko</title><meta name="application-name" content="Blinko">', true],
   'application-name before title' => ['<meta name="application-name" content="Blinko"><title>Blinko</title>', true],
   'title before description' => ['<title>Blinko</title><meta name="description" content="Blinko self-hosted personal note">', true],
