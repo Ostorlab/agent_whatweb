@@ -2,6 +2,7 @@
 #
 # Usage: ruby plugin_blinko_check.rb <plugins directory>
 # Exits 1 if a genuine Blinko landing does not match or a lookalike matches.
+# The metadata-pair cases also cover both marker orders and mismatched quotes.
 
 class Plugin
   @plugins = []
