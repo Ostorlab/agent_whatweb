@@ -13,6 +13,9 @@
 # <title> while keeping both product metadata markers is identified by the
 # metadata pair. The landing carries no release, so the plugin extracts no
 # version.
+#
+# The three pair patterns are composed from the shared marker regexes below so
+# the title-based and metadata-based matches cannot drift apart.
 ##
 title_marker = /<title[^>]*>\s*Blinko\s*<\/title>/
 application_name_marker = /<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Blinko"|'Blinko')/
