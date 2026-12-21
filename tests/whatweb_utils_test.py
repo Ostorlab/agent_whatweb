@@ -193,6 +193,28 @@ def testParseWhatWebOutput_whenAListStringFollowsAPlainString_keepsThePlainStrin
     assert result == [{"name": "nginx", "version": None, "type": "BACKEND_COMPONENT"}]
 
 
+def testResolveLibraryName_whenStringHasSurroundingWhitespace_returnsTheTrimmedString() -> (
+    None
+):
+    """Test resolve_library_name stores the name it validated, so the type lookup finds the technology."""
+    matches = [{"string": " JQuery\n"}]
+
+    library_name = whatweb_utils.resolve_library_name("JQuery-Plugin", matches)
+
+    assert library_name == "JQuery"
+
+
+def testParseWhatWebOutput_whenStringHasSurroundingWhitespace_looksUpTheTypeOfTheTrimmedName() -> (
+    None
+):
+    """Test parse_whatweb_output maps a padded jQuery name to its fingerprint type."""
+    test_output = b'["http://test.com",200,[["JQueryLib",[{"string":" JQuery "}]]]]'
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [{"name": "JQuery", "version": None, "type": "JAVASCRIPT_LIBRARY"}]
+
+
 def testParseWhatWebOutput_whenScanResultNotList_skipsResult() -> None:
     """Test parse_whatweb_output skips non-list scan results."""
     test_output = b'{"not": "a list"}'

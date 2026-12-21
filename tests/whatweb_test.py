@@ -1299,3 +1299,25 @@ def testWhatWebAgent_whenAListStringFollowsAPlainString_keepsThePlainStringAsNam
         for fingerprint_msg in agent_mock
         if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
     ] == ["nginx"]
+
+
+def testWhatWebAgent_whenStringHasSurroundingWhitespace_emitsTheTrimmedNameWithItsType(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """The name is the validated, trimmed string, so the type lookup finds jQuery."""
+    output = json.dumps(
+        ["https://ostorlab.co:443", 200, [["JQueryLib", [{"string": " JQuery "}]]]]
+    )
+    whatweb = conftest.FakeWhatWeb(output)
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        (fingerprint_msg.data["library_name"], fingerprint_msg.data["library_type"])
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == [("JQuery", "JAVASCRIPT_LIBRARY")]

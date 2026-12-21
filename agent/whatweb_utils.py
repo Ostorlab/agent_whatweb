@@ -6,6 +6,9 @@ import logging
 import os
 import subprocess
 import tempfile
+from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import Any
 
 from agent import definitions
 
@@ -62,6 +65,20 @@ def log_scan_timeout(target_url: str) -> None:
     )
 
 
+def resolve_library_name(plugin_name: str, matches: Sequence[Mapping[str, Any]]) -> str:
+    """The name of the technology a plugin found: its last `string` that is a non-empty `str`, trimmed.
+
+    A list, a dict, a boolean or an empty `string` holds the values a plugin matched, not a technology name: the plugin
+    name stays.
+    """
+    library_name = plugin_name
+    for match in matches:
+        string_value = match.get("string")
+        if isinstance(string_value, str) and len(string_value.strip()) > 0:
+            library_name = string_value.strip()
+    return library_name
+
+
 def parse_whatweb_output(output_bytes: bytes) -> list[dict[str, str | None]]:
     """Parse WhatWeb JSON output and extract fingerprints.
 
@@ -99,7 +116,7 @@ def parse_whatweb_output(output_bytes: bytes) -> list[dict[str, str | None]]:
                     continue
 
                 versions: list[str] = []
-                library_name: str = plugin_name
+                library_name = resolve_library_name(plugin_name, plugin_data)
 
                 for metadata in plugin_data:
                     if "version" in metadata:
@@ -107,11 +124,6 @@ def parse_whatweb_output(output_bytes: bytes) -> list[dict[str, str | None]]:
                             versions.extend(metadata["version"])
                         else:
                             versions.append(str(metadata["version"]))
-                    string_value = metadata.get("string")
-                    # A list, a dict or an empty `string` holds the values a plugin matched, not a technology
-                    # name: the plugin name stays.
-                    if isinstance(string_value, str) and len(string_value.strip()) > 0:
-                        library_name = string_value
 
                 fingerprint_type = definitions.FINGERPRINT_TYPE_MAP.get(
                     library_name.lower(), definitions.DEFAULT_FINGERPRINT_TYPE
