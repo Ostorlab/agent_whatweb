@@ -12,7 +12,7 @@ Plugin.define do
       :search => "body",
       # Both the admin title and the project URL must be present. A page that
       # only reuses the generic dashboard title is not the product.
-      :regexp => /(?=[\s\S]*<title[^>]*>\s*Daptin Admin\s*<\/title>)(?=[\s\S]*github\.com\/daptin\/daptin)/i,
+      :regexp => /<title[^>]*>\s*Daptin Admin\s*<\/title>[\s\S]{0,16384}?github\.com\/daptin\/daptin/i,
       :name => "Daptin admin title and project URL",
     },
   ]
