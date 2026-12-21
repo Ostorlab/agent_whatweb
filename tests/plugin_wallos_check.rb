@@ -28,7 +28,7 @@ HTML
 
 PRODUCT_5_11_3 = PRODUCT_5_11_2.sub("v5.11.2", "v5.11.3")
 
-LOGIN_5_11_2 = PRODUCT_5_11_2.sub('href="manifest.php"', 'href="manifest.php"').sub(
+LOGIN_5_11_2 = PRODUCT_5_11_2.sub(
   "<body>", '<body><form><input type="password" name="password"></form>'
 )
 
@@ -42,6 +42,14 @@ TITLE_AND_META_ONLY = <<~HTML
   <meta name="apple-mobile-web-app-title" content="Wallos">
   <title>Wallos - Subscription Tracker</title>
   </head><body><div class="auth-brand-text">Wallos</div></body></html>
+HTML
+
+TITLE_META_AND_THEME_NO_BRAND = <<~HTML
+  <!doctype html><html><head>
+  <meta name="apple-mobile-web-app-title" content="Wallos">
+  <title>Wallos - Subscription Tracker</title>
+  <link rel="stylesheet" href="styles/theme.css?v1.2.3">
+  </head><body><p>Subscription tracker documentation.</p></body></html>
 HTML
 
 OTHER_PRODUCT = <<~HTML
@@ -66,6 +74,7 @@ cases = {
   "Wallos 5.11.2 login" => [LOGIN_5_11_2, true, "5.11.2"],
   "title only" => [TITLE_ONLY, false, nil],
   "title and meta only" => [TITLE_AND_META_ONLY, false, nil],
+  "title, meta and theme without brand" => [TITLE_META_AND_THEME_NO_BRAND, false, nil],
   "other product" => [OTHER_PRODUCT, false, nil],
 }
 
@@ -78,7 +87,10 @@ def version_for(matches, page)
 end
 
 failures = cases.filter_map do |name, (body, expected_product, expected_version)|
-  actual_product = identity.any? { |match| body.match?(match[:regexp]) }
+  actual_product = (identity + version_matches).any? do |match|
+    pattern = match[:regexp] || match[:version]
+    body.match?(pattern)
+  end
   if actual_product != expected_product
     "#{name}: expected product #{expected_product}, got #{actual_product}"
   elsif expected_version && version_for(version_matches, body) != expected_version
@@ -95,6 +107,5 @@ end
 
 if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
-  runtime_cases = cases.transform_values { |body, product, version| [body, product, version] }
-  check_whatweb_runtime("Wallos", "wallos.rb", runtime_cases, plugins_directory)
+  check_whatweb_runtime("Wallos", "wallos.rb", cases, plugins_directory)
 end

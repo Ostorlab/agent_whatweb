@@ -35,7 +35,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :version => /\A(?=.*<title[^>]*>\s*Wallos - Subscription Tracker\s*<\/title>)(?=.*name=["']apple-mobile-web-app-title["'][^>]*content=["']Wallos["']).*?styles\/theme\.css\?v?([0-9]+\.[0-9]+\.[0-9]+)/mi,
+      :version => /\A(?=.*<title[^>]*>\s*Wallos - Subscription Tracker\s*<\/title>)(?=.*name=["']apple-mobile-web-app-title["'][^>]*content=["']Wallos["'])(?=.*styles\/theme\.css\?v[0-9])(?=.*auth-brand-text).*?styles\/theme\.css\?v?([0-9]+\.[0-9]+\.[0-9]+)/mi,
       :name => "Wallos release from the versioned theme asset",
     },
   ]
