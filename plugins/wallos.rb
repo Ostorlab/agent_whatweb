@@ -42,7 +42,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :version => /\A#{four_marker_signature}.*?styles\/theme\.css\?v?([0-9]+\.[0-9]+\.[0-9]+)/mi,
+      :version => /\A#{four_marker_signature}.*?styles\/theme\.css\?v([0-9]+\.[0-9]+\.[0-9]+)/mi,
       :name => "Wallos release from the versioned theme asset",
     },
   ]
