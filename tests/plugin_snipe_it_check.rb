@@ -5,6 +5,7 @@
 
 class Plugin
   @plugins = []
+  ALLOWED = %i[name authors version description website dorks matches passive aggressive].freeze
 
   class << self
     attr_reader :plugins
@@ -16,9 +17,11 @@ class Plugin
     end
   end
 
-  def name(value = nil)
-    @name = value unless value.nil?
-    @name
+  ALLOWED.each do |attribute|
+    define_method(attribute) do |value = nil|
+      instance_variable_set("@#{attribute}", value) unless value.nil?
+      instance_variable_get("@#{attribute}")
+    end
   end
 
   def matches(value = nil)
@@ -26,12 +29,12 @@ class Plugin
     @matches || []
   end
 
-  def method_missing(*_args, &_block)
-    nil
+  def method_missing(name, *_args, &_block)
+    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
   end
 
-  def respond_to_missing?(*_args)
-    true
+  def respond_to_missing?(name, _include_private = false)
+    ALLOWED.include?(name)
   end
 end
 
@@ -40,6 +43,10 @@ load File.join(plugins_directory, "snipe_it.rb")
 plugin = Plugin.plugins.last
 abort "expected the Snipe-IT plugin to be defined" if plugin.nil?
 abort "unexpected plugin name: #{plugin.name}" unless plugin.name == "Snipe-IT"
+abort "unexpected plugin version: #{plugin.version.inspect}" unless plugin.version == "0.1"
+abort "expected plugin authors to include Ostorlab" unless Array(plugin.authors) == ["Ostorlab"]
+abort "expected a plugin description" unless plugin.description.is_a?(String) && !plugin.description.empty?
+abort "unexpected plugin website: #{plugin.website.inspect}" unless plugin.website == "https://snipeitapp.com"
 
 body_matches = plugin.matches.select do |match|
   match[:search] == "body" && match[:regexp].is_a?(Regexp)
