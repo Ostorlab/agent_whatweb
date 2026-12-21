@@ -31,7 +31,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :regexp => /\A(?=[\s\S]*Pinot Controller UI)(?=[\s\S]*<title>Apache Pinot<\/title>)/i,
+      :regexp => /\A(?=[\s\S]*?Pinot Controller UI)(?=[\s\S]*?<title>Apache Pinot<\/title>)/,
       :name => "Pinot Controller UI landing",
     },
   ]
