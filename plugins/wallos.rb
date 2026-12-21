@@ -27,15 +27,22 @@ Plugin.define do
   description "Identifies Wallos, the self-hosted subscription tracker, from its exact title, application-name meta, versioned theme asset and authentication brand block. Extracts the release from the versioned theme asset."
   website "https://github.com/ellite/Wallos"
 
+  four_marker_signature = (
+    %q{(?=.*<title[^>]*>\s*Wallos - Subscription Tracker\s*<\/title>)} +
+    %q{(?=.*name=["']apple-mobile-web-app-title["'][^>]*content=["']Wallos["'])} +
+    %q{(?=.*styles\/theme\.css\?v[0-9])} +
+    %q{(?=.*auth-brand-text)}
+  )
+
   matches [
     {
       :search => "body",
-      :regexp => /\A(?=.*<title[^>]*>\s*Wallos - Subscription Tracker\s*<\/title>)(?=.*name=["']apple-mobile-web-app-title["'][^>]*content=["']Wallos["'])(?=.*styles\/theme\.css\?v[0-9])(?=.*auth-brand-text)/mi,
+      :regexp => /\A#{four_marker_signature}/mi,
       :name => "Wallos title, application-name, theme asset and brand marker",
     },
     {
       :search => "body",
-      :version => /\A(?=.*<title[^>]*>\s*Wallos - Subscription Tracker\s*<\/title>)(?=.*name=["']apple-mobile-web-app-title["'][^>]*content=["']Wallos["'])(?=.*styles\/theme\.css\?v[0-9])(?=.*auth-brand-text).*?styles\/theme\.css\?v?([0-9]+\.[0-9]+\.[0-9]+)/mi,
+      :version => /\A#{four_marker_signature}.*?styles\/theme\.css\?v?([0-9]+\.[0-9]+\.[0-9]+)/mi,
       :name => "Wallos release from the versioned theme asset",
     },
   ]
