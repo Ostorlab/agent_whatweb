@@ -59,6 +59,15 @@ META_THEME_AND_BRAND_WRONG_TITLE = <<~HTML
   </head><body><div class="auth-brand-text">Wallos</div></body></html>
 HTML
 
+PRODUCT_WITH_EARLIER_UNVERSIONED_THEME = <<~HTML
+  <!doctype html><html><head>
+  <title>Wallos - Subscription Tracker</title>
+  <meta name="apple-mobile-web-app-title" content="Wallos">
+  <link rel="stylesheet" href="styles/theme.css?1.0.0">
+  <link rel="stylesheet" href="styles/theme.css?v5.11.2">
+  </head><body><div class="auth-brand-text">Wallos</div></body></html>
+HTML
+
 TITLE_META_AND_THEME_NO_BRAND = <<~HTML
   <!doctype html><html><head>
   <meta name="apple-mobile-web-app-title" content="Wallos">
@@ -86,6 +95,7 @@ abort "expected at least one regexp identity matcher" if identity.empty?
 abort "expected at least one version matcher" if version_matches.empty?
 
 cases = {
+  "Wallos 5.11.2 with earlier unversioned theme link" => [PRODUCT_WITH_EARLIER_UNVERSIONED_THEME, true, "5.11.2"],
   "Wallos 5.11.2 registration" => [PRODUCT_5_11_2, true, "5.11.2"],
   "Wallos 5.11.3 registration" => [PRODUCT_5_11_3, true, "5.11.3"],
   "Wallos 5.11.2 login" => [LOGIN_5_11_2, true, "5.11.2"],
