@@ -219,7 +219,7 @@ def testParseWhatWebOutput_whenStringHasSurroundingWhitespace_looksUpTheTypeOfTh
 def testResolveLibraryName_whenMatchesAreNotMappings_returnsThePluginName(
     matches: Any,
 ) -> None:
-    """Test resolve_library_name skips malformed entries, as the parsers do, instead of raising."""
+    """Test resolve_library_name does not raise on entries that are not mappings, as `"string" in entry` did not."""
     library_name = whatweb_utils.resolve_library_name("nginx", matches)
 
     assert library_name == "nginx"
