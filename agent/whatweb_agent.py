@@ -523,8 +523,14 @@ class AgentWhatWeb(
                                             versions.extend(value["version"])
                                         else:
                                             versions.append(value["version"])
-                                    if "string" in value:
-                                        library_name = str(value["string"])
+                                    string_value = value.get("string")
+                                    # A list, a dict or an empty `string` holds the values a plugin matched, not a
+                                    # technology name: the plugin name stays.
+                                    if (
+                                        isinstance(string_value, str)
+                                        and len(string_value.strip()) > 0
+                                    ):
+                                        library_name = string_value
                                 fingerprints.append(
                                     Fingerprint(
                                         library_name=library_name, versions=versions

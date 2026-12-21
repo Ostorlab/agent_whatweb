@@ -1,6 +1,8 @@
 """Unit tests for whatweb_utils module."""
 
+import json
 import subprocess
+from typing import Any
 
 import pytest
 from pytest_mock import plugin
@@ -128,6 +130,67 @@ def testParseWhatWebOutput_whenVersionAndString_usesBoth() -> None:
     assert len(result) == 1
     assert result[0]["name"] == "nginx"
     assert result[0]["version"] == "1.18.0"
+
+
+def testParseWhatWebOutput_whenHttpOnlyStringIsAListOfLists_skipsPlugin() -> None:
+    """Test parse_whatweb_output does not report the cookie names HttpOnly matched as a technology."""
+    test_output = (
+        b'["https://www.facebook.com:443",200,'
+        b'[["HttpOnly",[{"string":[["fr"],["sb"]],"certainty":100}]]]]'
+    )
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == []
+
+
+def testParseWhatWebOutput_whenMetaRefreshRedirectReportsATarget_skipsPlugin() -> None:
+    """Test parse_whatweb_output does not report the redirect target Meta-Refresh-Redirect matched."""
+    test_output = (
+        b'["https://www.facebook.com:443",200,'
+        b'[["Meta-Refresh-Redirect",[{"string":"/?_fb_noscript=1","certainty":100}]]]]'
+    )
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == []
+
+
+@pytest.mark.parametrize(
+    "string_value",
+    [["2014"], [["2014"]], {"year": "2014"}, True, 2014, None, "", "   "],
+)
+def testParseWhatWebOutput_whenStringIsNotANonEmptyStr_keepsPluginNameAndVersion(
+    string_value: Any,
+) -> None:
+    """Test parse_whatweb_output names the technology after its plugin, not after a list, a dict or an empty value."""
+    test_output = json.dumps(
+        [
+            "http://test.com",
+            200,
+            [["Magento", [{"string": string_value}, {"version": ["1.9.4"]}]]],
+        ]
+    ).encode()
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [
+        {"name": "Magento", "version": "1.9.4", "type": "BACKEND_COMPONENT"}
+    ]
+
+
+def testParseWhatWebOutput_whenAListStringFollowsAPlainString_keepsThePlainString() -> (
+    None
+):
+    """Test parse_whatweb_output keeps the name of an earlier match when a later one holds a list."""
+    test_output = (
+        b'["http://test.com",200,'
+        b'[["HTTPServer",[{"string":"nginx"},{"string":[["lang"]]}]]]]'
+    )
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [{"name": "nginx", "version": None, "type": "BACKEND_COMPONENT"}]
 
 
 def testParseWhatWebOutput_whenScanResultNotList_skipsResult() -> None:

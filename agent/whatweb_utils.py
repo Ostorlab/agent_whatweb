@@ -107,8 +107,11 @@ def parse_whatweb_output(output_bytes: bytes) -> list[dict[str, str | None]]:
                             versions.extend(metadata["version"])
                         else:
                             versions.append(str(metadata["version"]))
-                    if "string" in metadata:
-                        library_name = str(metadata["string"])
+                    string_value = metadata.get("string")
+                    # A list, a dict or an empty `string` holds the values a plugin matched, not a technology
+                    # name: the plugin name stays.
+                    if isinstance(string_value, str) and len(string_value.strip()) > 0:
+                        library_name = string_value
 
                 fingerprint_type = definitions.FINGERPRINT_TYPE_MAP.get(
                     library_name.lower(), definitions.DEFAULT_FINGERPRINT_TYPE

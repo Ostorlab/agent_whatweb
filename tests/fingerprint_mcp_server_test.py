@@ -36,10 +36,11 @@ def testFingerprint_whenTargetIsValid_returnsFingerprints(
 
     result = tools.fingerprint(target="https://ostorlab.co:443")
 
-    assert len(result) == 5
+    assert len(result) == 4
     fingerprint_names = [fp.name for fp in result]
     assert "Google-Analytics" in fingerprint_names
     assert "cloudflare" in fingerprint_names
+    assert "[['CAKEPHP']]" not in fingerprint_names
     assert any(
         fp.name == "Google-Analytics" and fp.version == "Universal" for fp in result
     )
@@ -73,10 +74,12 @@ def testFingerprint_whenIPTarget_scansSuccessfully(
 
     result = tools.fingerprint(target="https://192.168.0.76:443")
 
-    assert len(result) == 16
+    assert len(result) == 9
     fingerprint_names = [fp.name for fp in result]
     assert "lighttpd" in fingerprint_names
     assert "JQuery" in fingerprint_names
+    assert "en" not in fingerprint_names
+    assert "/cgi-bin/luci" not in fingerprint_names
 
 
 def testFingerprint_whenScanFails_raisesException(

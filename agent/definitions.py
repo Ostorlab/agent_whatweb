@@ -32,6 +32,26 @@ BLACKLISTED_PLUGINS = [
     "Object",
     "Country",
     "IP",
+    # Cookie flags, redirects and headers: they describe the response, the plugin name is not a technology.
+    "HttpOnly",
+    "Meta-Refresh-Redirect",
+    "Content-Language",
+    "X-UA-Compatible",
+    "WWW-Authenticate",
+    "Proxy-Authenticate",
+    "Warning",
+    "X-Cache",
+    "X-Backend",
+    "X-Host",
+    "x-machine",
+    "x-hacker",
+    # Page markup and files that describe the page, in the same way as the `Meta-Author` and `Object` plugins above.
+    "MetaPoweredBy",
+    "PoweredBy",
+    "Meta-Geo",
+    "Applet",
+    "robots_txt",
+    "crossdomain_xml",
 ]
 
 DEFAULT_FINGERPRINT_TYPE = "BACKEND_COMPONENT"
