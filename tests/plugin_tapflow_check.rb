@@ -73,7 +73,9 @@ HTML
 
 TAPFLOW_DOCS_CODE_SAMPLE = <<~HTML
   <!doctype html><html><head><title>tapflow</title></head>
-  <body><pre>GET /assets/vendor-react-BlPSzrEe.js</pre><div id="root"></div></body></html>
+  <body><pre>&lt;script src="/assets/index-C1Fo8g_c.js"&gt;
+&lt;link href="/assets/vendor-react-BlPSzrEe.js"&gt;</pre>
+  <div id="root"></div></body></html>
 HTML
 
 OTHER_PRODUCT = <<~HTML
@@ -92,6 +94,7 @@ abort "expected website https://github.com/jo-duchan/tapflow" unless plugin.webs
 
 identity = plugin.matches.select { |match| match[:regexp].is_a?(Regexp) }
 abort "expected at least one regexp identity matcher" if identity.empty?
+abort "expected a body-scoped identity matcher" unless identity.any? { |match| match[:search] == "body" }
 
 cases = {
   "Tapflow 0.25.0 dashboard" => [PRODUCT_0_25, true],

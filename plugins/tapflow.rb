@@ -33,8 +33,8 @@ Plugin.define do
   four_marker_signature = (
     %q{(?=.*<title[^>]*>\s*tapflow\s*<\/title>)} +
     %q{(?=.*<div[^>]+id=["']root["'])} +
-    %q{(?=.*\/assets\/index-[A-Za-z0-9_-]+\.js)} +
-    %q{(?=.*\/assets\/vendor-react-[A-Za-z0-9_-]+\.js)}
+    %q{(?=.*<script[^>]+src=["'][^"']*\/assets\/index-[A-Za-z0-9_-]+\.js)} +
+    %q{(?=.*<link[^>]+href=["'][^"']*\/assets\/vendor-react-[A-Za-z0-9_-]+\.js)}
   )
 
   matches [
