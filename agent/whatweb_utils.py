@@ -6,9 +6,8 @@ import logging
 import os
 import subprocess
 import tempfile
+from collections.abc import Iterable
 from collections.abc import Mapping
-from collections.abc import Sequence
-from typing import Any
 
 from agent import definitions
 
@@ -65,17 +64,18 @@ def log_scan_timeout(target_url: str) -> None:
     )
 
 
-def resolve_library_name(plugin_name: str, matches: Sequence[Mapping[str, Any]]) -> str:
+def resolve_library_name(plugin_name: str, matches: Iterable[object]) -> str:
     """The name of the technology a plugin found: its last `string` that is a non-empty `str`, trimmed.
 
     A list, a dict, a boolean or an empty `string` holds the values a plugin matched, not a technology name: the plugin
-    name stays.
+    name stays. An entry of `matches` that is not a mapping is malformed and skipped.
     """
     library_name = plugin_name
     for match in matches:
-        string_value = match.get("string")
-        if isinstance(string_value, str) and len(string_value.strip()) > 0:
-            library_name = string_value.strip()
+        if isinstance(match, Mapping):
+            string_value = match.get("string")
+            if isinstance(string_value, str) and len(string_value.strip()) > 0:
+                library_name = string_value.strip()
     return library_name
 
 

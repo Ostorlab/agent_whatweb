@@ -1321,3 +1321,23 @@ def testWhatWebAgent_whenStringHasSurroundingWhitespace_emitsTheTrimmedNameWithI
         for fingerprint_msg in agent_mock
         if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
     ] == [("JQuery", "JAVASCRIPT_LIBRARY")]
+
+
+def testWhatWebAgent_whenPluginDataIsNotAListOfMappings_emitsThePluginName(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A malformed plugin entry must not stop the parsing of the output."""
+    output = json.dumps(["https://ostorlab.co:443", 200, [["nginx", "notalist"]]])
+    whatweb = conftest.FakeWhatWeb(output)
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        fingerprint_msg.data["library_name"]
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == ["nginx"]

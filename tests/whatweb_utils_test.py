@@ -215,6 +215,27 @@ def testParseWhatWebOutput_whenStringHasSurroundingWhitespace_looksUpTheTypeOfTh
     assert result == [{"name": "JQuery", "version": None, "type": "JAVASCRIPT_LIBRARY"}]
 
 
+@pytest.mark.parametrize("matches", ["notalist", ["notamapping", 3, None, ["string"]]])
+def testResolveLibraryName_whenMatchesAreNotMappings_returnsThePluginName(
+    matches: Any,
+) -> None:
+    """Test resolve_library_name skips malformed entries, as the parsers do, instead of raising."""
+    library_name = whatweb_utils.resolve_library_name("nginx", matches)
+
+    assert library_name == "nginx"
+
+
+def testParseWhatWebOutput_whenPluginDataIsNotAListOfMappings_keepsThePluginName() -> (
+    None
+):
+    """Test parse_whatweb_output still reports the plugin when its data is malformed."""
+    test_output = b'["http://test.com",200,[["nginx","notalist"]]]'
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [{"name": "nginx", "version": None, "type": "BACKEND_COMPONENT"}]
+
+
 def testParseWhatWebOutput_whenScanResultNotList_skipsResult() -> None:
     """Test parse_whatweb_output skips non-list scan results."""
     test_output = b'{"not": "a list"}'
