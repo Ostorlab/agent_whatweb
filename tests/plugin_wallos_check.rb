@@ -44,6 +44,21 @@ TITLE_AND_META_ONLY = <<~HTML
   </head><body><div class="auth-brand-text">Wallos</div></body></html>
 HTML
 
+TITLE_THEME_AND_BRAND_NO_META = <<~HTML
+  <!doctype html><html><head>
+  <title>Wallos - Subscription Tracker</title>
+  <link rel="stylesheet" href="styles/theme.css?v1.2.3">
+  </head><body><div class="auth-brand-text">Wallos</div></body></html>
+HTML
+
+META_THEME_AND_BRAND_WRONG_TITLE = <<~HTML
+  <!doctype html><html><head>
+  <meta name="apple-mobile-web-app-title" content="Wallos">
+  <title>Wallos - Documentation</title>
+  <link rel="stylesheet" href="styles/theme.css?v1.2.3">
+  </head><body><div class="auth-brand-text">Wallos</div></body></html>
+HTML
+
 TITLE_META_AND_THEME_NO_BRAND = <<~HTML
   <!doctype html><html><head>
   <meta name="apple-mobile-web-app-title" content="Wallos">
@@ -67,6 +82,8 @@ abort "expected website https://github.com/ellite/Wallos" unless plugin.website 
 
 identity = plugin.matches.select { |match| match[:regexp].is_a?(Regexp) }
 version_matches = plugin.matches.select { |match| match[:version].is_a?(Regexp) }
+abort "expected at least one regexp identity matcher" if identity.empty?
+abort "expected at least one version matcher" if version_matches.empty?
 
 cases = {
   "Wallos 5.11.2 registration" => [PRODUCT_5_11_2, true, "5.11.2"],
@@ -75,6 +92,8 @@ cases = {
   "title only" => [TITLE_ONLY, false, nil],
   "title and meta only" => [TITLE_AND_META_ONLY, false, nil],
   "title, meta and theme without brand" => [TITLE_META_AND_THEME_NO_BRAND, false, nil],
+  "title, theme and brand without meta" => [TITLE_THEME_AND_BRAND_NO_META, false, nil],
+  "wrong title with meta, theme and brand" => [META_THEME_AND_BRAND_WRONG_TITLE, false, nil],
   "other product" => [OTHER_PRODUCT, false, nil],
 }
 
