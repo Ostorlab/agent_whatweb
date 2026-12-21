@@ -51,6 +51,13 @@ CONSOLE_LANDING = <<~HTML
   <body><div id="app"></div></body></html>
 HTML
 
+REORDERED_CONSOLE = <<~HTML
+  <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+  <meta content="Alerta" name="application-name"/>
+  <title>Alerta</title></head>
+  <body><div id="app"></div></body></html>
+HTML
+
 TITLE_ONLY = <<~HTML
   <!DOCTYPE html><html><head><title>Alerta</title></head>
   <body>Alerta is a monitoring tool discussed in this documentation page.</body></html>
@@ -80,6 +87,7 @@ end
 cases = {
   "Alerta API index" => [API_INDEX, true],
   "Alerta console landing" => [CONSOLE_LANDING, true],
+  "Alerta console with reordered meta attributes" => [REORDERED_CONSOLE, true],
   "title-only page" => [TITLE_ONLY, false],
   "other product with a mention" => [OTHER_PRODUCT, false],
   "generic JSON index" => [GENERIC_JSON, false],

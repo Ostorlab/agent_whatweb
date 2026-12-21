@@ -21,7 +21,7 @@
 api_description_marker = /"description"\s*:\s*"Alerta API"/
 api_links_marker = /"links"\s*:/
 title_marker = /<title[^>]*>\s*Alerta\s*<\/title>/
-application_name_marker = /<meta\s+name=(?:"application-name"|'application-name')\s+content=(?:"Alerta"|'Alerta')/
+application_name_marker = /<meta\b(?=[^>]*\bname=(?:"application-name"|'application-name'))(?=[^>]*\bcontent=(?:"Alerta"|'Alerta'))[^>]*>/i
 
 api_index = /(?:#{api_description_marker.source}[\s\S]*#{api_links_marker.source}|#{api_links_marker.source}[\s\S]*#{api_description_marker.source})/
 console_pair = /(?:#{title_marker.source}[\s\S]*#{application_name_marker.source}|#{application_name_marker.source}[\s\S]*#{title_marker.source})/i
