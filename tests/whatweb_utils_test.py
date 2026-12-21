@@ -236,6 +236,27 @@ def testParseWhatWebOutput_whenPluginDataIsNotAListOfMappings_keepsThePluginName
     assert result == [{"name": "nginx", "version": None, "type": "BACKEND_COMPONENT"}]
 
 
+def testResolveLibraryName_whenSeveralPlainStrings_returnsTheLastOne() -> None:
+    """Test resolve_library_name keeps the name the last matching `string` gave, as before."""
+    matches = [{"string": "nginx"}, {"string": ["lang"]}, {"string": "Apache"}]
+
+    library_name = whatweb_utils.resolve_library_name("HTTPServer", matches)
+
+    assert library_name == "Apache"
+
+
+def testParseWhatWebOutput_whenSeveralPlainStrings_usesTheLastOneAsName() -> None:
+    """Test parse_whatweb_output names the technology after the last plain `string` of the plugin."""
+    test_output = (
+        b'["http://test.com",200,'
+        b'[["HTTPServer",[{"string":"nginx"},{"string":"Apache"}]]]]'
+    )
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [{"name": "Apache", "version": None, "type": "BACKEND_COMPONENT"}]
+
+
 def testParseWhatWebOutput_whenScanResultNotList_skipsResult() -> None:
     """Test parse_whatweb_output skips non-list scan results."""
     test_output = b'{"not": "a list"}'

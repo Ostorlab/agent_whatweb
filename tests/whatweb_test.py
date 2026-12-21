@@ -1341,3 +1341,29 @@ def testWhatWebAgent_whenPluginDataIsNotAListOfMappings_emitsThePluginName(
         for fingerprint_msg in agent_mock
         if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
     ] == ["nginx"]
+
+
+def testWhatWebAgent_whenSeveralPlainStrings_usesTheLastOneAsName(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """The technology is named after the last plain `string` of the plugin, as before."""
+    output = json.dumps(
+        [
+            "https://ostorlab.co:443",
+            200,
+            [["HTTPServer", [{"string": "nginx"}, {"string": "Apache"}]]],
+        ]
+    )
+    whatweb = conftest.FakeWhatWeb(output)
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        fingerprint_msg.data["library_name"]
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == ["Apache"]
