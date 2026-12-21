@@ -13,6 +13,11 @@
 # The landings carry no release, so version extraction is not attempted; the
 # Asteroid CVE-2026-156570 rule reads the anonymous /mcp handshake itself.
 ##
+gui_title_marker = /<title[^>]{0,64}>\s*Tools\s*[·]\s*GPT4Free\s*<\/title>/i
+site_name_marker = /<meta\b(?=[^>]*\bproperty=(?:"og:site_name"|'og:site_name'))(?=[^>]*\bcontent=(?:"GPT4Free"|'GPT4Free'))[^>]*>/i
+v1_title_marker = /<title[^>]{0,64}>\s*g4f\s*\/v1\s*API\s*<\/title>/i
+gui_pair = /(?:#{gui_title_marker.source}[\s\S]*#{site_name_marker.source}|#{site_name_marker.source}[\s\S]*#{gui_title_marker.source})/i
+
 Plugin.define do
   name "GPT4Free"
   authors [
@@ -25,12 +30,12 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /\A(?=.*<title[^>]{0,64}>\s*Tools\s*[·]\s*GPT4Free\s*<\/title>)(?=.*og:site_name[^>]{0,256}content\s*=\s*["']GPT4Free["'])/mi,
+      :regexp => gui_pair,
       :name => "GPT4Free GUI title and og:site_name marker",
     },
     {
       :search => "body",
-      :regexp => /\A(?=.*<title[^>]{0,64}>\s*g4f\s*\/v1\s*API\s*<\/title>)/mi,
+      :regexp => v1_title_marker,
       :name => "g4f /v1 API landing title",
     },
   ]

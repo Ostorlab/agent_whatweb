@@ -20,6 +20,17 @@ GUI_NO_OG = <<~HTML
   <body><h1>GPT4Free</h1></body></html>
 HTML
 
+GUI_REORDERED_META = <<~HTML
+  <!doctype html><html><head><meta charset="utf-8">
+  <meta content="GPT4Free" property="og:site_name">
+  <title>Tools · GPT4Free</title></head><body></body></html>
+HTML
+
+GUI_TEXT_ONLY = <<~HTML
+  <!doctype html><html><head><title>Tools · GPT4Free</title></head>
+  <body><p>og:site_name content="GPT4Free"</p></body></html>
+HTML
+
 OTHER_GUI = <<~HTML
   <!doctype html><html><head><title>Tools · Other</title>
   <meta property="og:site_name" content="Other"></head><body></body></html>
@@ -53,7 +64,9 @@ abort "expected at least one regexp identity matcher" if identity.empty?
 
 cases = {
   "GPT4Free GUI landing" => [GUI, true],
+  "GPT4Free GUI landing with reordered og:site_name attributes" => [GUI_REORDERED_META, true],
   "GPT4Free GUI landing without og:site_name" => [GUI_NO_OG, false],
+  "GPT4Free GUI title with og:site_name text outside a meta tag" => [GUI_TEXT_ONLY, false],
   "other product with the same GUI title shape" => [OTHER_GUI, false],
   "gpt4free /v1 API landing" => [V1, true],
   "documentation mentioning both landing strings" => [DOCS, false],
