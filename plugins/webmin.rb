@@ -27,7 +27,7 @@ Plugin.define do
       # Both the product page title and the miniserv login form action are
       # shipped by Webmin. A generic MiniServ header or a page that merely
       # mentions Webmin does not carry both.
-      :regexp => /(?=.*Login\s+to\s+Webmin)(?=.*(?:session|pam)_login\.cgi)/mi,
+      :regexp => /(?:Login\s+to\s+Webmin[\s\S]{0,32768}?(?:session|pam)_login\.cgi|(?:session|pam)_login\.cgi[\s\S]{0,32768}?Login\s+to\s+Webmin)/i,
       :name => "Webmin login page and miniserv form action",
     },
   ]
