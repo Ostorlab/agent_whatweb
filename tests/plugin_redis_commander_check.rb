@@ -82,6 +82,7 @@ plugins_directory = ARGV[0] or abort "usage: ruby plugin_redis_commander_check.r
 load File.join(plugins_directory, "redis_commander.rb")
 
 plugin = Plugin.plugins.fetch(0)
+abort "expected plugin name Redis Commander" unless plugin.name == "Redis Commander"
 regexps = plugin.matches.map { |match| [match[:search], Regexp.new(match[:regexp])] }
 abort "expected every match to search the body" unless regexps.all? { |search, _| search == "body" }
 
