@@ -516,18 +516,18 @@ class AgentWhatWeb(
                             if plugin not in definitions.BLACKLISTED_PLUGINS:
                                 values = list_plugin[1]
                                 versions: list[str | None] = []
-                                library_name = plugin
                                 for value in values:
                                     if "version" in value:
                                         if isinstance(value["version"], list):
                                             versions.extend(value["version"])
                                         else:
                                             versions.append(value["version"])
-                                    if "string" in value:
-                                        library_name = str(value["string"])
                                 fingerprints.append(
                                     Fingerprint(
-                                        library_name=library_name, versions=versions
+                                        library_name=whatweb_utils.resolve_library_name(
+                                            plugin, values
+                                        ),
+                                        versions=versions,
                                     )
                                 )
                     else:

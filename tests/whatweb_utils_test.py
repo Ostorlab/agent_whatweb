@@ -1,6 +1,8 @@
 """Unit tests for whatweb_utils module."""
 
+import json
 import subprocess
+from typing import Any
 
 import pytest
 from pytest_mock import plugin
@@ -128,6 +130,131 @@ def testParseWhatWebOutput_whenVersionAndString_usesBoth() -> None:
     assert len(result) == 1
     assert result[0]["name"] == "nginx"
     assert result[0]["version"] == "1.18.0"
+
+
+def testParseWhatWebOutput_whenHttpOnlyStringIsAListOfLists_skipsPlugin() -> None:
+    """Test parse_whatweb_output does not report the cookie names HttpOnly matched as a technology."""
+    test_output = (
+        b'["https://www.facebook.com:443",200,'
+        b'[["HttpOnly",[{"string":[["fr"],["sb"]],"certainty":100}]]]]'
+    )
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == []
+
+
+def testParseWhatWebOutput_whenMetaRefreshRedirectReportsATarget_skipsPlugin() -> None:
+    """Test parse_whatweb_output does not report the redirect target Meta-Refresh-Redirect matched."""
+    test_output = (
+        b'["https://www.facebook.com:443",200,'
+        b'[["Meta-Refresh-Redirect",[{"string":"/?_fb_noscript=1","certainty":100}]]]]'
+    )
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == []
+
+
+@pytest.mark.parametrize(
+    "string_value",
+    [["2014"], [["2014"]], {"year": "2014"}, True, 2014, None, "", "   "],
+)
+def testParseWhatWebOutput_whenStringIsNotANonEmptyStr_keepsPluginNameAndVersion(
+    string_value: Any,
+) -> None:
+    """Test parse_whatweb_output names the technology after its plugin, not after a list, a dict or an empty value."""
+    test_output = json.dumps(
+        [
+            "http://test.com",
+            200,
+            [["Magento", [{"string": string_value}, {"version": ["1.9.4"]}]]],
+        ]
+    ).encode()
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [
+        {"name": "Magento", "version": "1.9.4", "type": "BACKEND_COMPONENT"}
+    ]
+
+
+def testParseWhatWebOutput_whenAListStringFollowsAPlainString_keepsThePlainString() -> (
+    None
+):
+    """Test parse_whatweb_output keeps the name of an earlier match when a later one holds a list."""
+    test_output = (
+        b'["http://test.com",200,'
+        b'[["HTTPServer",[{"string":"nginx"},{"string":[["lang"]]}]]]]'
+    )
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [{"name": "nginx", "version": None, "type": "BACKEND_COMPONENT"}]
+
+
+def testResolveLibraryName_whenStringHasSurroundingWhitespace_returnsTheTrimmedString() -> (
+    None
+):
+    """Test resolve_library_name stores the name it validated, so the type lookup finds the technology."""
+    matches = [{"string": " JQuery\n"}]
+
+    library_name = whatweb_utils.resolve_library_name("JQuery-Plugin", matches)
+
+    assert library_name == "JQuery"
+
+
+def testParseWhatWebOutput_whenStringHasSurroundingWhitespace_looksUpTheTypeOfTheTrimmedName() -> (
+    None
+):
+    """Test parse_whatweb_output maps a padded jQuery name to its fingerprint type."""
+    test_output = b'["http://test.com",200,[["JQueryLib",[{"string":" JQuery "}]]]]'
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [{"name": "JQuery", "version": None, "type": "JAVASCRIPT_LIBRARY"}]
+
+
+@pytest.mark.parametrize("matches", ["notalist", ["notamapping", 3, None, ["string"]]])
+def testResolveLibraryName_whenMatchesAreNotMappings_returnsThePluginName(
+    matches: Any,
+) -> None:
+    """Test resolve_library_name does not raise on entries that are not mappings, as `"string" in entry` did not."""
+    library_name = whatweb_utils.resolve_library_name("nginx", matches)
+
+    assert library_name == "nginx"
+
+
+def testParseWhatWebOutput_whenPluginDataIsNotAListOfMappings_keepsThePluginName() -> (
+    None
+):
+    """Test parse_whatweb_output still reports the plugin when its data is malformed."""
+    test_output = b'["http://test.com",200,[["nginx","notalist"]]]'
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [{"name": "nginx", "version": None, "type": "BACKEND_COMPONENT"}]
+
+
+def testResolveLibraryName_whenSeveralPlainStrings_returnsTheLastOne() -> None:
+    """Test resolve_library_name keeps the name the last matching `string` gave, as before."""
+    matches = [{"string": "nginx"}, {"string": ["lang"]}, {"string": "Apache"}]
+
+    library_name = whatweb_utils.resolve_library_name("HTTPServer", matches)
+
+    assert library_name == "Apache"
+
+
+def testParseWhatWebOutput_whenSeveralPlainStrings_usesTheLastOneAsName() -> None:
+    """Test parse_whatweb_output names the technology after the last plain `string` of the plugin."""
+    test_output = (
+        b'["http://test.com",200,'
+        b'[["HTTPServer",[{"string":"nginx"},{"string":"Apache"}]]]]'
+    )
+
+    result = whatweb_utils.parse_whatweb_output(test_output)
+
+    assert result == [{"name": "Apache", "version": None, "type": "BACKEND_COMPONENT"}]
 
 
 def testParseWhatWebOutput_whenScanResultNotList_skipsResult() -> None:

@@ -1,5 +1,6 @@
 """Unittests for whatweb agent."""
 
+import json
 import pathlib
 import subprocess
 import tempfile
@@ -376,7 +377,10 @@ def testWhatWebAgent_whenIpMsgHasPortAndSchemaAndMask_emitsFingerprints(
             fp.write(op.read())
             fp.seek(0)
             whatweb_test_agent.process(ip_msg_with_port_schema_mask)
-            assert len(agent_mock) == 52
+            # 18 fingerprints, a library and a vulnerability message each: the 8 that were the redirect targets, cookie
+            # names and header values of non-technology plugins (Meta-Refresh-Redirect, HttpOnly, X-UA-Compatible,
+            # Content-Language) are no longer emitted.
+            assert len(agent_mock) == 36
             assert any(
                 fingerprint_msg.data.get("port") == 80 for fingerprint_msg in agent_mock
             )
@@ -409,7 +413,7 @@ def testWhatWebAgent_whenIpMsgHasPortAndSchemaAndMask_emitsFingerprints(
         mocker.patch("tempfile.NamedTemporaryFile", return_value=fp)
         with open(f"{pathlib.Path(__file__).parent}/ip_output.json", "rb") as op:
             whatweb_test_agent.process(ip_msg_with_port_schema_mask)
-            assert len(agent_mock) == 52
+            assert len(agent_mock) == 36
 
 
 def testWhatWebAgent_whenWhatWebReturnsError_ContinueProcessing(
@@ -1182,3 +1186,184 @@ def testWhatWebAgent_withEleSyncDetection_emitsFingerprintWithoutVersion(
                 vuln_msg.data.get("technical_detail") == detail
                 for vuln_msg in agent_mock
             )
+
+
+def testWhatWebAgent_whenHttpOnlyAndMetaRefreshRedirectAreReported_emitsNoFingerprint(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """facebook.com: HttpOnly reports the cookie names as a list of lists, Meta-Refresh-Redirect the redirect target.
+    Neither is a technology, and no other plugin finds one on this page.
+    """
+    output = (pathlib.Path(__file__).parent / "facebook_output.json").read_text()
+    whatweb = conftest.FakeWhatWeb(output.rstrip("\n"))
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert agent_mock == []
+
+
+def testWhatWebAgent_whenTechnologiesAreNextToNonTechnologyPlugins_emitsOnlyTheTechnologies(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """jquery.com: X-UA-Compatible and PoweredBy report lists of matched values next to the real technologies."""
+    output = (pathlib.Path(__file__).parent / "jquery_output.json").read_text()
+    whatweb = conftest.FakeWhatWeb(output.rstrip("\n"))
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        (
+            fingerprint_msg.data["library_name"],
+            fingerprint_msg.data.get("library_version"),
+            fingerprint_msg.data["library_type"],
+        )
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == [
+        ("cloudflare", None, "BACKEND_COMPONENT"),
+        ("JQuery", "4.1.0", "JAVASCRIPT_LIBRARY"),
+        ("PHP", "8.4.29", "BACKEND_COMPONENT"),
+        ("WordPress", "7.1", "BACKEND_COMPONENT"),
+        ("PHP/8.4.29", None, "BACKEND_COMPONENT"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "string_value",
+    [["2014"], [["2014"]], {"year": "2014"}, True, 2014, None, "", "   "],
+)
+def testWhatWebAgent_whenStringIsNotANonEmptyStr_emitsThePluginNameWithItsVersion(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+    string_value: Any,
+) -> None:
+    """Magento reports the copyright year as a list: the detection stays, named after the plugin, not after the list."""
+    output = json.dumps(
+        [
+            "https://ostorlab.co:443",
+            200,
+            [
+                [
+                    "Magento",
+                    [
+                        {"name": "Copyright footer", "string": string_value},
+                        {"version": ["1.9.4"]},
+                    ],
+                ]
+            ],
+        ]
+    )
+    whatweb = conftest.FakeWhatWeb(output)
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        (fingerprint_msg.data["library_name"], fingerprint_msg.data["library_version"])
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == [("Magento", "1.9.4")]
+
+
+def testWhatWebAgent_whenAListStringFollowsAPlainString_keepsThePlainStringAsName(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A match holding a list must not override the name an earlier match of the same plugin gave."""
+    output = json.dumps(
+        [
+            "https://ostorlab.co:443",
+            200,
+            [["HTTPServer", [{"string": "nginx"}, {"string": [["lang"]]}]]],
+        ]
+    )
+    whatweb = conftest.FakeWhatWeb(output)
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        fingerprint_msg.data["library_name"]
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == ["nginx"]
+
+
+def testWhatWebAgent_whenStringHasSurroundingWhitespace_emitsTheTrimmedNameWithItsType(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """The name is the validated, trimmed string, so the type lookup finds jQuery."""
+    output = json.dumps(
+        ["https://ostorlab.co:443", 200, [["JQueryLib", [{"string": " JQuery "}]]]]
+    )
+    whatweb = conftest.FakeWhatWeb(output)
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        (fingerprint_msg.data["library_name"], fingerprint_msg.data["library_type"])
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == [("JQuery", "JAVASCRIPT_LIBRARY")]
+
+
+def testWhatWebAgent_whenPluginDataIsNotAListOfMappings_emitsThePluginName(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """A malformed plugin entry must not stop the parsing of the output."""
+    output = json.dumps(["https://ostorlab.co:443", 200, [["nginx", "notalist"]]])
+    whatweb = conftest.FakeWhatWeb(output)
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        fingerprint_msg.data["library_name"]
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == ["nginx"]
+
+
+def testWhatWebAgent_whenSeveralPlainStrings_usesTheLastOneAsName(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    domain_msg: message.Message,
+    mocker: plugin.MockerFixture,
+) -> None:
+    """The technology is named after the last plain `string` of the plugin, as before."""
+    output = json.dumps(
+        [
+            "https://ostorlab.co:443",
+            200,
+            [["HTTPServer", [{"string": "nginx"}, {"string": "Apache"}]]],
+        ]
+    )
+    whatweb = conftest.FakeWhatWeb(output)
+    mocker.patch("subprocess.run", side_effect=whatweb.run)
+
+    whatweb_test_agent.process(domain_msg)
+
+    assert [
+        fingerprint_msg.data["library_name"]
+        for fingerprint_msg in agent_mock
+        if fingerprint_msg.selector == "v3.fingerprint.domain_name.service.library"
+    ] == ["Apache"]
