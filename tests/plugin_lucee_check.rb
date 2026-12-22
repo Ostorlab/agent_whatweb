@@ -64,11 +64,27 @@ cases = {
   "Lucee mention only" => [MENTION_LOOKALIKE, false, nil],
 }
 
-failures = cases.filter_map do |name, (body, expected, expected_version)|
-  matched, version = evaluate(plugin, body)
-  "#{name}: expected matched=#{expected}, got #{matched}" if matched != expected
-  "#{name}: expected version #{expected_version.inspect}, got #{version.inspect}" if version != expected_version
+def evaluate_cases(plugin, cases)
+  failures = []
+  cases.each do |name, (body, expected, expected_version)|
+    matched, version = evaluate(plugin, body)
+    failures << "#{name}: expected matched=#{expected}, got #{matched}" if matched != expected
+    failures << "#{name}: expected version #{expected_version.inspect}, got #{version.inspect}" if version != expected_version
+  end
+  failures
 end
+
+# Self-check: a case whose match and version are both wrong must report both
+# failures instead of only the last condition evaluated by the block.
+self_check = {
+  "deliberately wrong expectation" => [APPLICATION_LOOKALIKE, true, "9.9.9"],
+}
+self_check_failures = evaluate_cases(plugin, self_check)
+unless self_check_failures.length == 2
+  abort "self-check expected two failure messages, got #{self_check_failures.inspect}"
+end
+
+failures = evaluate_cases(plugin, cases)
 
 if failures.empty?
   puts "plugin_lucee_check: all #{cases.length} cases passed"
