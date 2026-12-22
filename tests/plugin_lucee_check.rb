@@ -11,10 +11,22 @@ PRODUCT_WELCOME = <<~HTML
   <body><h1>Welcome to Lucee 5.4.3.16 on your system!</h1></body></html>
 HTML
 
+# Fixed-build welcome page, used to exercise release extraction past the fix.
+PRODUCT_WELCOME_FIXED = <<~HTML
+  <!DOCTYPE html><html><head><title>Rapid web development with Lucee!</title></head>
+  <body><h1>Welcome to Lucee 5.4.4.38 on your system!</h1></body></html>
+HTML
+
 # Missing-include page served by Lucee for a random missing .cfm file.
 PRODUCT_ERROR = <<~HTML
   <!DOCTYPE html><html><head><title>Lucee 5.4.3.16 Error (missinginclude)</title></head>
   <body><div id="-lucee-err">Lucee 5.4.3.16 Error</div></body></html>
+HTML
+
+# Fixed-build missing-include page with the same product markers and release.
+PRODUCT_ERROR_FIXED = <<~HTML
+  <!DOCTYPE html><html><head><title>Lucee 5.4.4.38 Error (missinginclude)</title></head>
+  <body><div id="-lucee-err">Lucee 5.4.4.38 Error</div></body></html>
 HTML
 
 # Administrator landing page: product title only, no release in the body.
@@ -58,7 +70,9 @@ end
 
 cases = {
   "default welcome page" => [PRODUCT_WELCOME, true, "5.4.3.16"],
+  "default welcome page 5.4.4.38" => [PRODUCT_WELCOME_FIXED, true, "5.4.4.38"],
   "missing-include error page" => [PRODUCT_ERROR, true, "5.4.3.16"],
+  "missing-include error page 5.4.4.38" => [PRODUCT_ERROR_FIXED, true, "5.4.4.38"],
   "administrator landing page" => [PRODUCT_ADMIN, true, nil],
   "application landing page" => [APPLICATION_LOOKALIKE, false, nil],
   "Lucee mention only" => [MENTION_LOOKALIKE, false, nil],
