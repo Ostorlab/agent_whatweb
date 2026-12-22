@@ -57,8 +57,23 @@ failures = cases.filter_map do |name, (body, expected)|
   "#{name}: expected #{expected}, got #{actual}" if actual != expected
 end
 
+# A page that repeats one marker without the other must not walk the bounded
+# window for every occurrence. The large repeated-title and repeated-action
+# bodies stay below the repository's 1 s regex budget.
+large_bodies = {
+  "large repeated title" => "<p>Login to Webmin</p>" * 11_000,
+  "large repeated form action" => "<form action='/session_login.cgi'>" * 7_000,
+}
+large_bodies.each do |name, body|
+  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  actual = !body.match(regexp).nil?
+  elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+  failures << "#{name}: expected false, got #{actual}" if actual
+  failures << "#{name}: slower than 1s (#{elapsed.round(3)}s)" if elapsed >= 1.0
+end
+
 if failures.empty?
-  puts "plugin_webmin_check: all #{cases.length} cases passed"
+  puts "plugin_webmin_check: all #{cases.length + large_bodies.length} cases passed"
 else
   warn failures.join("\n")
   exit 1

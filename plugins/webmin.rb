@@ -24,10 +24,12 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      # Both the product page title and the miniserv login form action are
-      # shipped by Webmin. A generic MiniServ header or a page that merely
-      # mentions Webmin does not carry both.
-      :regexp => /(?:Login\s+to\s+Webmin[\s\S]{0,32768}?(?:session|pam)_login\.cgi|(?:session|pam)_login\.cgi[\s\S]{0,32768}?Login\s+to\s+Webmin)/i,
+      # Both the product page heading/title and the miniserv login form action
+      # are shipped by Webmin and sit within a few KiB of each other. A generic
+      # MiniServ header or a page that merely mentions Webmin does not carry
+      # both. The 2 KiB window keeps a page that repeats one marker from
+      # walking the window for every occurrence.
+      :regexp => /(?:>\s*Login\s+to\s+Webmin\s*<[\s\S]{0,2048}?action\s*=\s*['"]?\/?\s*(?:session|pam)_login\.cgi|action\s*=\s*['"]?\/?\s*(?:session|pam)_login\.cgi[\s\S]{0,2048}?>\s*Login\s+to\s+Webmin\s*<)/i,
       :name => "Webmin login page and miniserv form action",
     },
   ]
