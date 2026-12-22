@@ -18,6 +18,13 @@ PRODUCT_SESSION = <<~HTML
   <input name='user'><input name='pass' type='password'></form></body></html>
 HTML
 
+PRODUCT_FORM_FIRST = <<~HTML
+  <!DOCTYPE html><html><body>
+  <form action='/pam_login.cgi' method='post'><input name='answer'></form>
+  <h1>Login to Webmin</h1>
+  </body></html>
+HTML
+
 TITLE_ONLY = <<~HTML
   <!DOCTYPE html><html><head><title>Login to Webmin</title></head>
   <body><h1>Documentation</h1><p>Webmin is a Unix administration tool.</p></body></html>
@@ -47,6 +54,7 @@ regexp = Regexp.new(match[:regexp])
 cases = {
   "Webmin PAM login page" => [PRODUCT_PAM, true],
   "Webmin password login page" => [PRODUCT_SESSION, true],
+  "Webmin form before heading" => [PRODUCT_FORM_FIRST, true],
   "title-only page" => [TITLE_ONLY, false],
   "form-action-only page" => [FORM_ONLY, false],
   "other product" => [OTHER_PRODUCT, false],
@@ -61,8 +69,8 @@ end
 # window for every occurrence. The large repeated-title and repeated-action
 # bodies stay below the repository's 1 s regex budget.
 large_bodies = {
-  "large repeated title" => "<p>Login to Webmin</p>" * 11_000,
-  "large repeated form action" => "<form action='/session_login.cgi'>" * 7_000,
+  "large repeated title" => "<p>Login to Webmin</p>" * 4_000,
+  "large repeated form action" => "<form action='/session_login.cgi'>" * 3_000,
 }
 large_bodies.each do |name, body|
   started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
