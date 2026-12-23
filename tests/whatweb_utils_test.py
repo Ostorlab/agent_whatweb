@@ -280,6 +280,51 @@ def testParseWhatWebOutput_whenMultipleMetadataEntries_parsesAll() -> None:
     assert result[1]["version"] == "2.0"
 
 
+@pytest.mark.parametrize(
+    "hostname",
+    [
+        "example.com",
+        "EXAMPLE.COM",
+        "example.com.",
+        "www.example.com",
+        "sub.example.net",
+        "example.org",
+        "portal.example.org",
+        "example",
+        "app.test",
+        "foo.invalid",
+        "localhost",
+        "app.localhost",
+    ],
+)
+def testIsReservedPlaceholderDomain_whenReservedName_returnsTrue(
+    hostname: str,
+) -> None:
+    assert whatweb_utils.is_reserved_placeholder_domain(hostname) is True
+
+
+@pytest.mark.parametrize(
+    "hostname",
+    [
+        "ostorlab.co",
+        "example.co",
+        "notexample.com",
+        "myexample.org",
+        "example.com.evil.com",
+        "example.com.br",
+        "testing.com",
+        "invalid.com",
+        "localhost.com",
+        "192.0.2.1",
+        "",
+    ],
+)
+def testIsReservedPlaceholderDomain_whenOrdinaryName_returnsFalse(
+    hostname: str,
+) -> None:
+    assert whatweb_utils.is_reserved_placeholder_domain(hostname) is False
+
+
 def testRunWhatWebScan_whenFileDoesNotExist_doesNotCallUnlink(
     mocker: plugin.MockerFixture,
 ) -> None:

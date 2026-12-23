@@ -303,7 +303,10 @@ class AgentWhatWeb(
             if url_target is not None:
                 targets.append(url_target)
         elif message.data.get("name") is not None:
-            domain_name = message.data["name"]
+            domain_name = str(message.data["name"])
+            if whatweb_utils.is_reserved_placeholder_domain(domain_name):
+                logger.info("Skipping reserved placeholder target %s", domain_name)
+                return targets
             domain_target = DomainTarget(
                 name=domain_name,
                 schema=self._get_schema(message),
@@ -390,9 +393,11 @@ class AgentWhatWeb(
             if extracted_target is not None:
                 return f"{extracted_target.schema}_{extracted_target.name}_{extracted_target.port}"
         if message.data.get("name") is not None:
+            domain = str(message.data["name"])
+            if whatweb_utils.is_reserved_placeholder_domain(domain):
+                return None
             port = self._get_port(message)
             schema = self._get_schema(message)
-            domain = message.data["name"]
             return f"{schema}_{domain}_{port}"
         return None
 
@@ -440,6 +445,9 @@ class AgentWhatWeb(
             return None
         schema = str(parsed_url.scheme) or str(self.args["schema"])
         domain_name = parsed_url.hostname or ""
+        if whatweb_utils.is_reserved_placeholder_domain(domain_name):
+            logger.info("Skipping reserved placeholder target %s", domain_name)
+            return None
         try:
             port = parsed_url.port
         except ValueError:
