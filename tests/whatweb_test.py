@@ -966,6 +966,18 @@ def testWhatWebAgent_whenTargetIsPlaceholderDomain_skipsScanning(
     assert subprocess_mock.call_count == 0
 
 
+def testWhatWebAgent_whenPassiveAndPlaceholderDomainReceived_skipsFingerprinting(
+    agent_mock: list[message.Message],
+    passive_whatweb_agent: whatweb_agent.AgentWhatWeb,
+    fake_whatweb: conftest.FakeWhatWeb,
+) -> None:
+    """A received home page for a reserved placeholder host is not fingerprinted."""
+    passive_whatweb_agent.process(conftest.archived_page("https://example.com/"))
+
+    assert fake_whatweb.targets == []
+    assert agent_mock == []
+
+
 def testWhatWebAgent_whenUrlHasTrailingColon_shouldNotFail(
     agent_mock: list[message.Message],
     whatweb_test_agent: whatweb_agent.AgentWhatWeb,

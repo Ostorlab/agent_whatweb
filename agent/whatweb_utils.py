@@ -68,7 +68,6 @@ _RESERVED_PLACEHOLDER_DOMAINS = (
     "example.com",
     "example.net",
     "example.org",
-    "localhost",
 )
 _RESERVED_PLACEHOLDER_TLDS = ("example", "test", "invalid", "localhost")
 
@@ -76,9 +75,9 @@ _RESERVED_PLACEHOLDER_TLDS = ("example", "test", "invalid", "localhost")
 def is_reserved_placeholder_domain(hostname: str) -> bool:
     """Whether a hostname is a reserved documentation or placeholder domain.
 
-    Covers the RFC 2606 and RFC 6761 reserved names: example.com, example.net,
-    example.org, localhost and their subdomains, plus the reserved example,
-    test, invalid and localhost top-level domains.
+    Covers the RFC 2606 and RFC 6761 reserved names: example.com, example.net
+    and example.org with their subdomains, plus the reserved example, test,
+    invalid and localhost top-level domains (including localhost itself).
 
     Args:
         hostname: The hostname to check.
