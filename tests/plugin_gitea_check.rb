@@ -32,6 +32,30 @@ STRAY_VERSION = <<~HTML
   <footer>no release here</footer></body></html>
 HTML
 
+LOCALIZED_FOOTER_FR = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <footer><a href="https://about.gitea.com">Propulsé par Gitea</a>
+  <span>Version: 28.4.0</span></footer></body></html>
+HTML
+
+LOCALIZED_FOOTER_ES = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <footer><a href="https://about.gitea.com">Impulsado por Gitea</a>
+  <span>Versión: 28.4.0</span></footer></body></html>
+HTML
+
+LEGACY_FOOTER_LINK = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <footer><a target="_blank" href="https://gitea.io">Propulsé par Gitea</a>
+  <span>Version: 1.20.0</span></footer></body></html>
+HTML
+
+LOCALIZED_STRAY_VERSION = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <footer><a href="https://about.gitea.com">Propulsé par Gitea</a></footer>
+  <p>PHP Version: 8.2.13</p></body></html>
+HTML
+
 FOOTER_WITHOUT_VERSION = <<~HTML
   <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
   <footer><a href="https://about.gitea.com">Powered by Gitea</a></footer>
@@ -96,6 +120,10 @@ cases = {
   "footer before author meta" => [FOOTER_FIRST, true, "28.4.0"],
   "footer without version" => [FOOTER_WITHOUT_VERSION, true, nil],
   "stray Version after the anchor" => [STRAY_VERSION, true, nil],
+  "localized French footer" => [LOCALIZED_FOOTER_FR, true, "28.4.0"],
+  "localized Spanish footer and version label" => [LOCALIZED_FOOTER_ES, true, "28.4.0"],
+  "legacy gitea.io footer link" => [LEGACY_FOOTER_LINK, true, "1.20.0"],
+  "localized footer with stray Version" => [LOCALIZED_STRAY_VERSION, true, nil],
   "whitespace-only version gap" => [WHITESPACE_VERSION, true, "28.4.0"],
   "reversed author meta attributes" => [REVERSED_META, true, "28.4.0"],
   "mention-only page" => [MENTION_ONLY, false, nil],
