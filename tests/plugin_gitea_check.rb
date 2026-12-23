@@ -26,6 +26,12 @@ FOOTER_FIRST = <<~HTML
   #{AUTHOR}</body></html>
 HTML
 
+STRAY_VERSION = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <p>Powered by Gitea</p><p>PHP Version: 8.2.13</p>
+  <footer>no release here</footer></body></html>
+HTML
+
 FOOTER_WITHOUT_VERSION = <<~HTML
   <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
   <footer><a href="https://about.gitea.com">Powered by Gitea</a></footer>
@@ -77,6 +83,7 @@ cases = {
   "Gitea 28.5.0 split version" => [GITEA_28_5_0, true, "28.5.0"],
   "footer before author meta" => [FOOTER_FIRST, true, "28.4.0"],
   "footer without version" => [FOOTER_WITHOUT_VERSION, true, nil],
+  "stray Version after the anchor" => [STRAY_VERSION, true, nil],
   "mention-only page" => [MENTION_ONLY, false, nil],
   "Forgejo-like page" => [FORGEJO_LIKE, false, nil],
   "Gogs-like page" => [GOGS_LIKE, false, nil],
