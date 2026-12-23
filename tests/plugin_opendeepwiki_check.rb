@@ -60,6 +60,14 @@ TITLE_WITH_WRONG_DESCRIPTION = <<~HTML
   </head><body></body></html>
 HTML
 
+# An unclosed or extended closing tag must not satisfy the exact title marker.
+BROKEN_TITLE_TAG = <<~HTML
+  <!DOCTYPE html><html lang="en"><head>
+  <title>OpenDeepWiki</titlex>
+  #{APPLICATION}
+  </head><body></body></html>
+HTML
+
 # Documentation that quotes the landing markup in a pre block must not match.
 ESCAPED_METADATA = <<~HTML
   <!DOCTYPE html><html lang="en"><head><title>Engineering notes</title></head>
@@ -104,6 +112,7 @@ FIXTURES = {
   "reversed attributes" => [REVERSED_ATTRIBUTES, true],
   "title only" => [TITLE_ONLY, false],
   "wrong description" => [TITLE_WITH_WRONG_DESCRIPTION, false],
+  "broken title closing tag" => [BROKEN_TITLE_TAG, false],
   "mention only" => [MENTION_ONLY, false],
   "escaped metadata quote" => [ESCAPED_METADATA, false],
   "unrelated product" => [UNRELATED, false],
