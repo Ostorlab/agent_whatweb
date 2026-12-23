@@ -56,6 +56,12 @@ LOCALIZED_FOOTER_ES = <<~HTML
   <span>Versión: 28.4.0</span></footer></body></html>
 HTML
 
+LOCALIZED_FOOTER_JA = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <footer><a href="https://about.gitea.com">Powered by Gitea</a>
+  <span>バージョン: 28.4.0</span></footer></body></html>
+HTML
+
 LEGACY_FOOTER_LINK = <<~HTML
   <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
   <footer><a target="_blank" href="https://gitea.io">Propulsé par Gitea</a>
@@ -164,6 +170,7 @@ cases = {
   "unlabeled version beyond the tagged gap" => [FAR_UNLABELED_VERSION, true, nil],
   "localized French footer" => [LOCALIZED_FOOTER_FR, true, "28.4.0"],
   "localized Spanish footer and version label" => [LOCALIZED_FOOTER_ES, true, "28.4.0"],
+  "localized Japanese version label" => [LOCALIZED_FOOTER_JA, true, "28.4.0"],
   "legacy gitea.io footer link" => [LEGACY_FOOTER_LINK, true, "1.20.0"],
   "localized footer with stray Version" => [LOCALIZED_STRAY_VERSION, true, nil],
   "whitespace-only version gap" => [WHITESPACE_VERSION, true, "28.4.0"],
