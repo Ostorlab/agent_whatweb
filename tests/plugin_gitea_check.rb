@@ -32,6 +32,18 @@ STRAY_VERSION = <<~HTML
   <footer>no release here</footer></body></html>
 HTML
 
+STRAY_COLON_LABEL = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <p>Powered by Gitea</p><p>PHP: 8.2.13</p>
+  <footer>no release here</footer></body></html>
+HTML
+
+FAR_UNLABELED_VERSION = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <footer>Powered by Gitea</p><p></p><span></span><br><span>8.2.13</span></footer>
+  </body></html>
+HTML
+
 LOCALIZED_FOOTER_FR = <<~HTML
   <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
   <footer><a href="https://about.gitea.com">Propulsé par Gitea</a>
@@ -148,6 +160,8 @@ cases = {
   "footer before author meta" => [FOOTER_FIRST, true, "28.4.0"],
   "footer without version" => [FOOTER_WITHOUT_VERSION, true, nil],
   "stray Version after the anchor" => [STRAY_VERSION, true, nil],
+  "single-token colon label after the anchor" => [STRAY_COLON_LABEL, true, nil],
+  "unlabeled version beyond the tagged gap" => [FAR_UNLABELED_VERSION, true, nil],
   "localized French footer" => [LOCALIZED_FOOTER_FR, true, "28.4.0"],
   "localized Spanish footer and version label" => [LOCALIZED_FOOTER_ES, true, "28.4.0"],
   "legacy gitea.io footer link" => [LEGACY_FOOTER_LINK, true, "1.20.0"],
