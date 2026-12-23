@@ -33,6 +33,14 @@ METADATA_FIRST = <<~HTML
   </head><body><div id="__next"></div></body></html>
 HTML
 
+# The description alternative alone (no application-name meta) must match.
+DESCRIPTION_ONLY = <<~HTML
+  <!DOCTYPE html><html lang="en"><head>
+  #{TITLE}
+  #{DESCRIPTION}
+  </head><body></body></html>
+HTML
+
 # Attribute order inside the meta tag is not significant.
 REVERSED_ATTRIBUTES = <<~HTML
   <!DOCTYPE html><html lang="en"><head>
@@ -50,6 +58,13 @@ TITLE_WITH_WRONG_DESCRIPTION = <<~HTML
   #{TITLE}
   <meta name="description" content="A different code search product"/>
   </head><body></body></html>
+HTML
+
+# Documentation that quotes the landing markup in a pre block must not match.
+ESCAPED_METADATA = <<~HTML
+  <!DOCTYPE html><html lang="en"><head><title>Engineering notes</title></head>
+  <body><pre>&lt;title&gt;OpenDeepWiki&lt;/title&gt;
+  &lt;meta name="application-name" content="OpenDeepWiki"/&gt;</pre></body></html>
 HTML
 
 MENTION_ONLY = <<~HTML
@@ -83,10 +98,12 @@ end
 FIXTURES = {
   "real landing metadata" => [REAL_LANDING, true],
   "metadata first" => [METADATA_FIRST, true],
+  "description only" => [DESCRIPTION_ONLY, true],
   "reversed attributes" => [REVERSED_ATTRIBUTES, true],
   "title only" => [TITLE_ONLY, false],
   "wrong description" => [TITLE_WITH_WRONG_DESCRIPTION, false],
   "mention only" => [MENTION_ONLY, false],
+  "escaped metadata quote" => [ESCAPED_METADATA, false],
   "unrelated product" => [UNRELATED, false],
   "marker outside the window" => [FAR_MARKER, false],
 }.freeze
