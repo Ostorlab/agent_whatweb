@@ -26,7 +26,7 @@ Plugin.define do
        @body =~ /Powered by\s*Gitea/i
       m << { :name => "Gitea author meta and vendor footer" }
 
-      if @body =~ /Powered by\s*Gitea(?:<[^>]+>\s*){0,6}Version:\s*(?:<[^>]+>\s*)*([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z._-]+)?)/i
+      if @body =~ /Powered by\s*Gitea(?:\s*<[^>]+>\s*){0,6}Version:\s*(?:<[^>]+>\s*)*([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z._-]+)?)/i
         m << { :name => "Gitea footer version", :version => $1 }
       end
     end
