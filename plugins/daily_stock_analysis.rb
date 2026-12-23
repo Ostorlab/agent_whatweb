@@ -28,7 +28,10 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /(?=[\s\S]*<title>\s*dsa-web\s*<\/title>)(?=[\s\S]*const storageKey = 'theme';)(?=[\s\S]*id="root")/,
+      # The shipped Vite build emits the inline theme bootstrap before the
+      # title and the React mount point; the bounded gaps keep the pattern
+      # linear on a large page and the three markers must all be present.
+      :regexp => /const storageKey = 'theme';[\s\S]{0,2048}<title>\s*dsa-web\s*<\/title>[\s\S]{0,2048}id="root"/,
       :name => "Daily Stock Analysis web UI",
     },
   ]

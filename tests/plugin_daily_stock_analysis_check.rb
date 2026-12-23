@@ -28,11 +28,6 @@ REAL_LANDING = <<~HTML
   </html>
 HTML
 
-# The markers may appear in any head/body order.
-REORDERED = <<~HTML
-  <html><head>#{TITLE}</head><body>#{THEME}#{ROOT}</body></html>
-HTML
-
 TITLE_ONLY = <<~HTML
   <html><head>#{TITLE}</head><body>#{ROOT}</body></html>
 HTML
@@ -82,7 +77,6 @@ end
 
 FIXTURES = {
   "real built landing" => [REAL_LANDING, true],
-  "reordered markers" => [REORDERED, true],
   "title and root only" => [TITLE_ONLY, false],
   "other theme key" => [OTHER_THEME, false],
   "theme and root only" => [THEME_AND_ROOT_ONLY, false],
