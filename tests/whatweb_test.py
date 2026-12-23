@@ -939,6 +939,33 @@ def testWhatWebAgent_whenMCPServerEnabled_startsServerAndSkipsProcessing(
     assert len(agent_mock) == 0
 
 
+@pytest.mark.parametrize(
+    ("selector", "data"),
+    [
+        ("v3.asset.link", {"url": "https://example.com", "method": "GET"}),
+        ("v3.asset.link", {"url": "https://www.example.com/", "method": "GET"}),
+        ("v3.asset.domain_name", {"name": "example.com"}),
+        ("v3.asset.domain_name", {"name": "portal.example.org"}),
+        ("v3.asset.domain_name", {"name": "app.test"}),
+    ],
+)
+def testWhatWebAgent_whenTargetIsPlaceholderDomain_skipsScanning(
+    agent_mock: list[message.Message],
+    whatweb_test_agent: whatweb_agent.AgentWhatWeb,
+    mocker: plugin.MockerFixture,
+    selector: str,
+    data: dict[str, Any],
+) -> None:
+    """A reserved documentation/placeholder target is not scanned or reported."""
+    input_msg = message.Message.from_data(selector=selector, data=data)
+    subprocess_mock = mocker.patch("subprocess.run", return_value=None)
+
+    whatweb_test_agent.process(input_msg)
+
+    assert agent_mock == []
+    assert subprocess_mock.call_count == 0
+
+
 def testWhatWebAgent_whenUrlHasTrailingColon_shouldNotFail(
     agent_mock: list[message.Message],
     whatweb_test_agent: whatweb_agent.AgentWhatWeb,
@@ -946,7 +973,7 @@ def testWhatWebAgent_whenUrlHasTrailingColon_shouldNotFail(
 ) -> None:
     """Test that the agent handles URLs with trailing colons without crashing."""
     input_selector = "v3.asset.link"
-    input_data = {"url": "http://example.com:", "method": "GET"}
+    input_data = {"url": "http://ostorlab.co:", "method": "GET"}
     link_msg = message.Message.from_data(selector=input_selector, data=input_data)
 
     mocker.patch("subprocess.run", return_value=None)
@@ -959,7 +986,7 @@ def testWhatWebAgent_whenUrlHasTrailingColon_shouldNotFail(
             whatweb_test_agent.process(link_msg)
 
             assert len(agent_mock) > 0
-            assert any(msg.data.get("name") == "example.com" for msg in agent_mock)
+            assert any(msg.data.get("name") == "ostorlab.co" for msg in agent_mock)
 
 
 def testWhatWebAgent_whenUrlHasInvalidPort_shouldNotFail(
@@ -969,7 +996,7 @@ def testWhatWebAgent_whenUrlHasInvalidPort_shouldNotFail(
 ) -> None:
     """Test that the agent handles URLs with invalid ports without crashing."""
     input_selector = "v3.asset.link"
-    input_data = {"url": "http://example.com:abc", "method": "GET"}
+    input_data = {"url": "http://ostorlab.co:abc", "method": "GET"}
     link_msg = message.Message.from_data(selector=input_selector, data=input_data)
 
     mocker.patch("subprocess.run", return_value=None)
@@ -982,7 +1009,7 @@ def testWhatWebAgent_whenUrlHasInvalidPort_shouldNotFail(
             whatweb_test_agent.process(link_msg)
 
             assert len(agent_mock) > 0
-            assert any(msg.data.get("name") == "example.com" for msg in agent_mock)
+            assert any(msg.data.get("name") == "ostorlab.co" for msg in agent_mock)
 
 
 def testWhatWebAgent_whenWhatWebTimesOut_logsErrorAndContinues(
