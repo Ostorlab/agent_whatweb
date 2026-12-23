@@ -18,7 +18,7 @@ author_meta = /<meta\s+(?=[^>]*\bname=["']author["'])(?=[^>]*\bcontent=["']Gitea
 english_vendor = /Powered by\s*Gitea/i
 linked_vendor = /<a\b[^>]*\bhref=["']https?:\/\/(?:about\.gitea\.com|gitea\.io)(?:[\/?#][^"']*)?["'][^>]*>[^<>]{0,120}<\/a>/i
 footer_anchor = /(?:Powered by\s*Gitea|<a\b[^>]*\bhref=["']https?:\/\/(?:about\.gitea\.com|gitea\.io)(?:[\/?#][^"']*)?["'][^>]*>[^<>]{0,120}<\/a>)/i
-version_label = /(?:Versione|Version|Versija|අනුවාදය|Versión|Leagan|Έκδοση|Versie|Versão|Versio|Verzió|Wersja|Версія|Útgáfa|Версия|Sürüm|バージョン|Versi|Verze|نسخه|버전|版本)/
+version_label = /(?:Različica|Versione|Versioni|Versioon|Versiune|เวอร์ชัน|Bersyon|Versija|Version|Versión|Versjon|Verzija|Верзија|අනුවාදය|Leagan|Versie|Versio|Versió|Versão|Verzia|Verzió|Wersja|Útgáfa|Έκδοση|Версия|Версія|ვერსია|Sürüm|Toleo|Versi|Verze|バージョン|גרסה|نسخه|版本|버전)/
 footer_release = /#{footer_anchor.source}\s*(?:(?:<[^>]+>\s*){0,6}#{version_label.source}\s*:\s*(?:<[^>]+>\s*){0,2}|(?:<[^>]+>\s*){0,6})([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z._-]+)?)/i
 
 Plugin.define do
