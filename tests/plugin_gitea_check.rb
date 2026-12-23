@@ -55,6 +55,18 @@ GOGS_LIKE = <<~HTML
   <span>Version: 0.13.0</span></footer></body></html>
 HTML
 
+WHITESPACE_VERSION = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <p>Powered by Gitea Version: 28.4.0</p></body></html>
+HTML
+
+REVERSED_META = <<~HTML
+  <!DOCTYPE html><html><head>
+  <meta content="Gitea - Git with a cup of tea" name="author">
+  </head><body><footer><a href="https://about.gitea.com">Powered by Gitea</a>
+  <span>Version: 28.4.0</span></footer></body></html>
+HTML
+
 AUTHOR_ONLY = <<~HTML
   <!DOCTYPE html><html><head>#{AUTHOR}</head><body>Gitea landing</body></html>
 HTML
@@ -84,6 +96,8 @@ cases = {
   "footer before author meta" => [FOOTER_FIRST, true, "28.4.0"],
   "footer without version" => [FOOTER_WITHOUT_VERSION, true, nil],
   "stray Version after the anchor" => [STRAY_VERSION, true, nil],
+  "whitespace-only version gap" => [WHITESPACE_VERSION, true, "28.4.0"],
+  "reversed author meta attributes" => [REVERSED_META, true, "28.4.0"],
   "mention-only page" => [MENTION_ONLY, false, nil],
   "Forgejo-like page" => [FORGEJO_LIKE, false, nil],
   "Gogs-like page" => [GOGS_LIKE, false, nil],

@@ -22,11 +22,11 @@ Plugin.define do
   passive do
     m = []
 
-    if @body =~ /<meta\s+name=["']author["']\s+content=["']Gitea - Git with a cup of tea["']/i &&
+    if @body =~ /<meta\s+(?=[^>]*\bname=["']author["'])(?=[^>]*\bcontent=["']Gitea - Git with a cup of tea["'])[^>]*>/i &&
        @body =~ /Powered by\s*Gitea/i
       m << { :name => "Gitea author meta and vendor footer" }
 
-      if @body =~ /Powered by\s*Gitea(?:\s*<[^>]+>\s*){0,6}Version:\s*(?:<[^>]+>\s*)*([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z._-]+)?)/i
+      if @body =~ /Powered by\s*Gitea\s*(?:<[^>]+>\s*){0,6}Version:\s*(?:<[^>]+>\s*)*([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z._-]+)?)/i
         m << { :name => "Gitea footer version", :version => $1 }
       end
     end
