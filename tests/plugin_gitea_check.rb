@@ -56,6 +56,32 @@ LOCALIZED_STRAY_VERSION = <<~HTML
   <p>PHP Version: 8.2.13</p></body></html>
 HTML
 
+GITEA_REAL_FOOTER_28_4_0 = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <footer class="page-footer">
+    <div class="left-links">
+      <a target="_blank" href="https://about.gitea.com">Powered by Gitea</a>
+      <span>
+        Version:
+        \t28.4.0
+      </span>
+    </div>
+  </footer></body></html>
+HTML
+
+GITEA_ADMIN_FOOTER_28_4_0 = <<~HTML
+  <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
+  <footer class="page-footer">
+    <div class="left-links">
+      <a target="_blank" href="https://about.gitea.com">Powered by Gitea</a>
+      <span>
+        Version:
+        <a href="/-/admin/config">28.4.0</a>
+      </span>
+    </div>
+  </footer></body></html>
+HTML
+
 FOOTER_WITHOUT_VERSION = <<~HTML
   <!DOCTYPE html><html><head>#{AUTHOR}</head><body>
   <footer><a href="https://about.gitea.com">Powered by Gitea</a></footer>
@@ -116,6 +142,8 @@ end
 
 cases = {
   "Gitea 28.4.0" => [GITEA_28_4_0, true, "28.4.0"],
+  "real Gitea 28.4.0 footer whitespace" => [GITEA_REAL_FOOTER_28_4_0, true, "28.4.0"],
+  "real Gitea admin footer release link" => [GITEA_ADMIN_FOOTER_28_4_0, true, "28.4.0"],
   "Gitea 28.5.0 split version" => [GITEA_28_5_0, true, "28.5.0"],
   "footer before author meta" => [FOOTER_FIRST, true, "28.4.0"],
   "footer without version" => [FOOTER_WITHOUT_VERSION, true, nil],

@@ -1,6 +1,6 @@
 # Run passive product fixtures through an installed WhatWeb runtime.
-# Cases contain body, expected product, and optional expected version / HTTP status /
-# content type (default text/html).
+# Cases contain body, expected product, expected version (nil means no version is
+# expected), and optional HTTP status / content type (default text/html).
 require "fileutils"
 require "json"
 require "open3"
@@ -59,10 +59,10 @@ def check_whatweb_runtime(plugin_name, plugin_file, cases, plugins_directory)
         abort "real WhatWeb: #{name}: wrong HTTP status" unless result.fetch("http_status") == expected_status
         actual = result.fetch("plugins").key?(plugin_name)
         abort "real WhatWeb: #{name}: expected #{expected_product}, got #{actual}" unless actual == expected_product
-        if expected_version
-          versions = result.fetch("plugins").fetch(plugin_name).fetch("version", [])
-          abort "real WhatWeb: #{name}: wrong version #{versions.inspect}" unless versions == [expected_version]
-        end
+        plugin_match = result.fetch("plugins")[plugin_name]
+        versions = plugin_match.nil? ? [] : plugin_match.fetch("version", [])
+        expected_versions = expected_version.nil? ? [] : [expected_version]
+        abort "real WhatWeb: #{name}: wrong version #{versions.inspect}" unless versions == expected_versions
       end
       puts "real WhatWeb: all #{cases.length} #{plugin_name} cases passed"
     end
