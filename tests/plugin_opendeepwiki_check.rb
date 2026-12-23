@@ -87,6 +87,8 @@ HTML
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "opendeepwiki.rb")
 plugin = Plugin.plugins.last
+abort "unexpected plugin name: #{plugin.name.inspect}" unless plugin.name == "OpenDeepWiki"
+abort "unexpected plugin website: #{plugin.website.inspect}" unless plugin.website == "https://github.com/AIDotNet/OpenDeepWiki"
 patterns = plugin.matches
                  .select { |match| (match[:search].nil? || match[:search] == "body") && match[:regexp] }
                  .map { |match| match[:regexp] }
