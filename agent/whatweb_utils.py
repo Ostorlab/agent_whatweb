@@ -64,6 +64,36 @@ def log_scan_timeout(target_url: str) -> None:
     )
 
 
+_RESERVED_PLACEHOLDER_DOMAINS = (
+    "example.com",
+    "example.net",
+    "example.org",
+)
+_RESERVED_PLACEHOLDER_TLDS = ("example", "test", "invalid", "localhost")
+
+
+def is_reserved_placeholder_domain(hostname: str) -> bool:
+    """Whether a hostname is a reserved documentation or placeholder domain.
+
+    Covers the RFC 2606 and RFC 6761 reserved names: example.com, example.net
+    and example.org with their subdomains, plus the reserved example, test,
+    invalid and localhost top-level domains (including localhost itself).
+
+    Args:
+        hostname: The hostname to check.
+
+    Returns:
+        True when the hostname is reserved and must not be reported as a customer asset.
+    """
+    normalised = hostname.strip().rstrip(".").lower()
+    if len(normalised) == 0:
+        return False
+    for domain in _RESERVED_PLACEHOLDER_DOMAINS:
+        if normalised == domain or normalised.endswith(f".{domain}"):
+            return True
+    return normalised.rsplit(".", 1)[-1] in _RESERVED_PLACEHOLDER_TLDS
+
+
 def resolve_library_name(plugin_name: str, matches: Iterable[object]) -> str:
     """The name of the technology a plugin found: its last `string` that is a non-empty `str`, trimmed.
 
