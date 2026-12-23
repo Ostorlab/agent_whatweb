@@ -13,10 +13,14 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_opendeepwiki_check.rb"
 
 
-def testPlugin_whenOpenDeepWikiLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenOpenDeepWikiLandingOrLookalikes_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """The title plus application metadata identify OpenDeepWiki; lookalikes do not."""
     ruby = shutil.which("ruby")
-    assert ruby is not None, "ruby is required to exercise the OpenDeepWiki plugin check"
+    assert ruby is not None, (
+        "ruby is required to exercise the OpenDeepWiki plugin check"
+    )
     result = subprocess.run(
         [ruby, str(CHECK_SCRIPT), str(PLUGINS_DIRECTORY)],
         capture_output=True,
