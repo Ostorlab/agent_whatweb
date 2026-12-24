@@ -66,16 +66,19 @@ TITLE_AND_APP = '<title>platypush</title><div id="app"></div>'
 TITLE_AND_MANIFEST = '<title>platypush</title><link rel="manifest" href="/manifest.json">'
 OTHER_TITLE = LANDING.sub('<title>platypush</title>', '<title>Other Panel</title>')
 PROSE = '<title>Documentation</title><p>This page mentions platypush and manifest.json.</p><div id="panel"></div>'
+WRONG_ORDER = '<title>platypush</title><div id="app"></div><link rel="manifest" href="/manifest.json">'
+FAR_APART = '<title>platypush</title>' + ('x' * 5000) + '<link rel="manifest" href="/manifest.json"><div id="app"></div>'
 
 cases = {
   "real landing" => [LANDING, true],
-  "fixed 1.4.2 landing" => [LANDING, true],
   "title only" => [TITLE_ONLY, false],
   "manifest and mount only" => [MANIFEST_AND_APP, false],
   "title and mount only" => [TITLE_AND_APP, false],
   "title and manifest only" => [TITLE_AND_MANIFEST, false],
   "other product title" => [OTHER_TITLE, false],
   "prose mention" => [PROSE, false],
+  "markers in another order" => [WRONG_ORDER, false],
+  "markers beyond the bounded window" => [FAR_APART, false],
 }
 
 failed = false
