@@ -20,10 +20,10 @@
 # is behavioural and reads no version either, so version extraction is a
 # recorded gap.
 ##
-title_marker = /<title[^>]*>\s*platypush\s*<\/title\s*>/i
-manifest_marker = /<link(?=[^>]{0,300}manifest\.json)[^>]*>/i
+title_marker = /<title[^>]{0,200}>\s*platypush\s*<\/title[^>]{0,200}>/i
+manifest_marker = /<link(?=[^>]{0,300}manifest\.json)[^>]{0,300}>/i
 app_marker = /<div\s+id=["']app["']\s*>/i
-product_window = /(?:#{title_marker.source}(?:(?!<title)[\s\S]){0,4096}?#{manifest_marker.source}(?:(?!<title)[\s\S]){0,2048}?#{app_marker.source}|#{manifest_marker.source}(?:(?!<title)[\s\S]){0,2048}?#{app_marker.source}(?:(?!<title)[\s\S]){0,4096}?#{title_marker.source})/i
+product_window = /#{title_marker.source}(?:(?!<title)[\s\S]){0,4096}?#{manifest_marker.source}(?:(?!<title)[\s\S]){0,2048}?#{app_marker.source}/i
 
 Plugin.define do
   name "Platypush"

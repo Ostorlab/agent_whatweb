@@ -3,41 +3,11 @@
 # Usage: ruby plugin_platypush_check.rb <plugins directory>
 # Exits 1 if a genuine Platypush landing does not match or a lookalike matches.
 
-class Plugin
-  @plugins = []
-
-  class << self
-    attr_reader :plugins
-
-    def define(&block)
-      plugin = new
-      plugin.instance_eval(&block)
-      @plugins << plugin
-    end
-  end
-
-  def name(value = nil)
-    @name = value unless value.nil?
-    @name
-  end
-
-  def matches(value = nil)
-    @matches = value unless value.nil?
-    @matches || []
-  end
-
-  def method_missing(*_args, &_block)
-    nil
-  end
-
-  def respond_to_missing?(*_args)
-    true
-  end
-end
+require_relative "whatweb_plugin_stub"
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_platypush_check.rb <plugins directory>"
 load File.join(plugins_directory, "platypush.rb")
-plugin = Plugin.plugins.last
+plugin = Plugin.plugins.fetch(0)
 
 body_patterns = plugin.matches
                       .select { |match| match[:search] == "body" && match[:regexp].is_a?(Regexp) }
@@ -92,3 +62,9 @@ end
 
 abort "platypush plugin check failed" if failed
 puts "platypush plugin check passed (#{cases.length} cases)"
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("Platypush", "platypush.rb", cases, plugins_directory)
+end
