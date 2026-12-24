@@ -28,16 +28,16 @@ REAL_LANDING = <<~HTML
   </html>
 HTML
 
-TITLE_ONLY = <<~HTML
+TITLE_AND_ROOT_ONLY = <<~HTML
   <html><head>#{TITLE}</head><body>#{ROOT}</body></html>
+HTML
+
+TITLE_AND_THEME_ONLY = <<~HTML
+  <html><head>#{THEME}#{TITLE}</head><body></body></html>
 HTML
 
 THEME_AND_ROOT_ONLY = <<~HTML
   <html><head><title>dsa</title>#{THEME}</head><body>#{ROOT}</body></html>
-HTML
-
-TITLE_AND_ROOT_ONLY = <<~HTML
-  <html><head>#{TITLE}</head><body>#{ROOT}</body></html>
 HTML
 
 # A different Vite app that reuses the title and mount point but another theme key.
@@ -77,10 +77,10 @@ end
 
 FIXTURES = {
   "real built landing" => [REAL_LANDING, true],
-  "title and root only" => [TITLE_ONLY, false],
+  "title and root only" => [TITLE_AND_ROOT_ONLY, false],
   "other theme key" => [OTHER_THEME, false],
   "theme and root only" => [THEME_AND_ROOT_ONLY, false],
-  "title and theme only" => [TITLE_AND_ROOT_ONLY, false],
+  "title and theme only" => [TITLE_AND_THEME_ONLY, false],
   "frontend not built" => [FRONTEND_NOT_BUILT, false],
   "mention only" => [MENTION_ONLY, false],
   "unrelated dashboard" => [UNRELATED, false],

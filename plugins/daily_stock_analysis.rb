@@ -5,8 +5,8 @@
 # The shipped web UI is a Vite single-page application whose built
 # static/index.html keeps the upstream title and inline theme bootstrap:
 #
-#   <title>dsa-web</title>
 #   const storageKey = 'theme';
+#   <title>dsa-web</title>
 #   <div id="root"></div>
 #
 # Requiring all three markers together identifies the product landing without
