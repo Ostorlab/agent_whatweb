@@ -16,6 +16,8 @@ Plugin.define do
     "Ostorlab",
   ]
   version "0.1"
+  # The root body is the primary marker; the UI title is only served on the
+  # local-mode page that a direct scan of /public/ can reach.
   description "Identifies Portkey AI Gateway from its constant root response 'AI Gateway says hey!' or the local UI title 'Portkey AI Gateway'. The landing carries no application release, so version extraction is a gap."
   website "https://github.com/Portkey-AI/gateway"
 
