@@ -41,6 +41,16 @@ NEGATIVE = {
   "title only" => <<~HTML,
     <html><head><title>Pinry</title></head><body>Pinry</body></html>
   HTML
+  "title and favicon without the app mount" => <<~HTML,
+    <html><head>
+    <link rel="icon" href="/favicon.png">
+    <title>Pinry</title></head>
+    <body></body></html>
+  HTML
+  "title and app mount without the favicon" => <<~HTML,
+    <html><head><title>Pinry</title></head>
+    <body><div id="app"></div></body></html>
+  HTML
   "mount and favicon without the title" => <<~HTML,
     <html><head><title>Image board</title>
     <link rel="icon" href="/favicon.png"></head>
