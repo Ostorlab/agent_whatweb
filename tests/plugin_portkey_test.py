@@ -1,14 +1,13 @@
 """Behavioral tests for the Portkey AI Gateway plugin's product markers.
 
 The Ruby check script loads the plugin with a minimal DSL stand-in, so the
-root-body and local-UI-title regexes are exercised without starting WhatWeb.
+root-body and local-UI-title regexes, search selectors and lookalikes are
+exercised without starting WhatWeb. Ruby is installed by the CI test job.
 """
 
 import pathlib
 import shutil
 import subprocess
-
-import pytest
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_portkey_check.rb"
@@ -16,11 +15,11 @@ CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_portkey_check.rb"
 
 def testPlugin_whenPortkeyResponseOrLookalikes_matchesOnlyTheProductMarkers() -> None:
     """The constant root body and local UI title identify Portkey AI Gateway."""
-    if shutil.which("ruby") is None:
-        pytest.skip("ruby is not available in this test environment")
+    ruby = shutil.which("ruby")
+    assert ruby is not None, "ruby is required for this test; the CI job installs it."
     result = subprocess.run(
         [
-            "ruby",
+            ruby,
             str(CHECK_SCRIPT),
             str(PLUGINS_DIRECTORY),
         ],

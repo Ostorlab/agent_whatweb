@@ -39,10 +39,14 @@ plugins_directory = ARGV[0]
 load File.join(plugins_directory, "portkey.rb")
 plugin = Plugin.plugins.last
 
+failures = []
+failures << "plugin must define exactly two matches" unless plugin.matches.length == 2
+
 root_match = plugin.matches[0]
 title_match = plugin.matches[1]
+failures << "root match must search the body" unless root_match && root_match[:search] == "body"
+failures << "title match must search the body" unless title_match && title_match[:search] == "body"
 
-failures = []
 [
   "AI Gateway says hey!",
   " AI Gateway says hey! \n",
@@ -51,12 +55,11 @@ failures = []
 end
 
 [
-  "Portkey AI Gateway",
-  "<html><head><title>Portkey AI Gateway</title></head></html>",
+  "<title>Portkey AI Gateway</title>",
+  "<title lang=\"en\">Portkey AI Gateway</title>",
+  "<title>PORTKEY AI GATEWAY</title>",
 ].each do |page|
-  if page.include?("<title")
-    failures << "real UI title did not match" unless title_match && title_match[:regexp].match?(page)
-  end
+  failures << "real UI title did not match: #{page.inspect}" unless title_match && title_match[:regexp].match?(page)
 end
 
 root_lookalikes = [
@@ -79,9 +82,7 @@ title_lookalikes.each do |page|
   failures << "title lookalike matched: #{page.inspect}" if title_match && title_match[:regexp].match?(page)
 end
 
-if plugin.name != "Portkey AI Gateway"
-  failures << "plugin name is not the canonical product name"
-end
+failures << "plugin name is not the canonical product name" if plugin.name != "Portkey AI Gateway"
 
 if failures.empty?
   puts "Portkey AI Gateway plugin markers OK"
