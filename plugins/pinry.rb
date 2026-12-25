@@ -24,7 +24,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /\A(?=[\s\S]{0,4000}?<title>\s*Pinry\s*<\/title>)(?=[\s\S]{0,4000}?href="[^"]*favicon\.png")(?=[\s\S]{0,4000}?id="app")/mi,
+      :regexp => /\A[\s\S]{0,4000}?href="[^"]*favicon\.png"[\s\S]{0,4000}?<title>\s*Pinry\s*<\/title>[\s\S]{0,4000}?id="app"/mi,
       :name => "Pinry title, favicon and app mount",
     },
   ]
