@@ -60,6 +60,8 @@ meta_lookalikes = [
   '<meta name="application-name" content="HarnessRouter Cloud"/>',
   '<meta name="application-name" content="OtherRouter"/>',
   '<meta name="generator" content="HarnessRouter"/>',
+  '<meta data-name="application-name" content="HarnessRouter"/>',
+  '<meta name="application-name" data-content="HarnessRouter"/>',
   "<html><body>application-name HarnessRouter</body></html>",
 ]
 meta_lookalikes.each do |page|

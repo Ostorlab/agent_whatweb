@@ -29,7 +29,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :regexp => /<meta\b[^>]*(?:\bname\s*=\s*["']application-name["'][^>]*\bcontent\s*=\s*["']HarnessRouter["']|\bcontent\s*=\s*["']HarnessRouter["'][^>]*\bname\s*=\s*["']application-name["'])/mi,
+      :regexp => /<meta\b[^>]*(?:(?<=\s)name\s*=\s*["']application-name["'][^>]*(?<=\s)content\s*=\s*["']HarnessRouter["']|(?<=\s)content\s*=\s*["']HarnessRouter["'][^>]*(?<=\s)name\s*=\s*["']application-name["'])/mi,
       :name => "HarnessRouter application name",
     },
   ]

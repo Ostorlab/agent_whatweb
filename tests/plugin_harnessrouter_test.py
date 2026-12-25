@@ -13,6 +13,8 @@ import pathlib
 import shutil
 import subprocess
 
+import pytest
+
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_harnessrouter_check.rb"
 
@@ -21,8 +23,6 @@ def testPlugin_whenHarnessRouterPageOrLookalikes_matchesOnlyTheProductMarkers() 
     """The exact console title and application name identify HarnessRouter."""
     ruby = shutil.which("ruby")
     if ruby is None:
-        import pytest
-
         pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
     result = subprocess.run(
         [
