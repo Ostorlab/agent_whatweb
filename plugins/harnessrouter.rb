@@ -6,8 +6,10 @@
 # title is `HarnessRouter: one API for every coding agent` and whose
 # `application-name` meta value is `HarnessRouter`. The self-hosted page also
 # advertises a self-hosted description, but the title and application name are
-# enough to name the product without depending on an edition. The landing
-# carries no release, so the plugin does not extract a version; the companion
+# enough to name the product without depending on an edition. A console bound
+# to 0.0.0.0 answers `/` with a relative `/login` redirect, which WhatWeb
+# follows; a direct `/login` scan matches the same page. The landing carries no
+# release, so the plugin does not extract a version; the companion
 # CVE-2026-159334 rule tests the default sign-in behaviour itself.
 ##
 Plugin.define do
