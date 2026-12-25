@@ -3,37 +3,7 @@
 # Usage: ruby plugin_portkey_check.rb <plugins directory>
 # Exits 1 if a genuine response does not match or a lookalike does.
 
-class Plugin
-  @plugins = []
-
-  class << self
-    attr_reader :plugins
-
-    def define(&block)
-      plugin = new
-      plugin.instance_eval(&block)
-      @plugins << plugin
-    end
-  end
-
-  def name(value = nil)
-    @name = value unless value.nil?
-    @name
-  end
-
-  def matches(value = nil)
-    @matches = value unless value.nil?
-    @matches || []
-  end
-
-  def method_missing(*_args, &_block)
-    nil
-  end
-
-  def respond_to_missing?(*_args)
-    true
-  end
-end
+require_relative "whatweb_plugin_stub"
 
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "portkey.rb")
@@ -89,4 +59,16 @@ if failures.empty?
 else
   warn failures.join("\n")
   exit 1
+end
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  cases = {
+    "constant root body" => ["AI Gateway says hey!", true, nil],
+    "local UI title" => ["<title>Portkey AI Gateway</title>", true, nil],
+    "root lookalike" => ["AI Gateway says hi!", false, nil],
+    "title lookalike" => ["<title>Portkey</title>", false, nil],
+  }
+  check_whatweb_runtime("Portkey AI Gateway", "portkey.rb", cases, plugins_directory)
 end
