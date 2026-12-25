@@ -52,18 +52,21 @@ NEGATIVE = {
     <body><div id="app"></div></body></html>
   HTML
   "mount and favicon without the title" => <<~HTML,
-    <html><head><title>Image board</title>
-    <link rel="icon" href="/favicon.png"></head>
+    <html><head>
+    <link rel="icon" href="/favicon.png">
+    <title>Image board</title></head>
     <body><div id="app"></div></body></html>
   HTML
   "another Vue app" => <<~HTML,
-    <html><head><title>Pinboard</title>
-    <link rel="icon" href="/favicon.png"></head>
+    <html><head>
+    <link rel="icon" href="/favicon.png">
+    <title>Pinboard</title></head>
     <body><div id="app"></div></body></html>
   HTML
   "prose mention" => <<~HTML,
-    <html><head><title>Dashboard</title>
-    <link rel="icon" href="/favicon.png"></head>
+    <html><head>
+    <link rel="icon" href="/favicon.png">
+    <title>Dashboard</title></head>
     <body><div id="app"></div><p>Bookmarks are stored with Pinry.</p></body></html>
   HTML
   "API documentation page" => <<~HTML,
