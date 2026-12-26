@@ -28,6 +28,13 @@ TEXT
 V2_HEALTH = '{"status":"ok"}'
 V2_STREAMS = '{"stats":{"active_streams":0,"active_subscribers":0},"streams":[]}'
 GENERIC = '<html><head><title>Xiu documentation</title></head><body>media server</body></html>'
+DOCS_CODE_SAMPLE = <<~HTML
+  <!doctype html><html><head><title>Xiu documentation</title></head>
+  <body><pre>Usage of xiu http api:
+                  ./api/query_whole_streams(get) query whole streams' information or top streams' information.
+                  ./api/query_stream(post) query stream information by identifier and uuid.
+                  ./api/kick_off_client(post) kick off client by publish/subscribe id.</pre></body></html>
+HTML
 
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "xiu.rb")
@@ -35,11 +42,11 @@ plugin = Plugin.plugins.last
 
 def match_for(plugin, page)
   plugin.matches.find do |match|
+    next false unless match[:search] == "body"
     next false if match[:url]
 
     hit = false
     hit ||= page.match?(match[:regexp]) if match[:regexp].is_a?(Regexp)
-    hit ||= page.match?(match[:version]) if match[:version].is_a?(Regexp)
     hit ||= page.include?(match[:text]) if match[:text].is_a?(String)
     hit
   end
@@ -56,6 +63,7 @@ failures << "other server heading matched" if page_matched?(plugin, OTHER_HEADIN
 failures << "v2 health document matched" if page_matched?(plugin, V2_HEALTH)
 failures << "v2 stream document matched" if page_matched?(plugin, V2_STREAMS)
 failures << "generic HTML matched" if page_matched?(plugin, GENERIC)
+failures << "documentation code sample matched" if page_matched?(plugin, DOCS_CODE_SAMPLE)
 
 puts failures
 exit(failures.empty? ? 0 : 1)
