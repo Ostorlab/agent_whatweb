@@ -23,6 +23,18 @@ REAL_PUBLISHED_SITE = <<~HTML
   <meta name="generator" content="Ycode"/></head><body>Acme</body></html>
 HTML
 
+GENERATOR_ONLY = <<~HTML
+  <!doctype html><html><head><title>Acme</title>
+  <meta content='Ycode 1.43.0' name="generator"></head><body>Acme</body></html>
+HTML
+
+GENERATOR_MULTILINE = <<~HTML
+  <!doctype html><html><head><title>Acme</title>
+  <meta
+    name="generator"
+    content="Ycode" /></head><body>Acme</body></html>
+HTML
+
 COMMENT_ONLY = <<~HTML
   <!DOCTYPE html><html><head><title>Example</title></head>
   <body><!-- Made in Ycode · ycode.com --><p>demo</p></body></html>
@@ -69,6 +81,8 @@ end
 failures = []
 failures << "1.42.2 landing did not match" unless page_matched?(plugin, REAL_1422)
 failures << "published Ycode site did not match" unless page_matched?(plugin, REAL_PUBLISHED_SITE)
+failures << "generator-only page did not match" unless page_matched?(plugin, GENERATOR_ONLY)
+failures << "multiline generator meta did not match" unless page_matched?(plugin, GENERATOR_MULTILINE)
 failures << "comment-only page did not match" unless page_matched?(plugin, COMMENT_ONLY)
 failures << "title-only page matched" if page_matched?(plugin, TITLE_ONLY)
 failures << "escaped code sample matched" if page_matched?(plugin, ESCAPED_CODE_SAMPLE)

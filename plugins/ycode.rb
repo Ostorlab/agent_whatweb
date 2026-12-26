@@ -10,8 +10,13 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /<meta name="generator" content="Ycode"\s*\/?>/i,
+      :regexp => /<meta\b[^>]*\bname\s*=\s*["']generator["'][^>]*\bcontent\s*=\s*["']Ycode\b/i,
       :name => "Ycode generator",
+    },
+    {
+      :search => "body",
+      :regexp => /<meta\b[^>]*\bcontent\s*=\s*["']Ycode\b[^>]*\bname\s*=\s*["']generator["']/i,
+      :name => "Ycode generator (content first)",
     },
     {
       :search => "body",
