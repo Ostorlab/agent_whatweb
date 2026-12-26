@@ -1,9 +1,12 @@
 # Behavioral check for the Ycode plugin's landing markers.
 #
 # Usage: ruby plugin_ycode_check.rb <plugins directory>
-# Exits 1 if a real Ycode page does not match or a lookalike matches.
+# Exits 1 if a genuine Ycode landing does not match, or a lookalike does.
+#
+# When WHATWEB_BINARY is set, each fixture is also replayed through the
+# installed WhatWeb runtime (see tests/whatweb_runtime_check.rb).
 
-load File.join(File.dirname(__FILE__), "whatweb_plugin_stub.rb")
+require_relative "whatweb_plugin_stub"
 
 REAL_1422 = <<~HTML
   <!DOCTYPE html>
@@ -78,16 +81,34 @@ def page_matched?(plugin, page)
   end
 end
 
-failures = []
-failures << "1.42.2 landing did not match" unless page_matched?(plugin, REAL_1422)
-failures << "published Ycode site did not match" unless page_matched?(plugin, REAL_PUBLISHED_SITE)
-failures << "generator-only page did not match" unless page_matched?(plugin, GENERATOR_ONLY)
-failures << "multiline generator meta did not match" unless page_matched?(plugin, GENERATOR_MULTILINE)
-failures << "comment-only page did not match" unless page_matched?(plugin, COMMENT_ONLY)
-failures << "title-only page matched" if page_matched?(plugin, TITLE_ONLY)
-failures << "escaped code sample matched" if page_matched?(plugin, ESCAPED_CODE_SAMPLE)
-failures << "other generator matched" if page_matched?(plugin, OTHER_GENERATOR)
-failures << "bare product word matched" if page_matched?(plugin, BARE_WORD)
+# Expected version is nil: the landing carries no release, so version
+# extraction is a recorded gap.
+cases = {
+  "real 1.42.2 landing" => [REAL_1422, true, nil],
+  "published Ycode site" => [REAL_PUBLISHED_SITE, true, nil],
+  "generator meta only with version suffix" => [GENERATOR_ONLY, true, nil],
+  "multiline generator meta" => [GENERATOR_MULTILINE, true, nil],
+  "Made in Ycode comment only" => [COMMENT_ONLY, true, nil],
+  "title-only page" => [TITLE_ONLY, false, nil],
+  "escaped code sample" => [ESCAPED_CODE_SAMPLE, false, nil],
+  "other product generator" => [OTHER_GENERATOR, false, nil],
+  "bare product word" => [BARE_WORD, false, nil],
+}
 
-puts failures
-exit(failures.empty? ? 0 : 1)
+failures = cases.filter_map do |name, (body, expected, _version)|
+  actual = page_matched?(plugin, body)
+  "#{name}: expected #{expected}, got #{actual}" if actual != expected
+end
+
+if failures.empty?
+  puts "plugin_ycode_check: all #{cases.length} cases passed"
+else
+  warn failures.join("\n")
+  exit 1
+end
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("Ycode", "ycode.rb", cases, plugins_directory)
+end

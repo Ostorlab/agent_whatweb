@@ -6,17 +6,19 @@ import pathlib
 import shutil
 import subprocess
 
+import pytest
+
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_ycode_check.rb"
 
 
 def testPlugin_whenYcodeLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
     """The generator meta and the Made in Ycode comment identify Ycode."""
-    ruby = shutil.which("ruby")
-    assert ruby is not None
+    if shutil.which("ruby") is None:
+        pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
     result = subprocess.run(
         [
-            ruby,
+            "ruby",
             str(CHECK_SCRIPT),
             str(PLUGINS_DIRECTORY),
         ],
