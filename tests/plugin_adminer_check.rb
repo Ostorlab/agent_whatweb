@@ -3,8 +3,11 @@
 # Usage: ruby plugin_adminer_check.rb <plugins directory>
 # Exits 1 if a real Adminer page does not match, a version is not extracted, or
 # a lookalike matches.
+#
+# When WHATWEB_BINARY is set, each fixture is also replayed through the
+# installed WhatWeb runtime (see tests/whatweb_runtime_check.rb).
 
-load File.join(File.dirname(__FILE__), "whatweb_plugin_stub.rb")
+require_relative "whatweb_plugin_stub"
 
 REAL_633 = <<~HTML
   <!DOCTYPE html><html><head><title>Login - 127.0.0.1 - Adminer</title></head>
@@ -35,6 +38,19 @@ DOCS_CODE_SAMPLE = <<~HTML
   <!doctype html><html><head><title>Adminer configuration</title></head>
   <body><pre>&lt;h1&gt;&lt;a href='https://www.adminer.org/'&gt;Adminer&lt;/a&gt; &lt;span class='version'&gt;6.3.3&lt;/span&gt;</pre></body></html>
 HTML
+RAW_VERSION_SPAN = <<~HTML
+  <!doctype html><html><head><title>Status</title></head>
+  <body><p>Release <span class='version'>1.2.3</span></p></body></html>
+HTML
+RAW_VERSION_SCRIPT = <<~HTML
+  <!doctype html><html><head><title>Status</title></head>
+  <body><script>verifyVersion, '1.2.3';</script></body></html>
+HTML
+RAW_DEFAULT_CSS = <<~HTML
+  <!doctype html><html><head><title>Status</title>
+  <link rel='stylesheet' href='?file=default.css&amp;version=1.2.3'></head>
+  <body></body></html>
+HTML
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_adminer_check.rb <plugins directory>"
 load File.join(plugins_directory, "adminer_php.rb")
@@ -47,29 +63,49 @@ def page_matched?(plugin, page)
     next false unless match[:search] == "body"
     hit = false
     hit ||= page.match?(match[:regexp]) if match[:regexp].is_a?(Regexp)
+    hit ||= page.match?(match[:version]) if match[:version].is_a?(Regexp)
     hit ||= page.include?(match[:text]) if match[:text].is_a?(String)
     hit
   end
 end
 
 def versions_for(plugin, page)
-  versions = []
-  plugin.matches.each do |match|
-    next unless match[:search] == "body" && match[:version].is_a?(Regexp)
-    found = page.match(match[:version])
-    versions << found[1] if found
-  end
-  versions.uniq
+  plugin.matches.flat_map do |match|
+    next [] unless match[:search] == "body" && match[:version].is_a?(Regexp)
+    page.scan(match[:version]).flatten.compact
+  end.sort.uniq
 end
 
-failures = []
-failures << "Adminer 6.3.3 page did not match" unless page_matched?(plugin, REAL_633)
-failures << "Adminer 6.3.4 page did not match" unless page_matched?(plugin, REAL_634)
-failures << "Adminer 6.3.3 version not extracted: #{versions_for(plugin, REAL_633).inspect}" unless versions_for(plugin, REAL_633).include?("6.3.3")
-failures << "Adminer 6.3.4 version not extracted: #{versions_for(plugin, REAL_634).inspect}" unless versions_for(plugin, REAL_634).include?("6.3.4")
-failures << "Adminer blog page matched" if page_matched?(plugin, BLOG)
-failures << "generic login page matched" if page_matched?(plugin, GENERIC_LOGIN)
-failures << "documentation code sample matched" if page_matched?(plugin, DOCS_CODE_SAMPLE)
+cases = {
+  "Adminer 6.3.3 login page" => [REAL_633, true, "6.3.3"],
+  "Adminer 6.3.4 login page" => [REAL_634, true, "6.3.4"],
+  "Adminer blog page" => [BLOG, false, nil],
+  "generic login page" => [GENERIC_LOGIN, false, nil],
+  "documentation code sample" => [DOCS_CODE_SAMPLE, false, nil],
+  "raw version span" => [RAW_VERSION_SPAN, false, nil],
+  "raw version script" => [RAW_VERSION_SCRIPT, false, nil],
+  "raw default CSS version" => [RAW_DEFAULT_CSS, false, nil],
+}
 
-puts failures
-exit(failures.empty? ? 0 : 1)
+failures = cases.filter_map do |name, (body, expected, expected_version)|
+  problems = []
+  matched = page_matched?(plugin, body)
+  problems << "expected match=#{expected}, got #{matched}" if matched != expected
+  versions = versions_for(plugin, body)
+  expected_versions = expected_version.nil? ? [] : [expected_version]
+  problems << "expected versions #{expected_versions.inspect}, got #{versions.inspect}" if versions != expected_versions
+  "#{name}: #{problems.join('; ')}" unless problems.empty?
+end
+
+if failures.empty?
+  puts "plugin_adminer_check: all #{cases.length} cases passed"
+else
+  warn failures.join("\n")
+  exit 1
+end
+
+# Exercise the installed WhatWeb runtime when integration checks are enabled.
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("Adminer", "adminer_php.rb", cases, plugins_directory)
+end

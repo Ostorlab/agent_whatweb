@@ -1,3 +1,5 @@
+# WhatWeb precompiles a match's :version regexp as its match pattern, so each
+# version pattern must also anchor the Adminer login page.
 Plugin.define do
   name "Adminer"
   authors [
@@ -25,17 +27,17 @@ Plugin.define do
     },
     {
       :search => "body",
-      :version => /<span class='version'>\s*([0-9.]+)/i,
+      :version => /<h1><a href='https:\/\/www\.adminer\.org\/'[^>]*>.*?Adminer<\/a> <span class='version'>\s*([0-9.]+)/i,
       :name => "Adminer Version (Footer)"
     },
     {
       :search => "body",
-      :version => /verifyVersion,\s*['"]([0-9.]+)['"]/i,
+      :version => /<title>Login - (?:[^<]* - )?Adminer<\/title>.*?verifyVersion,\s*['"]([0-9.]+)['"]/im,
       :name => "Adminer Version (JavaScript)"
     },
     {
       :search => "body",
-      :version => /(?:adminer\.php)?\?file=default\.css&amp;version=([0-9.]+)/i,
+      :version => /<title>Login - (?:[^<]* - )?Adminer<\/title>.*?(?:adminer\.php)?\?file=default\.css&amp;version=([0-9.]+)/im,
       :name => "Adminer Version (CSS)"
     },
   ]
