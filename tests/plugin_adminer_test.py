@@ -6,19 +6,17 @@ import pathlib
 import shutil
 import subprocess
 
-import pytest
-
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_adminer_check.rb"
 
 
 def testPlugin_whenAdminerLoginOrLookalike_matchesOnlyTheProductAndVersion() -> None:
     """The login markers identify Adminer and extract the observed version."""
-    if shutil.which("ruby") is None:
-        pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
+    ruby = shutil.which("ruby")
+    assert ruby is not None, "ruby is required for the WhatWeb plugin behavioural test"
     result = subprocess.run(
         [
-            "ruby",
+            ruby,
             str(CHECK_SCRIPT),
             str(PLUGINS_DIRECTORY),
         ],
