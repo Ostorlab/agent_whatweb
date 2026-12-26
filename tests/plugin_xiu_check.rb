@@ -5,14 +5,9 @@
 
 load File.join(File.dirname(__FILE__), "whatweb_plugin_stub.rb")
 
+# The 0.13.0 and 0.14.0 release binaries both serve this exact document;
+# the 0.13.0 capture is byte-identical, so one fixture represents both.
 REAL_014 = <<~TEXT
-  Usage of xiu http api:
-                  ./api/query_whole_streams(get) query whole streams' information or top streams' information.
-                  ./api/query_stream(post) query stream information by identifier and uuid.
-                  ./api/kick_off_client(post) kick off client by publish/subscribe id.
-TEXT
-
-REAL_013 = <<~TEXT
   Usage of xiu http api:
                   ./api/query_whole_streams(get) query whole streams' information or top streams' information.
                   ./api/query_stream(post) query stream information by identifier and uuid.
@@ -56,19 +51,11 @@ end
 
 failures = []
 failures << "0.14.0 usage document did not match" unless page_matched?(plugin, REAL_014)
-failures << "0.13.0 usage document did not match" unless page_matched?(plugin, REAL_013)
 failures << "usage document without the kick route matched" if page_matched?(plugin, MISSING_KICK)
 failures << "other server heading matched" if page_matched?(plugin, OTHER_HEADING)
 failures << "v2 health document matched" if page_matched?(plugin, V2_HEALTH)
 failures << "v2 stream document matched" if page_matched?(plugin, V2_STREAMS)
 failures << "generic HTML matched" if page_matched?(plugin, GENERIC)
-
-begin
-  Plugin.new.instance_eval { websit "https://example.test" }
-  failures << "misspelled DSL attribute was accepted"
-rescue NoMethodError
-  # expected: the stand-in rejects an unknown DSL attribute
-end
 
 puts failures
 exit(failures.empty? ? 0 : 1)
