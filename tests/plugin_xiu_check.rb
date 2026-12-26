@@ -19,6 +19,22 @@ MISSING_KICK = <<~TEXT
                   ./api/query_whole_streams(get) query whole streams' information.
                   ./api/query_stream(post) query stream information by identifier and uuid.
 TEXT
+MISSING_WHOLE_STREAMS = <<~TEXT
+  Usage of xiu http api:
+                  ./api/query_stream(post) query stream information by identifier and uuid.
+                  ./api/kick_off_client(post) kick off client by publish/subscribe id.
+TEXT
+MISSING_QUERY_STREAM = <<~TEXT
+  Usage of xiu http api:
+                  ./api/query_whole_streams(get) query whole streams' information or top streams' information.
+                  ./api/kick_off_client(post) kick off client by publish/subscribe id.
+TEXT
+WRONG_METHOD = <<~TEXT
+  Usage of xiu http api:
+                  ./api/query_whole_streams(post) query whole streams' information or top streams' information.
+                  ./api/query_stream(post) query stream information by identifier and uuid.
+                  ./api/kick_off_client(post) kick off client by publish/subscribe id.
+TEXT
 OTHER_HEADING = <<~TEXT
   Usage of another media server api:
                   ./api/query_whole_streams(get) query whole streams' information.
@@ -36,9 +52,11 @@ DOCS_CODE_SAMPLE = <<~HTML
                   ./api/kick_off_client(post) kick off client by publish/subscribe id.</pre></body></html>
 HTML
 
-plugins_directory = ARGV[0]
+plugins_directory = ARGV[0] or abort "usage: ruby plugin_xiu_check.rb <plugins directory>"
 load File.join(plugins_directory, "xiu.rb")
-plugin = Plugin.plugins.last
+plugin = Plugin.plugins.fetch(0)
+abort "expected plugin name Xiu" unless plugin.name == "Xiu"
+abort "expected website https://github.com/harlanc/xiu" unless plugin.website == "https://github.com/harlanc/xiu"
 
 def match_for(plugin, page)
   plugin.matches.find do |match|
@@ -59,6 +77,9 @@ end
 failures = []
 failures << "0.14.0 usage document did not match" unless page_matched?(plugin, REAL_014)
 failures << "usage document without the kick route matched" if page_matched?(plugin, MISSING_KICK)
+failures << "usage document without the whole-streams route matched" if page_matched?(plugin, MISSING_WHOLE_STREAMS)
+failures << "usage document without the query-stream route matched" if page_matched?(plugin, MISSING_QUERY_STREAM)
+failures << "usage document with the wrong whole-streams method matched" if page_matched?(plugin, WRONG_METHOD)
 failures << "other server heading matched" if page_matched?(plugin, OTHER_HEADING)
 failures << "v2 health document matched" if page_matched?(plugin, V2_HEALTH)
 failures << "v2 stream document matched" if page_matched?(plugin, V2_STREAMS)
