@@ -4,7 +4,7 @@ Plugin.define do
     "Ostorlab",
   ]
   version "0.1"
-  description "Identifies Xiu, the open-source live media server, from the exact usage document its pre-0.15.0 HTTP management API serves on the root path. The document names the v1 query, kick and relay routes, which the 0.15.0 rewrite removes; the landing carries no release, so version extraction is a gap and the companion CVE rule reads /api/query_whole_streams behaviour itself."
+  description "Identifies Xiu, the open-source live media server, from the exact usage document its pre-0.15.0 HTTP management API serves on the root path. The document names the v1 query and kick routes, which the 0.15.0 rewrite removes; the landing carries no release, so version extraction is a gap and the companion CVE rule reads /api/query_whole_streams behaviour itself."
   website "https://github.com/harlanc/xiu"
 
   matches [
