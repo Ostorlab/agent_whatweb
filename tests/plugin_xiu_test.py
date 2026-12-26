@@ -1,22 +1,22 @@
 """Behavioral tests for the Xiu plugin's v1 management API usage document."""
 
+from __future__ import annotations
+
 import pathlib
 import shutil
 import subprocess
-
-import pytest
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_xiu_check.rb"
 
 
 def testPlugin_whenXiuUsageDocumentOrLookalikes_matchesOnlyTheProductDocument() -> None:
-    """The v1 usage document identifies Xiu and rejects partial lookalikes."""
-    if shutil.which("ruby") is None:
-        pytest.skip("ruby not available")
+    """The v1 usage markers identify Xiu and reject partial lookalikes."""
+    ruby = shutil.which("ruby")
+    assert ruby is not None
     result = subprocess.run(
         [
-            "ruby",
+            ruby,
             str(CHECK_SCRIPT),
             str(PLUGINS_DIRECTORY),
         ],
