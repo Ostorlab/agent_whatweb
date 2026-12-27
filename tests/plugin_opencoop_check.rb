@@ -65,27 +65,37 @@ plugin = Plugin.plugins.fetch(0)
 abort "expected plugin name OpenCOOP" unless plugin.name == "OpenCOOP"
 abort "expected website https://github.com/Pajand/opencoop" unless plugin.website == "https://github.com/Pajand/opencoop"
 
-def page_matched?(plugin, page)
-  plugin.matches.any? do |match|
-    next false unless match[:search] == "body"
-    next false if match[:url]
+# Model WhatWeb's entry matching: a body entry matches on its :regexp, :text, or
+# (when neither is present) its :version expression, and the first matching entry
+# that captured a version supplies it.
+def page_entry_match(match, page)
+  return [false, nil] unless match[:search] == "body"
+  return [false, nil] if match[:url]
 
-    hit = false
-    hit ||= page.match?(match[:regexp]) if match[:regexp].is_a?(Regexp)
-    hit ||= page.include?(match[:text]) if match[:text].is_a?(String)
-    hit
+  if match[:regexp].is_a?(Regexp)
+    found = page.match(match[:regexp])
+    return [true, nil] if found
   end
+  if match[:text].is_a?(String)
+    return [true, nil] if page.include?(match[:text])
+  end
+  if match[:version].is_a?(Regexp)
+    found = page.match(match[:version])
+    return [true, found[1]] if found
+  end
+  [false, nil]
+end
+
+def page_matched?(plugin, page)
+  plugin.matches.any? { |match| page_entry_match(match, page)[0] }
 end
 
 def page_version(plugin, page)
-  return nil unless page_matched?(plugin, page)
-
-  plugin.matches.filter_map do |match|
-    next unless match[:search] == "body" && match[:version].is_a?(Regexp)
-
-    found = page.match(match[:version])
-    found && found[1]
-  end.first
+  plugin.matches.each do |match|
+    matched, version = page_entry_match(match, page)
+    return version if matched && version
+  end
+  nil
 end
 
 cases = {

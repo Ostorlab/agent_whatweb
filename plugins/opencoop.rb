@@ -26,7 +26,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :version => /(?=[\s\S]*<title[^>]*>\s*OpenCOOP\s*-\s*Team\s+Collaboration\s*<\/title>)(?=[\s\S]*Initializing\s+OpenCOOP)[\s\S]*?<span\b[^>]*\bclass=["']version["'][^>]*>\s*v?([0-9]+(?:\.[0-9]+){1,3})\s*<\/span>/i,
+      :version => /<title[^>]*>\s*OpenCOOP\s*-\s*Team\s+Collaboration\s*<\/title>(?=[\s\S]{0,16000}?Initializing\s+OpenCOOP)[\s\S]*?<span\b[^>]*\bclass=["']version["'][^>]*>\s*v?([0-9]+(?:\.[0-9]+){1,3})\s*<\/span>/i,
       :name => "OpenCOOP release",
     },
   ]
