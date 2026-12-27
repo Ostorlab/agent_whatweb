@@ -10,7 +10,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /<title[^>]*>\s*Login\s*-\s*m3u editor\s*<\/title>.*?alt\s*=\s*["']m3u editor logo["'].*?https:\/\/github\.com\/m3ue\/m3u-editor/mi,
+      :regexp => /\A(?=.*<title[^>]*>\s*Login\s*-\s*m3u editor\s*<\/title>)(?=.*alt\s*=\s*["']m3u editor logo["'])(?=.*https:\/\/github\.com\/m3ue\/m3u-editor)/mi,
       :name => "m3u editor login page",
     },
   ]

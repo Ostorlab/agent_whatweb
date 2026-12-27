@@ -53,6 +53,14 @@ GENERIC_LOGIN = <<~HTML
   <html><head><title>Login</title></head><body><form>Sign in</form></body></html>
 HTML
 
+REORDERED_LOGIN = <<~HTML
+  <html><head><title>Login - m3u editor</title></head>
+  <body>
+    <a href="https://github.com/m3ue/m3u-editor">GitHub</a>
+    <img src="/logo.svg" alt="m3u editor logo" />
+  </body></html>
+HTML
+
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_m3u_editor_check.rb <plugins directory>"
 load File.join(plugins_directory, "m3u_editor.rb")
 plugin = Plugin.plugins.fetch(0)
@@ -73,6 +81,7 @@ end
 
 cases = {
   "real m3u editor login page" => [REAL_LOGIN, true, nil],
+  "reordered project link before logo" => [REORDERED_LOGIN, true, nil],
   "title-only page" => [TITLE_ONLY, false, nil],
   "logo-only page" => [LOGO_ONLY, false, nil],
   "project-link-only page" => [LINK_ONLY, false, nil],
