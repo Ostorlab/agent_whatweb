@@ -71,13 +71,28 @@ def page_matched?(plugin, page)
   end
 end
 
-failures = []
-failures << "real login page did not match" unless page_matched?(plugin, REAL_LOGIN)
-failures << "title-only page matched" if page_matched?(plugin, TITLE_ONLY)
-failures << "logo-only page matched" if page_matched?(plugin, LOGO_ONLY)
-failures << "project-link-only page matched" if page_matched?(plugin, LINK_ONLY)
-failures << "other m3u product matched" if page_matched?(plugin, OTHER_PRODUCT)
-failures << "generic login page matched" if page_matched?(plugin, GENERIC_LOGIN)
+cases = {
+  "real m3u editor login page" => [REAL_LOGIN, true, nil],
+  "title-only page" => [TITLE_ONLY, false, nil],
+  "logo-only page" => [LOGO_ONLY, false, nil],
+  "project-link-only page" => [LINK_ONLY, false, nil],
+  "other m3u product" => [OTHER_PRODUCT, false, nil],
+  "generic login page" => [GENERIC_LOGIN, false, nil],
+}
 
-puts failures
-exit(failures.empty? ? 0 : 1)
+failures = cases.filter_map do |name, (page, expected, _)|
+  actual = page_matched?(plugin, page)
+  "#{name}: expected match=#{expected}, got #{actual}" if actual != expected
+end
+
+if failures.empty?
+  puts "plugin_m3u_editor_check: all #{cases.length} cases passed"
+else
+  warn failures.join("\n")
+  exit 1
+end
+
+if ENV.key?("WHATWEB_BINARY")
+  require_relative "whatweb_runtime_check"
+  check_whatweb_runtime("m3u editor", "m3u_editor.rb", cases, plugins_directory)
+end
