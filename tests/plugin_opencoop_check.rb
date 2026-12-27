@@ -28,9 +28,19 @@ HTML
 
 V15 = V14.sub("v1.14.2", "v1.15.0")
 
-TITLE_ONLY = <<~HTML
+BOTH_MARKERS_NO_VERSION = <<~HTML
   <html><head><title>OpenCOOP - Team Collaboration</title></head>
   <body><h1>OpenCOOP</h1><p class="loading-text">Initializing OpenCOOP...</p></body></html>
+HTML
+
+TITLE_ONLY = <<~HTML
+  <html><head><title>OpenCOOP - Team Collaboration</title></head>
+  <body><h1>OpenCOOP</h1><span class="version">v1.14.2</span></body></html>
+HTML
+
+MARKER_ONLY = <<~HTML
+  <html><head><title>Dashboard</title></head>
+  <body><p class="loading-text">Initializing OpenCOOP...</p><span class="version">v1.14.2</span></body></html>
 HTML
 
 PROSE_ONLY = <<~HTML
@@ -68,6 +78,8 @@ def page_matched?(plugin, page)
 end
 
 def page_version(plugin, page)
+  return nil unless page_matched?(plugin, page)
+
   plugin.matches.filter_map do |match|
     next unless match[:search] == "body" && match[:version].is_a?(Regexp)
 
@@ -79,7 +91,9 @@ end
 cases = {
   "real OpenCOOP 1.14.2 landing" => [V14, true, "1.14.2"],
   "real OpenCOOP 1.15.0 landing" => [V15, true, "1.15.0"],
-  "title and loading markers without a version badge" => [TITLE_ONLY, true, nil],
+  "title and loading markers without a version badge" => [BOTH_MARKERS_NO_VERSION, true, nil],
+  "title only, without the loading marker" => [TITLE_ONLY, false, nil],
+  "loading marker only, without the title" => [MARKER_ONLY, false, nil],
   "prose mentioning OpenCOOP with an unrelated version" => [PROSE_ONLY, false, nil],
   "another product with the same subtitle and a version" => [OTHER_APP, false, nil],
   "version badge without the OpenCOOP title" => [VERSION_WITHOUT_TITLE, false, nil],
