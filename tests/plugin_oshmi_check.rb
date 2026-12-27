@@ -35,6 +35,16 @@ WHITESPACE_PAGE = <<~HTML
   </title><meta name="description" content="OSHMI  -  Open Substation HMI"></head></html>
 HTML
 
+
+REVERSED_META_ATTRIBUTES = <<~HTML
+  <html><head>
+    <title>OSHMI</title>
+    <meta content="OSHMI - Open Substation HMI" name="description">
+  </head><body>Open Substation HMI</body></html>
+HTML
+
+LONG_HEAD = "<html><head><title>OSHMI</title>#{'<!-- filler -->' * 200}<meta name=\"description\" content=\"OSHMI - Open Substation HMI\"></head><body>Open Substation HMI</body></html>"
+
 TITLE_ONLY = <<~HTML
   <html><head><title>OSHMI</title></head><body>Dashboard</body></html>
 HTML
@@ -75,6 +85,8 @@ cases = {
   "real OSHMI landing" => [REAL_PAGE, true],
   "description before title" => [REORDERED_PAGE, true],
   "whitespace in the markers" => [WHITESPACE_PAGE, true],
+  "reversed meta attribute order" => [REVERSED_META_ATTRIBUTES, true],
+  "long head between markers" => [LONG_HEAD, true],
   "title-only page" => [TITLE_ONLY, false],
   "description-only page" => [DESCRIPTION_ONLY, false],
   "other HMI with an OSHMI-looking title" => [OTHER_HMI, false],

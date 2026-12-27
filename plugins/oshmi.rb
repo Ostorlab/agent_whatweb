@@ -10,7 +10,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /(?:<title[^>]*>\s*OSHMI\s*<\/title>[\s\S]{0,2000}<meta\s+name=["']description["'][^>]*content=["']OSHMI\s*-\s*Open\s+Substation\s+HMI["']|<meta\s+name=["']description["'][^>]*content=["']OSHMI\s*-\s*Open\s+Substation\s+HMI["'][\s\S]{0,2000}<title[^>]*>\s*OSHMI\s*<\/title>)/i,
+      :regexp => /(?:<title[^>]*>\s*OSHMI\s*<\/title>[\s\S]*?<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']OSHMI\s*-\s*Open\s+Substation\s+HMI["'])[^>]*>|<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']OSHMI\s*-\s*Open\s+Substation\s+HMI["'])[^>]*>[\s\S]*?<title[^>]*>\s*OSHMI\s*<\/title>)/i,
       :name => "OSHMI title and description",
     },
   ]
