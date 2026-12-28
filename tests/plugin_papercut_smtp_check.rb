@@ -25,6 +25,10 @@ GENUINE_811 = GENUINE_810.sub("styles-W4TKN6SC.css", "styles-OTHER.css")
 
 GENUINE_MINIFIED = "<html><head><title>Papercut SMTP</title></head><body><app-root></app-root></body></html>"
 
+APP_ROOT_BEFORE_TITLE = "<html><body><app-root></app-root><title>Papercut SMTP</title></body></html>"
+
+FAR_APART = "<html><head><title>Papercut SMTP</title></head><body>" + ("x" * 20000) + "<app-root></app-root></body></html>"
+
 OLD_7X = <<~HTML
   <!DOCTYPE html>
   <html ng-app="papercutApp">
@@ -65,6 +69,8 @@ cases = {
   "genuine 8.1.0 landing" => [GENUINE_810, true],
   "genuine 8.1.1 landing" => [GENUINE_811, true],
   "minified 8.x landing" => [GENUINE_MINIFIED, true],
+  "app-root before title" => [APP_ROOT_BEFORE_TITLE, true],
+  "markers more than 16384 characters apart" => [FAR_APART, false],
   "old 7.x Papercut landing" => [OLD_7X, false],
   "title only" => [TITLE_ONLY, false],
   "app-root only" => [APP_ROOT_ONLY, false],
