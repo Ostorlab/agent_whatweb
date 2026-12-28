@@ -77,11 +77,22 @@ if regexp
   end
 end
 
-begin
-  Plugin.new.instance_eval { websit "https://example.test" }
-  failures << "misspelled DSL attribute was accepted"
-rescue NoMethodError
-  # expected: the stand-in rejects an unknown DSL attribute
+require "tempfile"
+
+Tempfile.create(["minio_misspelled", ".rb"]) do |broken_plugin|
+  broken_plugin.write(<<~RUBY)
+    Plugin.define do
+      name "Broken"
+      websit "https://example.test"
+    end
+  RUBY
+  broken_plugin.flush
+  begin
+    load broken_plugin.path
+    failures << "misspelled DSL attribute in a plugin was accepted"
+  rescue NoMethodError
+    # expected: loading a plugin with an unknown DSL attribute fails
+  end
 end
 
 abort failures.join("\n") unless failures.empty?
