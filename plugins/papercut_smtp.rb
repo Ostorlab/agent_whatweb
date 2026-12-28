@@ -18,7 +18,7 @@
 # <app-root> element keeps that pre-rules-API product out of this fingerprint.
 # The landing does not expose a release, so no version is inferred.
 ##
-papercut_smtp_landing = /\A(?=[\s\S]*<title[^>]*>\s*Papercut\s+SMTP\s*<\/title>)(?=[\s\S]*<app-root\b)/i
+papercut_smtp_landing = /(?:<title[^>]*>\s*Papercut\s+SMTP\s*<\/title>.{0,16384}?<app-root\b)|(?:<app-root\b.{0,16384}?<title[^>]*>\s*Papercut\s+SMTP\s*<\/title>)/im
 
 Plugin.define do
   name "Papercut-SMTP"
