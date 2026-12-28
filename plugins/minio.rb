@@ -9,8 +9,9 @@
 # extraction is a recorded gap; the Asteroid CVE-2026-55815 rule reads the
 # site-replication endpoint behaviour itself.
 #
-# A fronting proxy may prepend its own value, so the marker is matched as a
-# token anywhere in the header rather than anchored to the start.
+# A fronting proxy may prepend or append its own value (Net::HTTP joins
+# repeated Server headers with a comma), so the marker is matched as a
+# comma/whitespace-delimited token anywhere in the header value.
 ##
 Plugin.define do
   name "MinIO"
@@ -24,7 +25,7 @@ Plugin.define do
   matches [
     {
       :search => "headers[server]",
-      :regexp => /(?:^|[\s,])minio(?:\s|$)/i,
+      :regexp => /(?:^|[\s,])minio(?:[\s,]|$)/i,
       :name => "MinIO Server header",
     },
   ]

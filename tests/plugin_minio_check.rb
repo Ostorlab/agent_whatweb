@@ -63,6 +63,7 @@ cases = {
   "MinIO AIStor Server header" => [true, { "Server" => "MinIO AIStor" }, 403, nil],
   "open-source MinIO Server header" => [true, { "Server" => "MinIO" }, 403, nil],
   "proxy-prepended Server header" => [true, { "Server" => "nginx/1.27.0, MinIO AIStor" }, 403, nil],
+  "proxy-appended Server header" => [true, { "Server" => "MinIO, nginx/1.27.0" }, 403, nil],
   "other S3 server header" => [false, { "Server" => "Ceph" }, 200, nil],
   "minio-exporter Server header" => [false, { "Server" => "minio-exporter/0.1" }, 200, nil],
   "NotMinIO Server header" => [false, { "Server" => "NotMinIO" }, 200, nil],
