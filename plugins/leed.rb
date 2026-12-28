@@ -10,17 +10,17 @@
 #
 # The logo splits the product name with <i>, so a plain "Leed" title match is
 # too weak: other readers and documentation pages mention Leed without being
-# it. Requiring the exact description metadata together with the logo/version
-# block identifies the shipped landing, and the versionBloc supplies the
-# authoritative release without inferring one.
+# it. Every match below requires the exact description metadata together with
+# the logo block, in either order; the version entry adds the authoritative
+# release from the versionBloc without inferring one.
 ##
 description_marker = /<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Agrégateur de flux RSS Leed["'])[^>]*>/i
 
 landing_marker = /<h1\b[^>]*\bclass=["'][^"']*\blogo\b[^"']*["'][^>]*>[\s\S]{0,2000}?<a\b[^>]*>\s*L<i>eed<\/i>\s*<\/a>/i
 
-version_marker = /Agrégateur de flux RSS Leed[\s\S]{0,8000}?<div\b[^>]*\bclass=["'][^"']*\bversionBloc\b[^"']*["'][^>]*>\s*([0-9]+(?:\.[0-9]+)+)/i
+product_pair = /(?:#{description_marker.source}[\s\S]{0,8000}?#{landing_marker.source}|#{landing_marker.source}[\s\S]{0,8000}?#{description_marker.source})/i
 
-product_pair = /Agrégateur de flux RSS Leed[\s\S]{0,8000}?#{landing_marker.source}/i
+version_marker = /(?:#{description_marker.source}[\s\S]{0,8000}?#{landing_marker.source}|#{landing_marker.source}[\s\S]{0,8000}?#{description_marker.source})[\s\S]{0,4000}?<div\b[^>]*\bclass=["'][^"']*\bversionBloc\b[^"']*["'][^>]*>\s*([0-9]+(?:\.[0-9]+)+)/i
 
 Plugin.define do
   name "Leed"
@@ -40,7 +40,7 @@ Plugin.define do
     {
       :search => "body",
       :version => version_marker,
-      :name => "Leed version block",
+      :name => "Leed version block paired with the landing markers",
     },
   ]
 end
