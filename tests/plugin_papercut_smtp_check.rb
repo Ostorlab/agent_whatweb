@@ -21,7 +21,23 @@ GENUINE_810 = <<~HTML
   </html>
 HTML
 
-GENUINE_811 = GENUINE_810.sub("styles-W4TKN6SC.css", "styles-OTHER.css")
+GENUINE_811 = <<~HTML
+  <!doctype html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title lang="en">
+      Papercut
+      SMTP
+    </title>
+  <link rel="stylesheet" href="styles-8-1-1.css"></head>
+  <body>
+    <app-root></app-root>
+  <script src="main-8-1-1.js" type="module"></script></body>
+  </html>
+HTML
+
+CASED_TITLE = "<html><head><TITLE>Papercut SMTP</TITLE></head><body><app-root></app-root></body></html>"
 
 GENUINE_MINIFIED = "<html><head><title>Papercut SMTP</title></head><body><app-root></app-root></body></html>"
 
@@ -67,7 +83,8 @@ end
 
 cases = {
   "genuine 8.1.0 landing" => [GENUINE_810, true],
-  "genuine 8.1.1 landing" => [GENUINE_811, true],
+  "8.1.1 landing with title attributes and whitespace" => [GENUINE_811, true],
+  "case-insensitive title" => [CASED_TITLE, true],
   "minified 8.x landing" => [GENUINE_MINIFIED, true],
   "app-root before title" => [APP_ROOT_BEFORE_TITLE, true],
   "markers more than 16384 characters apart" => [FAR_APART, false],
