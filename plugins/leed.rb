@@ -18,9 +18,9 @@ description_marker = /<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bconten
 
 landing_marker = /<h1\b[^>]*\bclass=["'][^"']*\blogo\b[^"']*["'][^>]*>[\s\S]{0,2000}?<a\b[^>]*>\s*L<i>eed<\/i>\s*<\/a>/i
 
-version_marker = /\A(?=[\s\S]*<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']Agrégateur de flux RSS Leed["'])[^>]*>)[\s\S]{0,8000}?<div\b[^>]*\bclass=["'][^"']*\bversionBloc\b[^"']*["'][^>]*>\s*([0-9]+(?:\.[0-9]+)+)/i
+version_marker = /Agrégateur de flux RSS Leed[\s\S]{0,8000}?<div\b[^>]*\bclass=["'][^"']*\bversionBloc\b[^"']*["'][^>]*>\s*([0-9]+(?:\.[0-9]+)+)/i
 
-product_pair = /(?:#{description_marker.source}[\s\S]{0,8000}?#{landing_marker.source}|#{landing_marker.source}[\s\S]{0,8000}?#{description_marker.source})/i
+product_pair = /Agrégateur de flux RSS Leed[\s\S]{0,8000}?#{landing_marker.source}/i
 
 Plugin.define do
   name "Leed"
