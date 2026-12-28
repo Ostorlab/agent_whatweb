@@ -13,7 +13,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_papercut_smtp_check.rb"
 
 
-def testPlugin_whenPapercutSmtpLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenPapercutSmtpLandingOrLookalikes_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """The shipped title and app-root identify Papercut SMTP, not 7.x or prose."""
     assert shutil.which("ruby") is not None, (
         "ruby is required to exercise the Papercut-SMTP plugin check"
