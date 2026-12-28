@@ -46,6 +46,9 @@ plugin = Plugin.plugins.last
 match = plugin.matches.find { |candidate| candidate[:search] == "headers[server]" }
 
 failures = []
+failures << "plugin name is not MinIO" unless plugin.name == "MinIO"
+failures << "plugin website is wrong" unless plugin.website == "https://min.io/"
+failures << "plugin has no Ostorlab author" unless Array(plugin.authors).include?("Ostorlab")
 failures << "no headers[server] match" if match.nil?
 regexp = match && match[:regexp]
 failures << "no regexp" if regexp.nil?
