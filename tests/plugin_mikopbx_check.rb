@@ -45,16 +45,18 @@ fixtures_directory = File.join(__dir__, "fixtures", "mikopbx")
 load File.join(plugins_directory, "mikopbx.rb")
 plugin = Plugin.plugins.last
 
-match = plugin.matches.find { |candidate| candidate[:search] == "body" }
-product_regexp = match && match[:regexp]
-version_regexp = match && match[:version]
+product_match = plugin.matches.find { |candidate| candidate[:name] == "MikoPBX login landing" }
+version_match = plugin.matches.find { |candidate| candidate[:name] == "MikoPBX login release" }
+product_regexp = product_match && product_match[:regexp]
+version_regexp = version_match && version_match[:regexp]
 
 failures = []
 failures << "plugin name is not MikoPBX" unless plugin.name == "MikoPBX"
 failures << "plugin website is wrong" unless plugin.website == "https://www.mikopbx.com/"
 failures << "plugin has no Ostorlab author" unless Array(plugin.authors).include?("Ostorlab")
 failures << "no product body match" if product_regexp.nil?
-failures << "version is not a regexp" unless version_regexp.is_a?(Regexp)
+failures << "no version body match" if version_regexp.nil?
+failures << "version match has no capture" unless version_match && version_match[:version].is_a?(Regexp)
 
 real_111 = File.read(File.join(fixtures_directory, "login-2026.11.1.html"))
 real_1229 = File.read(File.join(fixtures_directory, "login-2026.12.29.html"))
@@ -94,13 +96,10 @@ product_cases = {
 
 if product_regexp && version_regexp
   product_cases.each do |name, (body, expected_product, expected_version)|
-    actual_product = body.match?(product_regexp)
+    actual_product = body.match?(product_regexp) || body.match?(version_regexp)
     failures << "#{name}: expected product #{expected_product}, got #{actual_product}" if actual_product != expected_product
-    actual_version = nil
-    if actual_product
-      found = body.match(version_regexp)
-      actual_version = found && found[1]
-    end
+    found = body.match(version_regexp)
+    actual_version = found && found[1]
     failures << "#{name}: expected version #{expected_version.inspect}, got #{actual_version.inspect}" if actual_version != expected_version
   end
 end

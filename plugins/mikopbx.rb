@@ -18,7 +18,7 @@
 # version is reported.
 ##
 mikopbx_login = /<img[^>]*(?:src=["'][^"']*logo-mikopbx\.svg["'][^>]*id=["']login-logo["']|id=["']login-logo["'][^>]*src=["'][^"']*logo-mikopbx\.svg["'])/im
-mikopbx_version = /globalPBXVersion\s*=\s*['"]([0-9]{4}\.[0-9A-Za-z._-]+)['"]/i
+mikopbx_login_version = /globalPBXVersion\s*=\s*['"]([0-9]{4}\.[0-9A-Za-z._-]+)['"][\s\S]{0,65536}?<img[^>]*(?:src=["'][^"']*logo-mikopbx\.svg["'][^>]*id=["']login-logo["']|id=["']login-logo["'][^>]*src=["'][^"']*logo-mikopbx\.svg["'])/im
 
 Plugin.define do
   name "MikoPBX"
@@ -32,8 +32,13 @@ Plugin.define do
   matches [
     {
       :search => "body",
+      :regexp => mikopbx_login_version,
+      :version => mikopbx_login_version,
+      :name => "MikoPBX login release",
+    },
+    {
+      :search => "body",
       :regexp => mikopbx_login,
-      :version => mikopbx_version,
       :name => "MikoPBX login landing",
     },
   ]
