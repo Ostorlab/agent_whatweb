@@ -43,11 +43,31 @@ VERSION_BEFORE = REAL_181.sub(
   "<script>window.__APP_VERSION__ = \"1.8.1\";</script>\n    <title>Translate Books with LLMs</title>"
 )
 
+VERSION_BETWEEN_TITLE_AND_LOGO = <<~HTML
+  <!doctype html><html><head><title>Translate Books with LLMs</title>
+  <script>window.__APP_VERSION__ = "1.8.1";</script>
+  <link rel="icon" type="image/png" href="/static/TBL-Logo-alpha.png"></head>
+  <body><div id="app"></div></body></html>
+HTML
+
+VERSION_BETWEEN_LOGO_AND_TITLE = <<~HTML
+  <!doctype html><html><head>
+  <link rel="icon" type="image/png" href="/static/TBL-Logo-alpha.png">
+  <script>window.__APP_VERSION__ = "1.8.1";</script>
+  <title>Translate Books with LLMs</title></head>
+  <body><div id="app"></div></body></html>
+HTML
+
 NO_VERSION = <<~HTML
   <!doctype html><html><head><title>Translate Books with LLMs</title>
   <link rel="icon" type="image/png" href="/static/TBL-Logo-alpha.png"></head>
   <body><div id="app"></div></body></html>
 HTML
+
+PRODUCTION_SIZED = REAL_181.sub(
+  "</head>",
+  "    <script>const bundle = \"#{'x' * 170_000}\";</script>\n</head>"
+)
 
 VERSION_ONLY = <<~HTML
   <!doctype html><html><head><title>Dashboard</title>
@@ -92,7 +112,10 @@ cases = {
   "real 1.8.1 landing" => [REAL_181, true, "1.8.1"],
   "real 1.8.3 landing" => [REAL_FIXED, true, "1.8.3"],
   "release before the markers" => [VERSION_BEFORE, true, "1.8.1"],
+  "release between title and logo" => [VERSION_BETWEEN_TITLE_AND_LOGO, true, "1.8.1"],
+  "release between logo and title" => [VERSION_BETWEEN_LOGO_AND_TITLE, true, "1.8.1"],
   "landing without a release" => [NO_VERSION, true, nil],
+  "production-sized landing with inline bundle" => [PRODUCTION_SIZED, true, "1.8.1"],
   "title only" => [TITLE_ONLY, false, nil],
   "logo only" => [LOGO_ONLY, false, nil],
   "version only" => [VERSION_ONLY, false, nil],
