@@ -44,6 +44,8 @@ heading_before_logo =
   '<html><body><h1>TimeTracker</h1><img src="/static/images/timetracker-logo-dark.svg"></body></html>'
 alt_marker_only =
   '<html><body><img src="/static/images/timetracker-logo-light.svg" alt="TimeTracker Logo"></body></html>'
+alt_before_logo =
+  '<html><body><img alt="TimeTracker Logo" src="/static/images/timetracker-logo-light.svg"></body></html>'
 cross_line_login = <<~HTML
   <html><body>
     <img src="/static/images/timetracker-logo-light.svg">
@@ -66,6 +68,7 @@ cases = {
   "minified login" => [true, minified_login],
   "heading before logo" => [true, heading_before_logo],
   "alt text marker only" => [true, alt_marker_only],
+  "alt text before logo" => [true, alt_before_logo],
   "cross-line heading after logo" => [true, cross_line_login],
   "case-insensitive heading" => [true, case_insensitive_login],
   "heading without the logo" => [false, heading_only],

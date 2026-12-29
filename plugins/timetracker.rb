@@ -17,7 +17,9 @@
 # login page does not expose a release, so no version is inferred; the Asteroid
 # CVE-2026-161356 rule reads `/api/v1/info` itself.
 ##
-timetracker_login = /(?:timetracker-logo-(?:light|dark)\.svg.{0,16384}?(?:<h1[^>]*>\s*TimeTracker\s*<\/h1>|alt=["']TimeTracker Logo["']))|(?:(?:<h1[^>]*>\s*TimeTracker\s*<\/h1>|alt=["']TimeTracker Logo["']).{0,16384}?timetracker-logo-(?:light|dark)\.svg)/im
+timetracker_logo = /timetracker-logo-(?:light|dark)\.svg/i
+timetracker_marker = /<h1[^>]*>\s*TimeTracker\s*<\/h1>|alt=["']TimeTracker Logo["']/i
+timetracker_login = /(?:#{timetracker_logo.source}.{0,16384}?(?:#{timetracker_marker.source})|(?:#{timetracker_marker.source}).{0,16384}?#{timetracker_logo.source})/im
 
 Plugin.define do
   name "TimeTracker"
