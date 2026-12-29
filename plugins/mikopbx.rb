@@ -17,8 +17,12 @@
 # `globalPBXVersion` value; a page without it is still identified but no
 # version is reported.
 ##
-mikopbx_login = /<img[^>]*(?:src=["'][^"']*logo-mikopbx\.svg["'][^>]*id=["']login-logo["']|id=["']login-logo["'][^>]*src=["'][^"']*logo-mikopbx\.svg["'])/im
-mikopbx_login_version = /globalPBXVersion\s*=\s*['"]([0-9]{4}\.[0-9A-Za-z._-]+)['"][\s\S]{0,65536}?<img[^>]*(?:src=["'][^"']*logo-mikopbx\.svg["'][^>]*id=["']login-logo["']|id=["']login-logo["'][^>]*src=["'][^"']*logo-mikopbx\.svg["'])/im
+mikopbx_login_image = %q{<img[^>]*(?:src=["'][^"']*logo-mikopbx\.svg["'][^>]*id=["']login-logo["']|id=["']login-logo["'][^>]*src=["'][^"']*logo-mikopbx\.svg["'])}
+mikopbx_login = /#{mikopbx_login_image}/im
+# Both markers are independent: a lookahead finds each anywhere in the body,
+# so the script may appear before or after the image and no distance window is
+# needed. The image requirement keeps this release match from firing alone.
+mikopbx_login_version = /\A(?=.*#{mikopbx_login_image})(?=.*globalPBXVersion\s*=\s*['"]([0-9]{4}\.[0-9A-Za-z._-]+)['"])/mi
 
 Plugin.define do
   name "MikoPBX"

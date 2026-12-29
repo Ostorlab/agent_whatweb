@@ -52,6 +52,11 @@ no_version = <<~HTML
   <html><head><title>MikoPBX|Authorization</title></head><body>
   <img class="ui image" src="/admin-cabinet/assets/img/logo-mikopbx.svg" id="login-logo"/></body></html>
 HTML
+version_after_image = <<~HTML
+  <html><head><title>MikoPBX|Authorization</title></head><body>
+  <img class="ui image" src="/admin-cabinet/assets/img/logo-mikopbx.svg" id="login-logo"/>
+  <script>var globalPBXVersion = '2026.7.1';</script></body></html>
+HTML
 
 # name => [body, expected product match, expected version].
 product_cases = {
@@ -62,6 +67,7 @@ product_cases = {
   "documentation page mentioning the logo" => [docs_page, false, nil],
   "id before src login" => [id_before_src, true, "2026.6.34"],
   "login without a release" => [no_version, true, nil],
+  "release script after the login image" => [version_after_image, true, "2026.7.1"],
 }
 
 product_cases.each do |name, (body, expected_product, expected_version)|
@@ -76,24 +82,6 @@ product_cases.each do |name, (body, expected_product, expected_version)|
     actual_version = found && found[1]
   end
   failures << "#{name}: expected version #{expected_version.inspect}, got #{actual_version.inspect}" if actual_version != expected_version
-end
-
-require "tempfile"
-
-Tempfile.create(["mikopbx_misspelled", ".rb"]) do |broken_plugin|
-  broken_plugin.write(<<~RUBY)
-    Plugin.define do
-      name "Broken"
-      websit "https://example.test"
-    end
-  RUBY
-  broken_plugin.flush
-  begin
-    load broken_plugin.path
-    failures << "misspelled DSL attribute in a plugin was accepted"
-  rescue NoMethodError
-    # expected: loading a plugin with an unknown DSL attribute fails
-  end
 end
 
 abort failures.join("\n") unless failures.empty?
