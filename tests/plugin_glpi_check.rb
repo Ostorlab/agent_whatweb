@@ -9,14 +9,27 @@ LANDING = <<~HTML
   <!DOCTYPE html>
   <html lang="en" data-glpi-theme="auror">
   <head>
-    <title>Authentication - GLPI</title>
+    <title>GLPI - Authentication</title>
     <meta property="glpi:csrf_token" content="0123456789abcdef">
   </head>
   <body><form action="/front/login.php"></form></body>
   </html>
 HTML
 
-TITLE_ONLY = "<!DOCTYPE html><html><head><title>Authentication - GLPI</title></head><body>GLPI.</body></html>"
+LEGACY_95_LANDING = <<~HTML
+  <!DOCTYPE html>
+  <html>
+  <head><title>GLPI - Authentication</title></head>
+  <body>
+    <h1 id="logo_login"><img src="/pics/login_logo_glpi.png" alt="GLPI"></h1>
+    <form action="/front/login.php" method="post"></form>
+    <a id="forget" href="front/lostpassword.php?lostpassword=1">Lost password</a>
+  </body>
+  </html>
+HTML
+
+TITLE_ONLY = "<!DOCTYPE html><html><head><title>GLPI - Authentication</title></head><body>GLPI.</body></html>"
+REVERSED_TITLE = '<!DOCTYPE html><html><head><title>Authentication - GLPI</title><meta property="glpi:csrf_token" content="x"></head><body></body></html>'
 META_ONLY = <<~HTML
   <!DOCTYPE html><html><head><title>Authentication</title>
   <meta property="glpi:csrf_token" content="0123456789abcdef">
@@ -39,7 +52,9 @@ body_regexp = Regexp.new(body_match[:regexp])
 
 cases = {
   "real GLPI landing" => [LANDING, true],
+  "legacy GLPI 9.5 landing" => [LEGACY_95_LANDING, true],
   "title-only page" => [TITLE_ONLY, false],
+  "reversed title with csrf meta" => [REVERSED_TITLE, false],
   "csrf meta without the exact title" => [META_ONLY, false],
   "other product" => [OTHER_PRODUCT, false],
 }
