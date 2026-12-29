@@ -3,7 +3,7 @@
 # Usage: ruby plugin_glpi_check.rb <plugins directory>
 # Exits 1 if a genuine GLPI landing does not match, or a lookalike does.
 
-require_relative "whatweb_plugin_dsl"
+require_relative "whatweb_plugin_stub"
 
 LANDING = <<~HTML
   <!DOCTYPE html>

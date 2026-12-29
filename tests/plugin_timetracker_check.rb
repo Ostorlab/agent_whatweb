@@ -5,9 +5,9 @@
 # matches. When WHATWEB_BINARY is set, the body fixtures are also run through
 # the real WhatWeb runtime.
 
-require_relative "whatweb_plugin_dsl"
+require_relative "whatweb_plugin_stub"
 
-plugins_directory = ARGV[0]
+plugins_directory = ARGV[0] or abort "usage: ruby plugin_timetracker_check.rb <plugins directory>"
 load File.join(plugins_directory, "timetracker.rb")
 plugin = Plugin.plugins.last
 match = plugin.matches.find { |candidate| candidate[:search] == "body" }
@@ -44,6 +44,14 @@ heading_before_logo =
   '<html><body><h1>TimeTracker</h1><img src="/static/images/timetracker-logo-dark.svg"></body></html>'
 alt_marker_only =
   '<html><body><img src="/static/images/timetracker-logo-light.svg" alt="TimeTracker Logo"></body></html>'
+cross_line_login = <<~HTML
+  <html><body>
+    <img src="/static/images/timetracker-logo-light.svg">
+    <h1>TimeTracker</h1>
+  </body></html>
+HTML
+case_insensitive_login =
+  '<html><body><img src="/static/images/timetracker-logo-light.svg"><h1>TIMETRACKER</h1></body></html>'
 heading_only =
   '<html><head><title>Time Tracker</title></head><body><h1>TimeTracker</h1></body></html>'
 logo_only =
@@ -58,6 +66,8 @@ cases = {
   "minified login" => [true, minified_login],
   "heading before logo" => [true, heading_before_logo],
   "alt text marker only" => [true, alt_marker_only],
+  "cross-line heading after logo" => [true, cross_line_login],
+  "case-insensitive heading" => [true, case_insensitive_login],
   "heading without the logo" => [false, heading_only],
   "logo without the heading or alt" => [false, logo_only],
   "other time-tracking product" => [false, other_product],
