@@ -20,11 +20,11 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /<title[^>]*>[^<]*Nu Html Checker[^<]*<\/title>.*?<h1[^>]*id=["']title["']/im,
+      :regexp => /<title[^>]*>[^<]*Nu Html Checker[^<]*<\/title>.*?<h1[^>]*id=["']title["'][^>]*>(?:(?!<\/h1>).)*Nu Html Checker/im,
       :name => "Nu Html Checker title and heading",
     },
     {
-      :version => /<title[^>]*>[^<]*Nu Html Checker[^<]*<\/title>.*?<h1[^>]*id=["']title["'].*?<span[^>]*class=["']version["'][^>]*>\s*Version:\s*([0-9][0-9A-Za-z._+-]*)/im,
+      :version => /<title[^>]*>[^<]*Nu Html Checker[^<]*<\/title>.*?<h1[^>]*id=["']title["'][^>]*>(?:(?!<\/h1>).)*Nu Html Checker.*?<span[^>]*class=["']version["'][^>]*>\s*Version:\s*([0-9][0-9A-Za-z._+-]*)/im,
       :offset => 0,
       :name => "Nu Html Checker advertised version",
     },
