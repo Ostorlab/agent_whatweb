@@ -65,9 +65,16 @@ NO_VERSION = <<~HTML
 HTML
 
 PRODUCTION_SIZED = REAL_181.sub(
-  "</head>",
-  "    <script>const bundle = \"#{'x' * 170_000}\";</script>\n</head>"
+  "<head>",
+  "<head>\n    <script>const bundle = \"#{'x' * 170_000}\";</script>"
 )
+
+LARGE_NON_MATCHING = <<~HTML
+  <!doctype html><html><head><title>Translate Books with LLMs</title>
+  <script>const bundle = "#{'x' * 170_000}";</script>
+  <link rel="icon" type="image/png" href="/static/TBL-Logo-alpha.png"></head>
+  <body><div id="app"></div></body></html>
+HTML
 
 VERSION_ONLY = <<~HTML
   <!doctype html><html><head><title>Dashboard</title>
@@ -116,6 +123,7 @@ cases = {
   "release between logo and title" => [VERSION_BETWEEN_LOGO_AND_TITLE, true, "1.8.1"],
   "landing without a release" => [NO_VERSION, true, nil],
   "production-sized landing with inline bundle" => [PRODUCTION_SIZED, true, "1.8.1"],
+  "production-sized non-matching landing" => [LARGE_NON_MATCHING, false, nil],
   "title only" => [TITLE_ONLY, false, nil],
   "logo only" => [LOGO_ONLY, false, nil],
   "version only" => [VERSION_ONLY, false, nil],
