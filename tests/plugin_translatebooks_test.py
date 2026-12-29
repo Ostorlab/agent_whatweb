@@ -12,7 +12,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_translatebooks_check.rb"
 
 
-def testPlugin_whenTranslateBooksLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
+def testPlugin_whenTranslateBooksLandingOrLookalikes_matchesOnlyTheProductMarkers() -> (
+    None
+):
     """The exact title, bundled logo and app-version handoff identify the product."""
     if shutil.which("ruby") is None:
         pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
