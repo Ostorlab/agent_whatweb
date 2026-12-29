@@ -10,7 +10,9 @@ PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_nu_html_checker_check.rb"
 
 
-def testPlugin_whenNuHtmlCheckerLandingsOrLookalikes_matchesOnlyTheProductLanding() -> None:
+def testPlugin_whenNuHtmlCheckerLandingsOrLookalikes_matchesOnlyTheProductLanding() -> (
+    None
+):
     """The landing title and heading identify the checker; lookalikes do not."""
     if shutil.which("ruby") is None:
         pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
