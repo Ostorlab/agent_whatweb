@@ -4,8 +4,6 @@ import pathlib
 import shutil
 import subprocess
 
-import pytest
-
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_nu_html_checker_check.rb"
 
@@ -14,8 +12,9 @@ def testPlugin_whenNuHtmlCheckerLandingsOrLookalikes_matchesOnlyTheProductLandin
     None
 ):
     """The landing title and heading identify the checker; lookalikes do not."""
-    if shutil.which("ruby") is None:
-        pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
+    assert shutil.which("ruby") is not None, (
+        "ruby is required to exercise the Nu Html Checker plugin check"
+    )
     result = subprocess.run(
         [
             "ruby",

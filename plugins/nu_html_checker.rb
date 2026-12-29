@@ -17,14 +17,16 @@ Plugin.define do
   description "Identifies the Nu Html Checker (vnu) web service from its landing title and heading, extracting the advertised release when the build prints one."
   website "https://validator.github.io/validator/"
 
+  nu_html_checker_marker = /<title[^>]*>[^<]*Nu Html Checker[^<]*<\/title>.*?<h1[^>]*id=["']title["'][^>]*>(?:(?!<\/h1>).)*Nu Html Checker/im
+
   matches [
     {
       :search => "body",
-      :regexp => /<title[^>]*>[^<]*Nu Html Checker[^<]*<\/title>.*?<h1[^>]*id=["']title["'][^>]*>(?:(?!<\/h1>).)*Nu Html Checker/im,
+      :regexp => nu_html_checker_marker,
       :name => "Nu Html Checker title and heading",
     },
     {
-      :version => /<title[^>]*>[^<]*Nu Html Checker[^<]*<\/title>.*?<h1[^>]*id=["']title["'][^>]*>(?:(?!<\/h1>).)*Nu Html Checker.*?<span[^>]*class=["']version["'][^>]*>\s*Version:\s*([0-9][0-9A-Za-z._+-]*)/im,
+      :version => /#{nu_html_checker_marker.source}.*?<span[^>]*class=["']version["'][^>]*>\s*Version:\s*([0-9][0-9A-Za-z._+-]*)/im,
       :offset => 0,
       :name => "Nu Html Checker advertised version",
     },

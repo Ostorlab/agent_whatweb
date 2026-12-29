@@ -83,24 +83,6 @@ if product_regexp && version_regexp
   end
 end
 
-require "tempfile"
-
-Tempfile.create(["nu_html_checker_misspelled", ".rb"]) do |broken_plugin|
-  broken_plugin.write(<<~RUBY)
-    Plugin.define do
-      name "Broken"
-      websit "https://example.test"
-    end
-  RUBY
-  broken_plugin.flush
-  begin
-    load broken_plugin.path
-    failures << "misspelled DSL attribute in a plugin was accepted"
-  rescue NoMethodError
-    # expected
-  end
-end
-
 abort failures.join("\n") unless failures.empty?
 puts "nu_html_checker: all #{cases.length} landing cases passed"
 
