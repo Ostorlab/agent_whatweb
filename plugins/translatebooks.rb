@@ -11,9 +11,10 @@
 # `/api/health`.
 #
 # The product title and logo may appear in either order. The release is read
-# from the bounded region after them, or before them; both directions use a
-# separate version matcher so the product is still matched when a template
-# omits the version handoff.
+# from the bounded region after them, or before them; both directions share the
+# single product-marker regexp so the matchers cannot drift, and separate
+# version matchers keep the product matched when a template omits the version
+# handoff.
 ##
 Plugin.define do
   name "TranslateBooksWithLLMs"
@@ -24,20 +25,22 @@ Plugin.define do
   description "Identifies TranslateBooksWithLLMs, the self-hosted book-translation web UI, from its exact landing title and bundled TBL logo, and extracts the release from window.__APP_VERSION__. The release is what vulnerable-component matching needs for CVE-2026-160959."
   website "https://github.com/hydropix/TranslateBooksWithLLMs"
 
+  translatebooks_markers = /(?:<title[^>]*>\s*Translate Books with LLMs\s*<\/title>[\s\S]{0,2000}?TBL-Logo-alpha\.png|TBL-Logo-alpha\.png[\s\S]{0,2000}?<title[^>]*>\s*Translate Books with LLMs\s*<\/title>)/i
+
   matches [
     {
       :search => "body",
-      :regexp => /(?:<title[^>]*>\s*Translate Books with LLMs\s*<\/title>[\s\S]{0,2000}?TBL-Logo-alpha\.png|TBL-Logo-alpha\.png[\s\S]{0,2000}?<title[^>]*>\s*Translate Books with LLMs\s*<\/title>)/i,
+      :regexp => translatebooks_markers,
       :name => "TranslateBooksWithLLMs title and logo",
     },
     {
       :search => "body",
-      :version => /(?:<title[^>]*>\s*Translate Books with LLMs\s*<\/title>[\s\S]{0,2000}?TBL-Logo-alpha\.png|TBL-Logo-alpha\.png[\s\S]{0,2000}?<title[^>]*>\s*Translate Books with LLMs\s*<\/title>)[\s\S]{0,2000}?window\.__APP_VERSION__\s*=\s*"(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.\-]+)?)"/i,
+      :version => /#{translatebooks_markers.source}[\s\S]{0,2000}?window\.__APP_VERSION__\s*=\s*"(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.\-]+)?)"/i,
       :name => "TranslateBooksWithLLMs landing release",
     },
     {
       :search => "body",
-      :version => /window\.__APP_VERSION__\s*=\s*"(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.\-]+)?)"[\s\S]{0,4000}?(?:<title[^>]*>\s*Translate Books with LLMs\s*<\/title>[\s\S]{0,2000}?TBL-Logo-alpha\.png|TBL-Logo-alpha\.png[\s\S]{0,2000}?<title[^>]*>\s*Translate Books with LLMs\s*<\/title>)/i,
+      :version => /window\.__APP_VERSION__\s*=\s*"(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.\-]+)?)"[\s\S]{0,4000}?#{translatebooks_markers.source}/i,
       :name => "TranslateBooksWithLLMs release before the markers",
     },
   ]

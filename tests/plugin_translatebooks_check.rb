@@ -37,9 +37,17 @@ LOGO_ONLY = <<~HTML
 HTML
 
 VERSION_BEFORE = REAL_181.sub(
-  "<title>Translate Books with LLMs</title>\n    <link rel=\"icon\" type=\"image/png\" href=\"/static/TBL-Logo-alpha.png\">",
-  "<script>window.__APP_VERSION__ = \"1.8.1\";</script>\n    <title>Translate Books with LLMs</title>\n    <link rel=\"icon\" type=\"image/png\" href=\"/static/TBL-Logo-alpha.png\">"
+  'window.__APP_VERSION__    = "1.8.1";', ""
+).sub(
+  "<title>Translate Books with LLMs</title>",
+  "<script>window.__APP_VERSION__ = \"1.8.1\";</script>\n    <title>Translate Books with LLMs</title>"
 )
+
+NO_VERSION = <<~HTML
+  <!doctype html><html><head><title>Translate Books with LLMs</title>
+  <link rel="icon" type="image/png" href="/static/TBL-Logo-alpha.png"></head>
+  <body><div id="app"></div></body></html>
+HTML
 
 VERSION_ONLY = <<~HTML
   <!doctype html><html><head><title>Dashboard</title>
@@ -84,6 +92,7 @@ cases = {
   "real 1.8.1 landing" => [REAL_181, true, "1.8.1"],
   "real 1.8.3 landing" => [REAL_FIXED, true, "1.8.3"],
   "release before the markers" => [VERSION_BEFORE, true, "1.8.1"],
+  "landing without a release" => [NO_VERSION, true, nil],
   "title only" => [TITLE_ONLY, false, nil],
   "logo only" => [LOGO_ONLY, false, nil],
   "version only" => [VERSION_ONLY, false, nil],
