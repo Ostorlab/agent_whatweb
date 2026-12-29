@@ -26,6 +26,11 @@ HTML
 
 REAL_FIXED = REAL_181.sub("1.8.1", "1.8.3")
 
+SINGLE_QUOTED_VERSION = REAL_181.sub(
+  'window.__APP_VERSION__    = "1.8.1";',
+  "window.__APP_VERSION__ = '1.8.1';"
+)
+
 TITLE_ONLY = <<~HTML
   <!doctype html><html><head><title>Translate Books with LLMs</title></head>
   <body><p>A blog post about translating books with LLMs.</p></body></html>
@@ -99,6 +104,7 @@ def page_matched?(plugin, page)
 
     hit = false
     hit ||= page.match?(match[:regexp]) if match[:regexp].is_a?(Regexp)
+    hit ||= page.match?(match[:version]) if match[:version].is_a?(Regexp)
     hit ||= page.include?(match[:text]) if match[:text].is_a?(String)
     hit
   end
@@ -118,6 +124,7 @@ end
 cases = {
   "real 1.8.1 landing" => [REAL_181, true, "1.8.1"],
   "real 1.8.3 landing" => [REAL_FIXED, true, "1.8.3"],
+  "single-quoted release handoff" => [SINGLE_QUOTED_VERSION, true, "1.8.1"],
   "release before the markers" => [VERSION_BEFORE, true, "1.8.1"],
   "release between title and logo" => [VERSION_BETWEEN_TITLE_AND_LOGO, true, "1.8.1"],
   "release between logo and title" => [VERSION_BETWEEN_LOGO_AND_TITLE, true, "1.8.1"],

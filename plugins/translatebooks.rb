@@ -28,7 +28,7 @@ Plugin.define do
   translatebooks_title = /<title[^>]*>\s*Translate Books with LLMs\s*<\/title>/i
   translatebooks_logo = /TBL-Logo-alpha\.png/i
   translatebooks_markers = /(?:#{translatebooks_title.source}[\s\S]{0,2000}?#{translatebooks_logo.source}|#{translatebooks_logo.source}[\s\S]{0,2000}?#{translatebooks_title.source})/i
-  translatebooks_version = /window\.__APP_VERSION__\s*=\s*"(\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.\-]+)?)"/i
+  translatebooks_version = /window\.__APP_VERSION__\s*=\s*["'](\d+(?:\.\d+){1,3}(?:[-+][0-9A-Za-z.\-]+)?)["']/i
 
   matches [
     {
