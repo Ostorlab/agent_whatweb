@@ -5,58 +5,28 @@
 # lookalike matches, or the release is not read. When WHATWEB_BINARY is set,
 # the fixtures are also run through the real WhatWeb runtime.
 
-class Plugin
-  @plugins = []
-  ALLOWED = %i[name authors version description website dorks matches passive aggressive].freeze
-
-  class << self
-    attr_reader :plugins
-
-    def define(&block)
-      plugin = new
-      plugin.instance_eval(&block)
-      @plugins << plugin
-    end
-  end
-
-  ALLOWED.each do |attribute|
-    define_method(attribute) do |value = nil|
-      instance_variable_set("@#{attribute}", value) unless value.nil?
-      instance_variable_get("@#{attribute}")
-    end
-  end
-
-  def matches(value = nil)
-    @matches = value unless value.nil?
-    @matches || []
-  end
-
-  def method_missing(name, *_args, &_block)
-    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
-  end
-
-  def respond_to_missing?(name, _include_private = false)
-    ALLOWED.include?(name)
-  end
-end
+require_relative "whatweb_plugin_stub"
 
 plugins_directory = ARGV[0]
 fixtures_directory = File.join(__dir__, "fixtures", "mikopbx")
 load File.join(plugins_directory, "mikopbx.rb")
-plugin = Plugin.plugins.last
+plugin = Plugin.plugins.fetch(0)
 
-product_match = plugin.matches.find { |candidate| candidate[:name] == "MikoPBX login landing" }
-version_match = plugin.matches.find { |candidate| candidate[:name] == "MikoPBX login release" }
-product_regexp = product_match && product_match[:regexp]
-version_regexp = version_match && version_match[:regexp]
+# WhatWeb's PluginSupport.precompile_regular_expressions builds
+# :regexp_compiled from :regexp, then overwrites it with a Regexp :version.
+# ScanContext#make_matches scans the body with that one compiled regexp and
+# takes the first capture group as the version.
+matches = plugin.matches.map do |match|
+  compiled = match[:version].is_a?(Regexp) ? match[:version] : match[:regexp]
+  [match, compiled]
+end
 
 failures = []
 failures << "plugin name is not MikoPBX" unless plugin.name == "MikoPBX"
 failures << "plugin website is wrong" unless plugin.website == "https://www.mikopbx.com/"
 failures << "plugin has no Ostorlab author" unless Array(plugin.authors).include?("Ostorlab")
-failures << "no product body match" if product_regexp.nil?
-failures << "no version body match" if version_regexp.nil?
-failures << "version match has no capture" unless version_match && version_match[:version].is_a?(Regexp)
+failures << "no body match" if matches.empty?
+failures << "a match has no regexp" if matches.any? { |_, compiled| compiled.nil? }
 
 real_111 = File.read(File.join(fixtures_directory, "login-2026.11.1.html"))
 real_1229 = File.read(File.join(fixtures_directory, "login-2026.12.29.html"))
@@ -94,14 +64,18 @@ product_cases = {
   "login without a release" => [no_version, true, nil],
 }
 
-if product_regexp && version_regexp
-  product_cases.each do |name, (body, expected_product, expected_version)|
-    actual_product = body.match?(product_regexp) || body.match?(version_regexp)
-    failures << "#{name}: expected product #{expected_product}, got #{actual_product}" if actual_product != expected_product
-    found = body.match(version_regexp)
-    actual_version = found && found[1]
-    failures << "#{name}: expected version #{expected_version.inspect}, got #{actual_version.inspect}" if actual_version != expected_version
+product_cases.each do |name, (body, expected_product, expected_version)|
+  fired = matches.any? { |_, compiled| body.match?(compiled) }
+  failures << "#{name}: expected product #{expected_product}, got #{fired}" if fired != expected_product
+  version_match = matches.find do |match, compiled|
+    match[:version].is_a?(Regexp) && body.match?(compiled)
   end
+  actual_version = nil
+  if version_match
+    found = body.match(version_match[1])
+    actual_version = found && found[1]
+  end
+  failures << "#{name}: expected version #{expected_version.inspect}, got #{actual_version.inspect}" if actual_version != expected_version
 end
 
 require "tempfile"

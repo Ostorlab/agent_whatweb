@@ -32,14 +32,13 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => mikopbx_login_version,
-      :version => mikopbx_login_version,
-      :name => "MikoPBX login release",
+      :regexp => mikopbx_login,
+      :name => "MikoPBX login landing",
     },
     {
       :search => "body",
-      :regexp => mikopbx_login,
-      :name => "MikoPBX login landing",
+      :version => mikopbx_login_version,
+      :name => "MikoPBX login release",
     },
   ]
 end
