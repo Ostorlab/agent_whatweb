@@ -17,7 +17,7 @@ REAL_181 = <<~HTML
       <script>
           window.__INITIAL_LOCALE__ = "en";
           window.__APP_VERSION__    = "1.8.1";
-          window.__API_TOKEN__ = "D-rhM_XnXRr2vCJkOa5plBBVOG-bfKmfQTtEeW_XRzg";
+          window.__API_TOKEN__ = "test-session-token";
       </script>
   </head>
   <body><div id="app"></div></body>
@@ -35,6 +35,11 @@ LOGO_ONLY = <<~HTML
   <!doctype html><html><head><title>Acme</title>
   <link rel="icon" href="/static/TBL-Logo-alpha.png"></head><body>Acme</body></html>
 HTML
+
+VERSION_BEFORE = REAL_181.sub(
+  "<title>Translate Books with LLMs</title>\n    <link rel=\"icon\" type=\"image/png\" href=\"/static/TBL-Logo-alpha.png\">",
+  "<script>window.__APP_VERSION__ = \"1.8.1\";</script>\n    <title>Translate Books with LLMs</title>\n    <link rel=\"icon\" type=\"image/png\" href=\"/static/TBL-Logo-alpha.png\">"
+)
 
 VERSION_ONLY = <<~HTML
   <!doctype html><html><head><title>Dashboard</title>
@@ -78,6 +83,7 @@ end
 cases = {
   "real 1.8.1 landing" => [REAL_181, true, "1.8.1"],
   "real 1.8.3 landing" => [REAL_FIXED, true, "1.8.3"],
+  "release before the markers" => [VERSION_BEFORE, true, "1.8.1"],
   "title only" => [TITLE_ONLY, false, nil],
   "logo only" => [LOGO_ONLY, false, nil],
   "version only" => [VERSION_ONLY, false, nil],
