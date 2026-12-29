@@ -5,7 +5,7 @@
 # plugin fails at load time.
 class Plugin
   @plugins = []
-  ALLOWED = %i[name authors version description website dorks matches passive aggressive].freeze
+  ALLOWED = %i[name authors version description website dorks].freeze
 
   class << self
     attr_reader :plugins
@@ -29,8 +29,8 @@ class Plugin
     @matches || []
   end
 
-  # `passive do ... end` and `aggressive do ... end` take a block, which the
-  # generic attribute setter above does not capture.
+  # `passive do ... end` and `aggressive do ... end` take a block, which a
+  # generic attribute setter would not capture.
   def passive(&block)
     @passive = block unless block.nil?
     @passive
@@ -45,7 +45,7 @@ class Plugin
     raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
   end
 
-  def respond_to_missing?(name, _include_private = false)
-    ALLOWED.include?(name)
+  def respond_to_missing?(_name, _include_private = false)
+    false
   end
 end
