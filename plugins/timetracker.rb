@@ -11,10 +11,13 @@
 #
 # The pair of the product logo asset and the product heading keeps unrelated
 # time-tracking tools, documentation pages and generic login screens out of
-# this fingerprint. The login page does not expose a release, so no version is
-# inferred; the Asteroid CVE-2026-161356 rule reads `/api/v1/info` itself.
+# this fingerprint. The two markers are searched within a bounded window rather
+# than with an unbounded lookahead, because WhatWeb runs every plugin regex on
+# large pages and an unbounded `.*` lookahead makes the scan quadratic. The
+# login page does not expose a release, so no version is inferred; the Asteroid
+# CVE-2026-161356 rule reads `/api/v1/info` itself.
 ##
-timetracker_login = /(?=.*timetracker-logo-(?:light|dark)\.svg)(?=.*(?:<h1[^>]*>\s*TimeTracker\s*<\/h1>|alt=["']TimeTracker Logo["']))/im
+timetracker_login = /(?:timetracker-logo-(?:light|dark)\.svg.{0,16384}?(?:<h1[^>]*>\s*TimeTracker\s*<\/h1>|alt=["']TimeTracker Logo["']))|(?:(?:<h1[^>]*>\s*TimeTracker\s*<\/h1>|alt=["']TimeTracker Logo["']).{0,16384}?timetracker-logo-(?:light|dark)\.svg)/im
 
 Plugin.define do
   name "TimeTracker"
