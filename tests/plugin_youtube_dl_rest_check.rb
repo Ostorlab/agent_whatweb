@@ -14,11 +14,11 @@ require_relative "whatweb_plugin_stub"
 
 FIXTURES = File.join(__dir__, "fixtures", "youtube_dl_rest")
 
-REAL_LANDING = File.read(File.join(FIXTURES, "landing-real.html"))
-GENERIC = File.read(File.join(FIXTURES, "lookalike-generic.html"))
-INVIDIOUS = File.read(File.join(FIXTURES, "lookalike-invidious.html"))
-BUNDLE_ONLY = File.read(File.join(FIXTURES, "lookalike-bundle-only.html"))
-LINK_ONLY = File.read(File.join(FIXTURES, "lookalike-link-only.html"))
+REAL_LANDING = File.read(File.join(FIXTURES, "landing-real.html"), encoding: "UTF-8")
+GENERIC = File.read(File.join(FIXTURES, "lookalike-generic.html"), encoding: "UTF-8")
+INVIDIOUS = File.read(File.join(FIXTURES, "lookalike-invidious.html"), encoding: "UTF-8")
+BUNDLE_ONLY = File.read(File.join(FIXTURES, "lookalike-bundle-only.html"), encoding: "UTF-8")
+LINK_ONLY = File.read(File.join(FIXTURES, "lookalike-link-only.html"), encoding: "UTF-8")
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_youtube_dl_rest_check.rb <plugins directory>"
 load File.join(plugins_directory, "youtube_dl_rest.rb")
