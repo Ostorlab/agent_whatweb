@@ -12,6 +12,7 @@ FIXTURES = File.join(__dir__, "fixtures", "pika")
 REAL_030 = File.read(File.join(FIXTURES, "landing-0.3.0.html"))
 REAL_031 = File.read(File.join(FIXTURES, "landing-0.3.1.html"))
 DEV_UNVERSIONED = File.read(File.join(FIXTURES, "landing-dev.html"))
+SUFFIXED_RELEASE = REAL_030.sub('"version":"0.3.0"', '"version":"0.3.0-rc1"')
 
 TITLE_ONLY = <<~HTML
   <!doctype html><html><head><title>Pika Monitor</title></head>
@@ -68,6 +69,7 @@ cases = {
   "real 0.3.0 landing" => [REAL_030, true, "0.3.0"],
   "real 0.3.1 landing" => [REAL_031, true, "0.3.1"],
   "dev build without a dotted release" => [DEV_UNVERSIONED, true, nil],
+  "suffixed release is identified without a truncated version" => [SUFFIXED_RELEASE, true, nil],
   "title only" => [TITLE_ONLY, false, nil],
   "runtime container without the Pika bootstrap" => [MARKER_NO_RUNTIME, false, nil],
   "generic system.version document without the Pika bootstrap" => [GENERIC_SYSTEM_VERSION, false, nil],
