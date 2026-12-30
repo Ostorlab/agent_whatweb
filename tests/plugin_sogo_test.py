@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import pathlib
+import shutil
 import subprocess
+
+import pytest
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_sogo_check.rb"
@@ -11,6 +14,8 @@ CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_sogo_check.rb"
 
 def testPlugin_whenSogoLandingOrLookalikes_matchesOnlyTheProductMarkers() -> None:
     """The description, author and resource reference identify SOGo."""
+    if shutil.which("ruby") is None:
+        pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
     result = subprocess.run(
         [
             "ruby",

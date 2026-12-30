@@ -31,6 +31,14 @@ REVERSED_DESCRIPTION = <<~HTML
   </head><body>SOGo</body></html>
 HTML
 
+REVERSED_AUTHOR = <<~HTML
+  <!DOCTYPE html><html><head><title>SOGo</title>
+  <meta name="description" content="SOGo Web Interface" />
+  <meta content="Inverse inc." name="author" />
+  <link href="/SOGo.woa/WebServerResources/css/styles.css" rel="stylesheet" />
+  </head><body>SOGo</body></html>
+HTML
+
 PREFIXED_MOUNT = <<~HTML
   <!DOCTYPE html><html><head><title>SOGo</title>
   <meta name="description" content="SOGo Web Interface" />
@@ -114,6 +122,7 @@ end
 cases = {
   "real SOGo landing" => [REAL_SOGO, true, nil],
   "reversed description meta" => [REVERSED_DESCRIPTION, true, nil],
+  "reversed author meta" => [REVERSED_AUTHOR, true, nil],
   "SOGo behind a deployment prefix" => [PREFIXED_MOUNT, true, nil],
   "missing author marker" => [NO_AUTHOR, false, nil],
   "missing resource reference" => [NO_RESOURCE, false, nil],

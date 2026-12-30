@@ -16,8 +16,9 @@
 sogo_description = /<meta\b[^>]*\bname\s*=\s*["']description["'][^>]*\bcontent\s*=\s*["']SOGo Web Interface["']/i
 sogo_description_rev = /<meta\b[^>]*\bcontent\s*=\s*["']SOGo Web Interface["'][^>]*\bname\s*=\s*["']description["']/i
 sogo_author = /<meta\b[^>]*\bname\s*=\s*["']author["'][^>]*\bcontent\s*=\s*["']Inverse inc\.["']/i
+sogo_author_rev = /<meta\b[^>]*\bcontent\s*=\s*["']Inverse inc\.["'][^>]*\bname\s*=\s*["']author["']/i
 sogo_resource = /\/[A-Za-z0-9._~%!$&'()*+,;=:@\/-]{0,160}\.woa\/WebServerResources\//i
-sogo_body = /\A(?=.*(?:#{sogo_description.source}|#{sogo_description_rev.source}))(?=.*#{sogo_author.source})(?=.*#{sogo_resource.source})/mi
+sogo_body = /\A(?=.*(?:#{sogo_description.source}|#{sogo_description_rev.source}))(?=.*(?:#{sogo_author.source}|#{sogo_author_rev.source}))(?=.*#{sogo_resource.source})/mi
 
 Plugin.define do
   name "SOGo"
