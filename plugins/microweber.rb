@@ -17,9 +17,11 @@
 ##
 microweber_generator = /<meta\b[^>]*\bname\s*=\s*["']generator["'][^>]*\bcontent\s*=\s*["']Microweber\b[^>]*>/i
 microweber_generator_rev = /<meta\b[^>]*\bcontent\s*=\s*["']Microweber\b[^>]*\bname\s*=\s*["']generator["'][^>]*>/i
-microweber_footer = /\A(?=.*Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?microweber\.com[^>]*>\s*Microweber)(?=.*Make\s+Web)/mi
-microweber_asset = /\A(?=.*userfiles\/modules\/microweber\/)(?=.*(?:apijs_combined\?mwv=|userfiles\/cache\/livewire\/[0-9]+\.[0-9]+\.[0-9]+\/(?:livewire\/)?livewire\.js))/mi
-microweber_product = /(?=.*(?:userfiles\/modules\/microweber\/|name\s*=\s*["']generator["'][^>]*content\s*=\s*["']Microweber|content\s*=\s*["']Microweber[^>]*name\s*=\s*["']generator|Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?microweber\.com[^>]*>\s*Microweber))/mi
+microweber_footer_link = /Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?microweber\.com(?:["'\/?#][^>]*)?>\s*Microweber.{0,200}?Make\s+Web/mi
+microweber_asset_path = /userfiles\/modules\/microweber\//i
+microweber_asset_marker = /(?:apijs_combined\?mwv=|userfiles\/cache\/livewire\/[0-9]+\.[0-9]+\.[0-9]+\/(?:livewire\/)?livewire\.js)/i
+microweber_asset = /\A(?=.*#{microweber_asset_path.source})(?=.*#{microweber_asset_marker.source})/mi
+microweber_product = /(?=.*(?:#{microweber_generator.source}|#{microweber_generator_rev.source}|#{microweber_footer_link.source}|(?=.*#{microweber_asset_path.source})(?=.*#{microweber_asset_marker.source})))/mi
 microweber_mwv_release = /\A#{microweber_product.source}(?=.*apijs_combined\?mwv=([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}))/mi
 microweber_livewire_release = /\A(?!.*apijs_combined\?mwv=)#{microweber_product.source}(?=.*userfiles\/cache\/livewire\/([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})\/)/mi
 
@@ -45,7 +47,7 @@ Plugin.define do
     },
     {
       :search => "body",
-      :regexp => microweber_footer,
+      :regexp => microweber_footer_link,
       :name => "Microweber powered-by footer",
     },
     {
