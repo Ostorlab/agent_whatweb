@@ -60,6 +60,24 @@ OTHER_GENERATOR = <<~HTML
   <body><p>A comment mentions Microweber and https://microweber.com.</p></body></html>
 HTML
 
+RELEASE_MARKER_ONLY_MWV = <<~HTML
+  <!doctype html><html><head><title>Status</title>
+  <script src="/apijs_combined?mwv=2.0.21"></script></head>
+  <body>Nothing here.</body></html>
+HTML
+
+RELEASE_MARKER_ONLY_LIVEWIRE = <<~HTML
+  <!doctype html><html><head><title>Status</title>
+  <script src="/userfiles/cache/livewire/2.0.21/livewire/livewire.js"></script>
+  </head><body>Nothing here.</body></html>
+HTML
+
+FOOTER_PROSE = <<~HTML
+  <!doctype html><html><head><title>Article</title></head><body>
+  <p>The Microweber footer reads "Powered by Microweber", links to
+  https://microweber.com and ends with "Make Web".</p></body></html>
+HTML
+
 TITLE_ONLY = <<~HTML
   <!doctype html><html><head><title>Microweber</title></head>
   <body><h1>Microweber reviews</h1><p>An article about Microweber.</p></body></html>
@@ -102,6 +120,9 @@ cases = {
   "escaped code sample" => [ESCAPED_CODE_SAMPLE, false, nil],
   "other product generator" => [OTHER_GENERATOR, false, nil],
   "title-only article" => [TITLE_ONLY, false, nil],
+  "release marker without a product marker (mwv)" => [RELEASE_MARKER_ONLY_MWV, false, nil],
+  "release marker without a product marker (livewire)" => [RELEASE_MARKER_ONLY_LIVEWIRE, false, nil],
+  "prose describing the shipped footer" => [FOOTER_PROSE, false, nil],
 }
 
 failures = cases.filter_map do |name, (body, expected, expected_version)|

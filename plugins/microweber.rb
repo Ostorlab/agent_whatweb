@@ -17,9 +17,9 @@
 ##
 microweber_generator = /<meta\b[^>]*\bname\s*=\s*["']generator["'][^>]*\bcontent\s*=\s*["']Microweber\b[^>]*>/i
 microweber_generator_rev = /<meta\b[^>]*\bcontent\s*=\s*["']Microweber\b[^>]*\bname\s*=\s*["']generator["'][^>]*>/i
-microweber_footer = /\A(?=.*Powered\s+by)(?=.*https?:\/\/(?:www\.)?microweber\.com)(?=.*Make\s+Web)/mi
+microweber_footer = /\A(?=.*Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?microweber\.com[^>]*>\s*Microweber)(?=.*Make\s+Web)/mi
 microweber_asset = /\A(?=.*userfiles\/modules\/microweber\/)(?=.*(?:apijs_combined\?mwv=|userfiles\/cache\/livewire\/[0-9]+\.[0-9]+\.[0-9]+\/livewire\.js))/mi
-microweber_release = /(?:[?&]mwv=|livewire\/)([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})/i
+microweber_release = /\A(?=.*(?:userfiles\/modules\/microweber\/|name\s*=\s*["']generator["'][^>]*content\s*=\s*["']Microweber|content\s*=\s*["']Microweber[^>]*name\s*=\s*["']generator|Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?microweber\.com[^>]*>\s*Microweber))(?=.*(?:apijs_combined\?mwv=|userfiles\/cache\/livewire\/)([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}))/mi
 
 Plugin.define do
   name "Microweber"
