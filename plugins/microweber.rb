@@ -21,7 +21,7 @@ microweber_footer_link = /Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?mi
 microweber_asset_path = /userfiles\/modules\/microweber\//i
 microweber_asset_marker = /(?:apijs_combined\?mwv=|userfiles\/cache\/livewire\/[0-9]+\.[0-9]+\.[0-9]+\/(?:livewire\/)?livewire\.js)/i
 microweber_asset = /\A(?=.*#{microweber_asset_path.source})(?=.*#{microweber_asset_marker.source})/mi
-microweber_product = /(?=.*(?:#{microweber_generator.source}|#{microweber_generator_rev.source}|#{microweber_footer_link.source}|(?=.*#{microweber_asset_path.source})(?=.*#{microweber_asset_marker.source})))/mi
+microweber_product = /\A(?:(?=.*(?:#{microweber_generator.source}|#{microweber_generator_rev.source}|#{microweber_footer_link.source}))|(?=.*#{microweber_asset_path.source})(?=.*#{microweber_asset_marker.source}))/mi
 microweber_mwv_release = /\A#{microweber_product.source}(?=.*apijs_combined\?mwv=([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}))/mi
 microweber_livewire_release = /\A(?!.*apijs_combined\?mwv=)#{microweber_product.source}(?=.*userfiles\/cache\/livewire\/([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})\/)/mi
 
