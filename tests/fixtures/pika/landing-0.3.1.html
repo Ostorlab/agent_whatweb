@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="icon" href="/api/logo">
+    <title>皮卡监控 | Pika Monitor</title>
+    <script id="pika-runtime-config">window.PikaRuntime={"apiVersion":"v1","features":{"monitorDetail":true,"monitorList":true,"serverDetail":true,"serverList":true},"legacySystemConfig":{"DefaultView":"grid","ICPCode":"","SystemNameEn":"Pika Monitor","SystemNameZh":"皮卡监控","Version":"0.3.1"},"system":{"defaultColorMode":"system","defaultView":"grid","icpCode":"","logo":"/api/logo","nameEn":"Pika Monitor","nameZh":"皮卡监控","version":"0.3.1"},"theme":{"id":"default","version":"1.0.0"}};window.SystemConfig=window.PikaRuntime.legacySystemConfig;</script>
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem('colorMode') || localStorage.getItem('theme');
+                const persisted = saved === 'auto'
+                    ? 'system'
+                    : (saved === 'light' || saved === 'dark' || saved === 'system' ? saved : null);
+                const configured = window.PikaRuntime?.system?.defaultColorMode;
+                const mode = persisted || (configured === 'light' || configured === 'dark' || configured === 'system' ? configured : 'system');
+                const dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.dataset.colorMode = dark ? 'dark' : 'light';
+            } catch {
+                // A theme preference must never prevent the public status page from rendering.
+            }
+        })();
+    </script>
+  <script type="module" crossorigin src="/t/assets/index-s8ziAHSr.js"></script>
+  <link rel="stylesheet" crossorigin href="/t/assets/index-C1r7knU4.css">
+<meta name="description" content="皮卡监控 | Pika Monitor - 服务器状态与监控"></head>
+<body>
+<div id="root"></div>
+<!-- pika:body -->
+</body>
+</html>
