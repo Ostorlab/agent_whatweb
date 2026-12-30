@@ -44,6 +44,14 @@ WHITE_LABEL_LIVEWIRE_SHORT_ASSETS = <<~HTML
   </head><body>Acme</body></html>
 HTML
 
+UNVERSIONED_MWV_WITH_LIVEWIRE = <<~HTML
+  <!doctype html><html><head><title>Acme Shop</title>
+  <link rel="stylesheet" href="/userfiles/modules/microweber/default.css">
+  <script>var mwvUrl = '/apijs_combined?mwv=' + version;</script>
+  <script src="/userfiles/cache/livewire/2.0.20/livewire.js"></script>
+  </head><body>Acme</body></html>
+HTML
+
 GENERATOR_WITH_VERSION = <<~HTML
   <!doctype html><html><head><title>Acme</title>
   <meta name="generator" content="Microweber 2.0.21"></head><body>Acme</body></html>
@@ -66,6 +74,12 @@ FOOTER_LINK_WITH_UNRELATED_MAKE_WEB = <<~HTML
   <p>We make web apps for teams.</p>
   <p>#{"x" * 250}</p>
   <span>Powered by <a href="https://microweber.com">Microweber</a></span>
+  </body></html>
+HTML
+
+FOOTER_LINK_WITH_PROSE_AFTER = <<~HTML
+  <!doctype html><html><head><title>Article</title></head><body>
+  <p>Powered by <a href="https://microweber.com">Microweber</a> — we make web apps for teams.</p>
   </body></html>
 HTML
 
@@ -165,6 +179,7 @@ cases = {
   "white-label landing with core assets" => [WHITE_LABEL_ASSETS, true, "2.0.20"],
   "white-label landing with only the livewire cache bundle" => [WHITE_LABEL_LIVEWIRE_ASSETS, true, "2.0.20"],
   "white-label landing with the short livewire cache bundle" => [WHITE_LABEL_LIVEWIRE_SHORT_ASSETS, true, "2.0.20"],
+  "unversioned mwv literal with a versioned livewire cache bundle" => [UNVERSIONED_MWV_WITH_LIVEWIRE, true, "2.0.20"],
   "generator meta carrying a version" => [GENERATOR_WITH_VERSION, true, nil],
   "mwv release takes precedence over a stale livewire release" => [MIXED_RELEASE_MARKERS, true, "2.0.21"],
   "shipped powered-by footer" => [FOOTER_ONLY, true, nil],
@@ -179,6 +194,7 @@ cases = {
   "footer link without Make Web plus a release marker" => [FOOTER_LINK_ONLY_WITH_MWV, false, nil],
   "footer link on a lookalike host" => [FOOTER_LOOKALIKE_HOST, false, nil],
   "footer link plus unrelated prose using make web" => [FOOTER_LINK_WITH_UNRELATED_MAKE_WEB, false, nil],
+  "footer link plus make web prose within 200 characters after the link" => [FOOTER_LINK_WITH_PROSE_AFTER, false, nil],
 }
 
 failures = cases.filter_map do |name, (body, expected, expected_version)|
