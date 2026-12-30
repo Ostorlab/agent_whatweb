@@ -57,6 +57,18 @@ script_release = <<~HTML
   <a href="https://github.com/valeriansaliou/vigil">Vigil</a>.</p>
   <script src="/assets/javascripts/index.js?v=1.30.0"></script></body></html>
 HTML
+script_no_release = <<~HTML
+  <!doctype html><html><head><title>Status</title></head>
+  <body><p>This status page is powered by
+  <a href="https://github.com/valeriansaliou/vigil">Vigil</a>.</p>
+  <script src="/assets/javascripts/index.js"></script></body></html>
+HTML
+generic_footer_markers = <<~HTML
+  <!doctype html><html><head><title>Status</title>
+  <link rel="stylesheet" href="/assets/stylesheets/index.css" /></head>
+  <body><p>Powered by MkDocs. See
+  <a href="https://github.com/valeriansaliou/vigil">Vigil</a>.</p></body></html>
+HTML
 
 # name => [body, expected product match, expected version].
 product_cases = {
@@ -67,6 +79,8 @@ product_cases = {
   "product footer without a release" => [no_release, true, nil],
   "product footer with a different asset host" => [other_asset_host, false, nil],
   "release carried on the script tag" => [script_release, true, "1.30.0"],
+  "script asset without a release" => [script_no_release, true, nil],
+  "generic footer markers without the shipped footer anchor" => [generic_footer_markers, false, nil],
 }
 
 product_cases.each do |name, (body, expected_product, expected_version)|

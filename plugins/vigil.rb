@@ -15,11 +15,10 @@
 # asset query string (`?v=1.29.1`); a page without it is still identified but
 # no version is reported.
 ##
-vigil_footer = %q{powered by}
-vigil_repository = %q{https://github\.com/valeriansaliou/vigil}
-vigil_asset = %q{/assets/stylesheets/}
-vigil_landing = /\A(?=.*#{vigil_footer})(?=.*#{vigil_repository})(?=.*#{vigil_asset})/mi
-vigil_release = /\A(?=.*#{vigil_footer})(?=.*#{vigil_repository})(?=.*\/assets\/(?:stylesheets|javascripts)\/[^"'?\s]+\?v=([0-9][0-9A-Za-z._-]*))/mi
+vigil_footer = %q{powered\s+by\s*<a[^>]+href=["']https?://(?:www\.)?github\.com/valeriansaliou/vigil}
+vigil_asset = %q{/assets/(?:stylesheets|javascripts)/}
+vigil_landing = /\A(?=.*#{vigil_footer})(?=.*#{vigil_asset})/mi
+vigil_release = /\A(?=.*#{vigil_footer})(?=.*#{vigil_asset}[^"'?\s]+\?v=([0-9][0-9A-Za-z._-]*))/mi
 
 Plugin.define do
   name "Vigil"
