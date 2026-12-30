@@ -46,7 +46,13 @@ def page_matched?(plugin, page)
   plugin.matches.any? do |match|
     next false unless match[:search] == "body"
     next false if match[:url]
-    next false unless match[:version].nil?
+
+    # WhatWeb treats a version-only match as a detection when its regexp
+    # matches the body, so the stub must do the same or a version regexp that
+    # loses its product-specific anchor would pass here and fail at runtime.
+    if match[:version] && match[:regexp].nil? && match[:text].nil?
+      next !page.match(match[:version]).nil?
+    end
 
     hit = false
     hit ||= page.match?(match[:regexp]) if match[:regexp].is_a?(Regexp)
