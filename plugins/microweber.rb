@@ -18,8 +18,10 @@
 microweber_generator = /<meta\b[^>]*\bname\s*=\s*["']generator["'][^>]*\bcontent\s*=\s*["']Microweber\b[^>]*>/i
 microweber_generator_rev = /<meta\b[^>]*\bcontent\s*=\s*["']Microweber\b[^>]*\bname\s*=\s*["']generator["'][^>]*>/i
 microweber_footer = /\A(?=.*Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?microweber\.com[^>]*>\s*Microweber)(?=.*Make\s+Web)/mi
-microweber_asset = /\A(?=.*userfiles\/modules\/microweber\/)(?=.*(?:apijs_combined\?mwv=|userfiles\/cache\/livewire\/[0-9]+\.[0-9]+\.[0-9]+\/livewire\.js))/mi
-microweber_release = /\A(?=.*(?:userfiles\/modules\/microweber\/|name\s*=\s*["']generator["'][^>]*content\s*=\s*["']Microweber|content\s*=\s*["']Microweber[^>]*name\s*=\s*["']generator|Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?microweber\.com[^>]*>\s*Microweber))(?=.*(?:apijs_combined\?mwv=|userfiles\/cache\/livewire\/)([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}))/mi
+microweber_asset = /\A(?=.*userfiles\/modules\/microweber\/)(?=.*(?:apijs_combined\?mwv=|userfiles\/cache\/livewire\/[0-9]+\.[0-9]+\.[0-9]+\/(?:livewire\/)?livewire\.js))/mi
+microweber_product = /(?=.*(?:userfiles\/modules\/microweber\/|name\s*=\s*["']generator["'][^>]*content\s*=\s*["']Microweber|content\s*=\s*["']Microweber[^>]*name\s*=\s*["']generator|Powered\s+by\s*<a[^>]+href=["']https?:\/\/(?:www\.)?microweber\.com[^>]*>\s*Microweber))/mi
+microweber_mwv_release = /\A#{microweber_product.source}(?=.*apijs_combined\?mwv=([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}))/mi
+microweber_livewire_release = /\A(?!.*apijs_combined\?mwv=)#{microweber_product.source}(?=.*userfiles\/cache\/livewire\/([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3})\/)/mi
 
 Plugin.define do
   name "Microweber"
@@ -53,8 +55,13 @@ Plugin.define do
     },
     {
       :search => "body",
-      :version => microweber_release,
-      :name => "Microweber release",
+      :version => microweber_mwv_release,
+      :name => "Microweber release (mwv)",
+    },
+    {
+      :search => "body",
+      :version => microweber_livewire_release,
+      :name => "Microweber release (livewire)",
     },
   ]
 end

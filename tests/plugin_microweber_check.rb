@@ -30,6 +30,21 @@ WHITE_LABEL_ASSETS = <<~HTML
   </head><body>Acme</body></html>
 HTML
 
+WHITE_LABEL_LIVEWIRE_ASSETS = <<~HTML
+  <!doctype html><html><head><title>Acme Shop</title>
+  <link rel="stylesheet" href="/userfiles/modules/microweber/default.css">
+  <script src="/userfiles/cache/livewire/2.0.20/livewire/livewire.js"></script>
+  </head><body>Acme</body></html>
+HTML
+
+MIXED_RELEASE_MARKERS = <<~HTML
+  <!doctype html><html><head>
+  <meta name="generator" content="Microweber" />
+  <script src="/apijs_combined?mwv=2.0.21"></script>
+  <script src="/userfiles/cache/livewire/2.0.19/livewire/livewire.js"></script>
+  </head><body><p>Welcome</p></body></html>
+HTML
+
 FOOTER_ONLY = <<~HTML
   <!doctype html><html><head><title>Acme</title></head><body>
   <span>Powered by <a href="https://microweber.com">Microweber</a>
@@ -103,17 +118,21 @@ def page_matched?(plugin, page)
 end
 
 def page_version(plugin, page)
-  version_match = plugin.matches.find { |match| match[:search] == "body" && match[:version] }
-  return nil if version_match.nil?
+  plugin.matches.each do |match|
+    next unless match[:search] == "body" && match[:version]
 
-  hit = page.match(version_match[:version])
-  hit && hit[1]
+    hit = page.match(match[:version])
+    return hit[1] if hit
+  end
+  nil
 end
 
 cases = {
   "real 2.0.19 landing" => [REAL_2019, true, "2.0.19"],
   "real 2.0.21 landing" => [REAL_2021, true, "2.0.21"],
   "white-label landing with core assets" => [WHITE_LABEL_ASSETS, true, "2.0.20"],
+  "white-label landing with only the livewire cache bundle" => [WHITE_LABEL_LIVEWIRE_ASSETS, true, "2.0.20"],
+  "mwv release takes precedence over a stale livewire release" => [MIXED_RELEASE_MARKERS, true, "2.0.21"],
   "shipped powered-by footer" => [FOOTER_ONLY, true, nil],
   "reversed generator meta" => [GENERATOR_REVERSED, true, nil],
   "generic Microweber article" => [GENERIC_ARTICLE, false, nil],
