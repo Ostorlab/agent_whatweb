@@ -20,6 +20,10 @@ CSP_NETSCALER_CITRIXNG = "default-src 'self'; script-src 'self' citrixng://"
 CSP_NETSCALER_NSGCLIENT = "default-src 'self'; script-src 'self' com.citrix.nsgclient://"
 CSP_NETSCALER_NSGCEPA = "default-src 'self'; script-src 'self' nsgcepa://"
 CSP_NETSCALER_REPORT_URI = "default-src 'self'; report-uri /nscsp_violation/report_uri"
+CSP_NETSCALER_CITRIXNG_UPPER = "default-src 'self'; script-src 'self' CitrixNG://"
+CSP_NETSCALER_NSGCLIENT_UPPER = "default-src 'self'; script-src 'self' COM.CITRIX.NSGCLIENT://"
+CSP_NETSCALER_NSGCEPA_UPPER = "default-src 'self'; script-src 'self' NSGCEPA://"
+CSP_NETSCALER_REPORT_URI_UPPER = "default-src 'self'; report-uri /NSCSP_VIOLATION/REPORT_URI"
 CSP_GENERIC = "default-src 'self'; script-src 'self' https://cdn.example.com; report-uri /csp"
 
 matches = plugin.matches
@@ -47,6 +51,10 @@ cases = {
   "CSP nsgclient token" => [LOGON_BODY, {"content-security-policy" => CSP_NETSCALER_NSGCLIENT}, true],
   "CSP nsgcepa token" => [LOGON_BODY, {"content-security-policy" => CSP_NETSCALER_NSGCEPA}, true],
   "CSP report-uri token" => [LOGON_BODY, {"content-security-policy" => CSP_NETSCALER_REPORT_URI}, true],
+  "CSP citrixng token uppercase" => [LOGON_BODY, {"content-security-policy" => CSP_NETSCALER_CITRIXNG_UPPER}, true],
+  "CSP nsgclient token uppercase" => [LOGON_BODY, {"content-security-policy" => CSP_NETSCALER_NSGCLIENT_UPPER}, true],
+  "CSP nsgcepa token uppercase" => [LOGON_BODY, {"content-security-policy" => CSP_NETSCALER_NSGCEPA_UPPER}, true],
+  "CSP report-uri token uppercase" => [LOGON_BODY, {"content-security-policy" => CSP_NETSCALER_REPORT_URI_UPPER}, true],
   "legacy Citrix NetScaler Server header" => [GENERIC_BODY, {"server" => "Citrix NetScaler"}, true],
   "legacy ELS NetScaler cookie" => [GENERIC_BODY, {"set-cookie" => "ELS-NETSCALER=1; path=/"}, true],
   "legacy NETSCALER version body" => ["<footer>NETSCALER-14.1.73.32</footer>", {}, true],
