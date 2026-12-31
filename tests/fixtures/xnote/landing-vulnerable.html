@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html>
+
+
+
+
+<!-- 初始化参数 -->
+ 
+
+<head>
+
+
+
+
+
+
+
+
+
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1.0,user-scalable=0"/>
+
+<meta name="referrer" content="no-referrer">
+<title>Xnote</title>
+<link rel="shortcut icon" href="/_static/favicon.ico"/>
+<link rel="bookmark" href="/_static/favicon.ico"/>
+<link rel="stylesheet" href="/_static/css/app.build.css?ts=1798719193"/>
+<link rel="stylesheet" href="/_static/css/common-card.css?ts=1798719193"/>
+<script type="text/javascript" src="/_static/lib/jquery/jquery-1.12.4.min.js"></script>
+<!-- 弹层组件 -->
+<script type="text/javascript" src="/_static/lib/layer/layer.js"></script>
+<!-- 模板引擎 -->
+<script type="text/javascript" src="/_static/lib/art-template/template-web-4.13.2.js"></script>
+<!-- 应用JS脚本,优先级更高，所以放在后面 -->
+<script type="text/javascript" src="/_static/js/app.build.js?ts=1798719193"></script>
+
+
+
+
+
+<script type="text/javascript">
+var xnoteRole = 'leader';
+xnote.state.system.isAdmin = xnote.parseBoolean("False");
+xnote.config.serverHome = "";
+xnote.config.nodeRole = xnoteRole;
+xnote.config.isMaster = xnote.parseBoolean("True");
+</script>
+
+<!-- 布局脚本 -->
+
+
+
+
+<style type="text/css" id="layout-css"></style>
+<script type="text/javascript">
+// JavaScript执行的顺序和<script>标签定义的顺序有关
+// 这里动态生成<style>不会导致闪烁
+(function () {
+function loadStyle() {
+if (xnote.config.isPrintMode) {
+console.log("detect print mode");
+$(".nav-left").hide();
+$(".main-content").css("margin-left", "0px");
+return;
+}
+var navStyle = "";
+var contentWidth = parseInt("1000");
+var winWidth = $(window).width(); // 窗口的宽度
+var leftNavWidth = 0; // 左侧导航的宽度
+var contentLeftWidth = 0; // content-left宽度
+var styleText = "";
+var paddingLeft = 10;
+var paddingRight = 10;
+var showLeftNav = (navStyle == "left" && xnote.isDesktop());
+xnote.config.navStyle = navStyle;
+if (showLeftNav) {
+leftNavWidth = 180;
+xnote.device.leftNavWidth = leftNavWidth;
+contentWidth = winWidth - leftNavWidth;
+}
+if (winWidth >= xnote.MOBILE_MAX_WIDTH) {
+// 桌面版
+styleText += ".content-left { width: calc(100% - 300px); }\n";
+styleText += ".content-right { width: 300px; }\n";
+styleText += ".mobile-only { display: none; }\n";
+contentLeftWidth = contentWidth - 300; // 300是右侧边栏宽度
+if (navStyle == "left") {
+paddingLeft = leftNavWidth + 10;
+} else {
+paddingLeft = (winWidth - contentWidth) / 2 + 10;
+paddingRight = paddingLeft;
+}
+styleText += ".nav-left { width: ${leftNavWidth}px }\n".replace("${leftNavWidth}", leftNavWidth);
+} else {
+// 移动版
+styleText += ".content-left { width: 100%; }\n";
+styleText += ".content-right { display: none; }\n";
+styleText += ".nav {display: block;}\n";
+styleText += ".desktop-only { display: none; }\n";
+contentLeftWidth = winWidth;
+contentWidth = winWidth;
+}
+// 设置最小的高度
+var rootMinHeight = $(window).height() - 39;
+styleText += ".x-center, .nav-container {"
++ "float:left;"
++ "width:100%;"
++ "padding-left:" + paddingLeft + "px;"
++ "padding-right:" + paddingRight + "px;"
++ "}\n";
+styleText += ".main-content { width: 100%; padding-left:" + paddingLeft + "px; "
++ "padding-right: " + paddingRight + "px;}\n";
+styleText += ".root{ min-height: " + rootMinHeight + "px;}";
+// 设备大小信息
+xnote.device.isMobile = winWidth < xnote.MOBILE_MAX_WIDTH;
+xnote.device.isDesktop = winWidth >= xnote.MOBILE_MAX_WIDTH;
+xnote.device.contentWidth = contentWidth;
+xnote.device.contentLeftWidth = contentLeftWidth;
+// 居中的样式
+$("#layout-css").html(styleText);
+for (var i = 0; i < xnote.events.resizeHooks.length; i++) {
+xnote.events.resizeHooks[i]();
+}
+};
+loadStyle();
+xnote.loadStyle = loadStyle;
+$(window).on("resize", loadStyle);
+})();
+</script>
+
+
+
+<!-- 页面自定义的样式区块,放在后面可以重写基础样式 -->
+ 
+</head>
+
+<body>
+<noscript>
+<strong class="align-center row">抱歉，您的浏览器不支持访问该网站，建议更换更新版本的浏览器，例如Chrome/Firefox/Safari等</strong>
+</noscript>
+<input type="file" id="baseFilePicker" class="hide" multiple/>
+<div class="root">
+<!-- 导航/菜单栏 -->
+
+
+
+
+
+
+
+
+<div class="nav">
+<!-- 保持对称 -->
+<div class="nav-container">
+<div class="menu-box float-left">
+<ul class="nav-ul">
+
+
+<li class="nav-item ">
+<a href="/system/index">首页</a>
+</li>
+
+
+
+
+
+
+
+<li class="nav-item ">
+<a href="/note/public">分享</a>
+</li>
+
+
+
+
+
+
+
+
+
+
+
+<li class="nav-item ">
+<a href="/login">登录</a>
+</li>
+
+
+</ul>
+</div>
+<div class="nav-search">
+<form id="searchForm" method="GET" action="/search/search">
+<!-- 搜索组件 -->
+
+
+
+
+<input name="key" class="nav-search-input" placeholder="综合搜索" value="" autocomplete="off" />
+<button class="nav-search-btn btn-default">
+<i class="fa fa-search">
+</i>
+</button>
+<input class="hide" name="type" value="search" />
+<input class="hide" name="category" value="" />
+<input class="hide" name="search_type" value=""/>
+<input class="hide" name="search_tag" value=""/>
+<!-- 扩展属性 -->
+
+ 
+</form>
+</div>
+</div>
+</div>
+
+
+
+
+
+<div class="toolbar homepage hide">
+<div class="action">
+回到<br/>顶部
+</div>
+</div>
+<!-- 二级导航 -->
+ 
+<!-- 主体部分（内容） -->
+<div class="x-body">
+<div class="main-content">
+<div class="col-md-12">
+
+<!-- 标题栏 -->
+ 
+<!-- 主要内容 -->
+<div class="content-left">
+<!-- 移动端搜索 -->
+<style type="text/css">
+.mobile-search {
+float: left;
+margin-bottom: 10px;
+padding: 0px;
+width: 100%;
+display: none;
+}
+</style>
+
+<style>
+@media screen and (max-width: 800px) {
+.mobile-search {
+display: block;
+}
+}
+</style>
+
+
+
+
+
+<div class="mobile-search">
+<form id="searchForm" method="GET" action="/search/search">
+<!-- 搜索组件 -->
+
+
+
+
+<input name="key" class="nav-search-input" placeholder="综合搜索" value="" autocomplete="off" />
+<button class="nav-search-btn btn-default">
+<i class="fa fa-search">
+</i>
+</button>
+<input class="hide" name="type" value="search" />
+<input class="hide" name="category" value="" />
+<input class="hide" name="search_type" value=""/>
+<input class="hide" name="search_tag" value=""/>
+<!-- 扩展属性 -->
+
+ 
+</form>
+</div>
+
+ 
+
+<div class="card">
+<div class="card-title">
+<span>公开分享</span>
+<div class="float-right">
+<!-- 分享弹窗 -->
+
+<style type="text/css">
+.note-search-dialog-body {
+padding-top: 10px;
+}
+</style>
+<script type="text/javascript">
+$(function () {
+function HtmlLink(name, url) {
+return $("<a>").text(name).attr("href", url);
+}
+function assembleDialogBody(data) {
+var container = $("<div>");
+var itemTemplateHtml = '<p class="card-row share-dialog-row">\
+<i class="fa ${icon}"></i>\
+<a href="${url}">${name}</a>&nbsp;${shared}\
+<input type="checkbox" class="search-note-checkbox float-right" data-id="${id}">\
+</p>';
+for (var i = 0; i < data.length; i++) {
+var item = data[i];
+// 日期
+var titleElement = $("<h3>").addClass("card-title-2").text(item.title);
+container.append(titleElement);
+// 当前日期的笔记列表
+item.children.forEach(function (value, index) {
+if (value.is_public === 1) {
+value.shared = "<a class=\"tag orange-tag\">已分享</a>";
+}
+var noteRow = $("<p>").addClass("card-row");
+noteRow.append(renderTemplate(itemTemplateHtml, value));
+container.append(noteRow);
+});
+}
+return container.html();
+}
+window.showShareDialog = function() {
+// 显示HTML
+$(".note-search-dialog-body").html("");
+// 获取HTML
+var html = $(".note-search-dialog").html();
+// 展示dialog
+xnote.showDialog("分享笔记", html, ["分享", "取消"], function () {
+// 处理分享的逻辑
+var selected = $(".search-note-checkbox:checked");
+var rest = 0;
+selected.each(function (index, element) {
+rest += 1;
+var noteId = $(element).attr("data-id");
+$.get("/note/share?id=" + noteId, function (resp) {
+console.log(resp);
+rest -= 1;
+if (rest == 0) {
+window.location.reload();
+}
+});
+});
+});
+// 调整样式
+$(".note-search-dialog-body").css("padding-top", "10px");
+$.get("/note/api/timeline?type=all&limit=100",
+renderNoteListCallback).fail(function (e) {
+alert("异常:" + e);
+});
+}
+function renderNoteListCallback(resp) {
+// 组装HTML
+var dialogBodyHtml = assembleDialogBody(resp.data);
+// 显示HTML
+$(".note-search-dialog-body").html(dialogBodyHtml);
+}
+function requestShareNote() {
+// alert("分享笔记");
+var data = [
+{"title": "2020-05-01", "children": [
+{"name": "test1", "url": "/"},
+{"name": "test2", "url": "/"},
+]}
+];
+$.get("/note/api/timeline?type=all&limit=100", renderNoteListCallback).fail(function (e) {
+alert("异常:" + e);
+});
+}
+var searchText = "";
+window.onSearchInputChange = function (input) {
+searchText = input.value;
+}
+window.onSearchBtnClick = function (button) {
+console.log("search", searchText);
+// 清空结果
+$(".note-search-dialog-body").html("");
+$.get("/note/api/timeline?type=search&key=" + searchText, renderNoteListCallback);
+}
+});
+</script>
+<!-- 移动单个笔记 -->
+<div class="note-search-dialog hide">
+<div class="card pad10">
+<div class="row">
+<input type="text" class="nav-search-input" placeholder="搜索笔记" onchange="onSearchInputChange(this)"/>
+<button class="nav-search-btn btn-default" onclick="onSearchBtnClick(this)">
+<i class="fa fa-search"></i>
+</button>
+</div>
+<div class="row note-search-dialog-body">
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+<div class="card">
+<div class="x-tab-box" data-tab-default="public" data-tab-key="tab">
+<a class="tab tab-link x-tab" href="/note/public" data-tab-value="public">最近分享</a>
+<a class="tab tab-link x-tab" href="/note/public?tab=hot" data-tab-value="hot">热门分享</a>
+
+</div>
+</div>
+<div class="card">
+
+<p class="align-center">空空如也~</p>
+
+
+</div>
+
+
+<div class="card">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="pagenation">
+<a class="x-page-link" href="/note/public?tab=&amp;page=1">首页</a>
+
+<a class="x-page-link disabled">上一页</a>
+
+
+<!-- 当前页 -->
+<a class="x-page-link active" href="#">1</a>
+
+
+<a class="x-page-link disabled">下一页</a>
+
+<a class="x-page-link" href="/note/public?tab=&amp;page=1">尾页</a>
+
+</div>
+
+
+</div>
+
+
+</div>
+<!-- 辅助内容 -->
+<div class="content-right desktop-only">
+
+<!--  -->
+<!--  -->
+
+<div class="card desktop-only">
+<div class="list-box">
+<a href="/system/index?show_back=true" class="list-item">
+
+<i class="fa fa-th-large"></i>
+
+<span>应用中心</span>
+<div class="float-right">
+<i class="fa fa-chevron-right"></i>
+</div>
+</a>
+</div>
+</div>
+
+
+</div>
+<!-- TODO 可配置左右分栏? -->
+</div>
+</div>
+</div>
+</div>
+<!-- 弹窗的蒙版 -->
+<div class="x-dialog-background"></div>
+<div class="aside-background background"></div>
+<!--  -->
+
+
+
+<div class="footer">
+<div class="x-center padding-sm">
+<div>
+<!-- left -->
+</div>
+<div class="float-right">
+请求处理耗时: 0.001s
+</div>
+</div>
+</div>
+
+
+<!-- 调整样式的js -->
+<!-- 安全相关的脚本 -->
+
+<!-- 调试组件 -->
+<script type="text/javascript">
+$(function () {
+var erudaFlag = getUrlParam("eruda");
+if (erudaFlag === "true") {
+var script = document.createElement("script");
+script.src = "https://cdn.bootcdn.net/ajax/libs/eruda/2.4.1/eruda.min.js";
+script.onload = function () {
+eruda.init();
+}
+document.body.appendChild(script);
+}
+})
+</script>
+</body>
+</html>
