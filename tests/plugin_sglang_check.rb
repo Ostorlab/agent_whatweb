@@ -38,10 +38,6 @@ def page_matched?(plugin, page)
     next false unless match[:search] == "body"
     next false if match[:url]
 
-    if match[:version] && match[:regexp].nil? && match[:text].nil?
-      next !page.match(match[:version]).nil?
-    end
-
     hit = false
     hit ||= page.match?(match[:regexp]) if match[:regexp].is_a?(Regexp)
     hit ||= page.include?(match[:text]) if match[:text].is_a?(String)
@@ -50,19 +46,20 @@ def page_matched?(plugin, page)
 end
 
 cases = {
-  "SGLang 0.5.20 default root" => [VULNERABLE_ROOT, true, nil],
-  "SGLang 1.0.0 default root" => [FIXED_ROOT, true, nil],
-  "Ollama-compatible root" => [OLLAMA_ROOT, false, nil],
-  "prose page mentioning SGLang" => [PROSE_PAGE, false, nil],
-  "HTML page repeating the banner" => [HTML_MARKER_PAGE, false, nil],
-  "empty body" => [EMPTY, false, nil],
+  "SGLang 0.5.20 default root" => [VULNERABLE_ROOT, true],
+  "SGLang 1.0.0 default root" => [FIXED_ROOT, true],
+  "SGLang 0.5.20 root with trailing newline" => ["#{VULNERABLE_ROOT}\n", true],
+  "SGLang 1.0.0 root with different casing" => [FIXED_ROOT.downcase, true],
+  "Ollama-compatible root" => [OLLAMA_ROOT, false],
+  "prose page mentioning SGLang" => [PROSE_PAGE, false],
+  "HTML page repeating the banner" => [HTML_MARKER_PAGE, false],
+  "empty body" => [EMPTY, false],
 }
 
-failures = cases.filter_map do |name, (body, expected, expected_version)|
+failures = cases.filter_map do |name, (body, expected)|
   actual = page_matched?(plugin, body)
   problems = []
   problems << "expected product #{expected}, got #{actual}" if actual != expected
-  problems << "expected no extracted version, got #{expected_version.inspect}" unless expected_version.nil?
   "#{name}: #{problems.join('; ')}" unless problems.empty?
 end
 
@@ -76,8 +73,8 @@ end
 if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
   # The real root is text/plain, not HTML.
-  runtime_cases = cases.transform_values do |body, expected, version|
-    [body, expected, version, 200, "text/plain; charset=utf-8"]
+  runtime_cases = cases.transform_values do |body, expected|
+    [body, expected, nil, 200, "text/plain; charset=utf-8"]
   end
   check_whatweb_runtime("SGLang", "sglang.rb", runtime_cases, plugins_directory)
 end
