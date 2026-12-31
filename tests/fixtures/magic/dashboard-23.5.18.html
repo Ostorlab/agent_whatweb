@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- data-theme is set here too, not only by initTheme, so the first paint is
+     light instead of the dark :root base flashing while main.tsx loads. -->
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Magic Dashboard</title>
+    <script type="module" crossorigin src="/assets/index-Dg5Wuecg.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-W7wSyTde.js">
+    <link rel="modulepreload" crossorigin href="/assets/jsx-runtime-CauimF_u.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-MWcM8QTs.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations()
+          .then(regs => regs.forEach(reg => reg.unregister()));
+      }
+    </script>
+  </body>
+</html>
