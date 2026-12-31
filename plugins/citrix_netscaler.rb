@@ -28,6 +28,11 @@ Plugin.define do
       :regexp => /system: FreeBSD\/([\d\.]+-NETSCALER-[\d\.]+)/i,
       :name => "FreeBSD NetScaler System Version"
     },
+    {
+      :search => "headers[content-security-policy]",
+      :regexp => /(?:citrixng|com\.citrix\.nsgclient|nsgcepa):\/\/|\/nscsp_violation\/report_uri/i,
+      :name => "NetScaler login-page CSP token"
+    },
   ]
 
   # Version detection for Citrix NetScaler
