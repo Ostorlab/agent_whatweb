@@ -15,6 +15,7 @@ TITLE_ONLY = File.read(File.join(FIXTURES, "title-only.html"))
 PROSE = File.read(File.join(FIXTURES, "prose.html"))
 TITLE_AND_ASSET = File.read(File.join(FIXTURES, "title-and-asset-only.html"))
 TITLE_AND_CONFIG = File.read(File.join(FIXTURES, "title-and-config-only.html"))
+WRONG_TITLE = File.read(File.join(FIXTURES, "wrong-title.html"))
 EMPTY = ""
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_xnote_check.rb <plugins directory>"
@@ -47,6 +48,7 @@ cases = {
   "prose page mentioning Xnote" => [PROSE, false, HTML_TYPE],
   "title and asset only" => [TITLE_AND_ASSET, false, HTML_TYPE],
   "title and config only" => [TITLE_AND_CONFIG, false, HTML_TYPE],
+  "asset and config with non-Xnote title" => [WRONG_TITLE, false, HTML_TYPE],
   "empty body" => [EMPTY, false, TEXT_PLAIN],
 }
 
