@@ -46,8 +46,8 @@ def page_matched?(plugin, page)
 end
 
 cases = {
-  "SGLang 0.5.20 default root" => [VULNERABLE_ROOT, true],
-  "SGLang 1.0.0 default root" => [FIXED_ROOT, true],
+  "SGLang 0.5.20 bare root (plain-text proxy)" => [VULNERABLE_ROOT, true],
+  "SGLang 1.0.0 JSON-quoted default root" => [FIXED_ROOT, true],
   "SGLang 0.5.20 root with trailing newline" => ["#{VULNERABLE_ROOT}\n", true],
   "SGLang 1.0.0 root with different casing" => [FIXED_ROOT.downcase, true],
   "Ollama-compatible root" => [OLLAMA_ROOT, false],
@@ -73,8 +73,9 @@ end
 if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
   # The real root is text/plain, not HTML.
-  runtime_cases = cases.transform_values do |body, expected|
-    [body, expected, nil, 200, "text/plain; charset=utf-8"]
+  runtime_cases = cases.to_h do |name, (body, expected)|
+    content_type = body.start_with?('"') ? "application/json" : "text/plain; charset=utf-8"
+    [name, [body, expected, nil, 200, content_type]]
   end
   check_whatweb_runtime("SGLang", "sglang.rb", runtime_cases, plugins_directory)
 end
