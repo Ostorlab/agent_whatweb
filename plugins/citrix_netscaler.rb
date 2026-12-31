@@ -30,7 +30,7 @@ Plugin.define do
     },
     {
       :search => "headers[content-security-policy]",
-      :regexp => /(?:citrixng|com\.citrix\.nsgclient|nsgcepa):\/\/|\/nscsp_violation\/report_uri/,
+      :regexp => /(?:citrixng|com\.citrix\.nsgclient|nsgcepa):\/\/|\/nscsp_violation\/report_uri/i,
       :name => "NetScaler login-page CSP token"
     },
   ]
