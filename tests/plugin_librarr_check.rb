@@ -14,6 +14,7 @@ FIXED_LANDING = File.read(File.join(FIXTURES, "landing-1.4.1.html"))
 TITLE_ONLY = File.read(File.join(FIXTURES, "title-only.html"))
 ASSET_AND_ROOT_ONLY = File.read(File.join(FIXTURES, "asset-and-root-only.html"))
 TITLE_AND_ASSET_ONLY = File.read(File.join(FIXTURES, "title-and-asset-only.html"))
+TITLE_AND_ROOT_ONLY = File.read(File.join(FIXTURES, "title-and-root-only.html"))
 PROSE = File.read(File.join(FIXTURES, "prose.html"))
 EMPTY = ""
 
@@ -46,6 +47,7 @@ cases = {
   "title-only lookalike" => [TITLE_ONLY, false, HTML_TYPE],
   "asset and root with non-Librarr title" => [ASSET_AND_ROOT_ONLY, false, HTML_TYPE],
   "title and asset without SPA root" => [TITLE_AND_ASSET_ONLY, false, HTML_TYPE],
+  "title and SPA root without bundle" => [TITLE_AND_ROOT_ONLY, false, HTML_TYPE],
   "prose page mentioning Librarr" => [PROSE, false, HTML_TYPE],
   "empty body" => [EMPTY, false, TEXT_PLAIN],
 }
