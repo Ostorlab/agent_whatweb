@@ -6,19 +6,17 @@ import pathlib
 import shutil
 import subprocess
 
-import pytest
-
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_sglang_check.rb"
 
 
 def testPlugin_whenSglangRootBannerOrLookalikes_matchesOnlyTheBanner() -> None:
     """The exact root banner identifies SGLang; prose and HTML pages do not."""
-    if shutil.which("ruby") is None:
-        pytest.skip("ruby is required for the WhatWeb plugin behavioural test")
+    ruby = shutil.which("ruby")
+    assert ruby is not None
     result = subprocess.run(
         [
-            "ruby",
+            ruby,
             str(CHECK_SCRIPT),
             str(PLUGINS_DIRECTORY),
         ],
