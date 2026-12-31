@@ -45,18 +45,23 @@ def page_matched?(plugin, page)
   end
 end
 
+TEXT_PLAIN = "text/plain; charset=utf-8"
+JSON_TYPE = "application/json; charset=utf-8"
+HTML_TYPE = "text/html; charset=utf-8"
+
 cases = {
-  "SGLang 0.5.20 bare root (plain-text proxy)" => [VULNERABLE_ROOT, true],
-  "SGLang 1.0.0 JSON-quoted default root" => [FIXED_ROOT, true],
-  "SGLang 0.5.20 root with trailing newline" => ["#{VULNERABLE_ROOT}\n", true],
-  "SGLang 1.0.0 root with different casing" => [FIXED_ROOT.downcase, true],
-  "Ollama-compatible root" => [OLLAMA_ROOT, false],
-  "prose page mentioning SGLang" => [PROSE_PAGE, false],
-  "HTML page repeating the banner" => [HTML_MARKER_PAGE, false],
-  "empty body" => [EMPTY, false],
+  "SGLang 0.5.20 bare root (plain-text proxy)" => [VULNERABLE_ROOT, true, TEXT_PLAIN],
+  "SGLang 1.0.0 JSON-quoted default root" => [FIXED_ROOT, true, JSON_TYPE],
+  "SGLang 1.0.0 JSON root with leading whitespace" => ["  #{FIXED_ROOT}\n", true, JSON_TYPE],
+  "SGLang 0.5.20 root with trailing newline" => ["#{VULNERABLE_ROOT}\n", true, TEXT_PLAIN],
+  "SGLang 1.0.0 root with different casing" => [FIXED_ROOT.downcase, true, JSON_TYPE],
+  "Ollama-compatible root" => [OLLAMA_ROOT, false, TEXT_PLAIN],
+  "prose page mentioning SGLang" => [PROSE_PAGE, false, HTML_TYPE],
+  "HTML page repeating the banner" => [HTML_MARKER_PAGE, false, HTML_TYPE],
+  "empty body" => [EMPTY, false, TEXT_PLAIN],
 }
 
-failures = cases.filter_map do |name, (body, expected)|
+failures = cases.filter_map do |name, (body, expected, _content_type)|
   actual = page_matched?(plugin, body)
   problems = []
   problems << "expected product #{expected}, got #{actual}" if actual != expected
@@ -72,9 +77,7 @@ end
 
 if ENV.key?("WHATWEB_BINARY")
   require_relative "whatweb_runtime_check"
-  # The real root is text/plain, not HTML.
-  runtime_cases = cases.to_h do |name, (body, expected)|
-    content_type = body.start_with?('"') ? "application/json" : "text/plain; charset=utf-8"
+  runtime_cases = cases.to_h do |name, (body, expected, content_type)|
     [name, [body, expected, nil, 200, content_type]]
   end
   check_whatweb_runtime("SGLang", "sglang.rb", runtime_cases, plugins_directory)
