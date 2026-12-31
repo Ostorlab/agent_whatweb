@@ -31,6 +31,7 @@ plugin = Plugin.plugins.fetch(0)
 abort "expected plugin name SGLang" unless plugin.name == "SGLang"
 abort "expected website https://github.com/sgl-project/sglang" unless plugin.website == "https://github.com/sgl-project/sglang"
 abort "expected exactly one match" unless plugin.matches.length == 1
+abort "expected no version matcher" if plugin.matches.any? { |match| match.key?(:version) }
 
 def page_matched?(plugin, page)
   plugin.matches.any? do |match|
@@ -61,6 +62,7 @@ failures = cases.filter_map do |name, (body, expected, expected_version)|
   actual = page_matched?(plugin, body)
   problems = []
   problems << "expected product #{expected}, got #{actual}" if actual != expected
+  problems << "expected no extracted version, got #{expected_version.inspect}" unless expected_version.nil?
   "#{name}: #{problems.join('; ')}" unless problems.empty?
 end
 
