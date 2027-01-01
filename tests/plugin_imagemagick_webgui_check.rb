@@ -9,8 +9,8 @@ require_relative "whatweb_plugin_stub"
 
 FIXTURES = File.join(__dir__, "fixtures", "imagemagick_webgui")
 
-VULNERABLE_LANDING = File.read(File.join(FIXTURES, "landing-v119.html"))
-FIXED_LANDING = File.read(File.join(FIXTURES, "landing-v110.html"))
+LANDING = File.read(File.join(FIXTURES, "landing-v119.html"))
+HREF_FIRST_LANDING = File.read(File.join(FIXTURES, "landing-manifest-href-first.html"))
 BACKEND_ROOT = File.read(File.join(FIXTURES, "backend-root.json"))
 TITLE_ONLY = File.read(File.join(FIXTURES, "title-only.html"))
 WRONG_TITLE = File.read(File.join(FIXTURES, "wrong-title.html"))
@@ -46,8 +46,8 @@ HTML_TYPE = "text/html; charset=utf-8"
 JSON_TYPE = "application/json"
 
 cases = {
-  "real ImageMagick WebGUI v1.1.9 landing" => [VULNERABLE_LANDING, true, HTML_TYPE],
-  "real ImageMagick WebGUI v1.1.10 landing" => [FIXED_LANDING, true, HTML_TYPE],
+  "real ImageMagick WebGUI landing (v1.1.9 and v1.1.10 share the markup)" => [LANDING, true, HTML_TYPE],
+  "landing with manifest href before rel" => [HREF_FIRST_LANDING, true, HTML_TYPE],
   "real ImageMagick WebGUI backend API root" => [BACKEND_ROOT, true, JSON_TYPE],
   "title-only lookalike" => [TITLE_ONLY, false, HTML_TYPE],
   "description and manifest with wrong title" => [WRONG_TITLE, false, HTML_TYPE],
