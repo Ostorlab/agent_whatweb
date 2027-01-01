@@ -1,7 +1,7 @@
 # Behavioral check for the Dolibarr ERP CRM login-page fingerprint.
 #
 # Usage: ruby plugin_dolibarr_check.rb <plugins directory>
-# Exits 1 if the real vulnerable/fixed landings do not match, a release is not
+# Exits 1 if the shared 24.0.4 landing does not match, a release is not
 # extracted, or a lookalike matches. When WHATWEB_BINARY is set, the fixtures
 # are also run through the real WhatWeb runtime.
 
@@ -9,14 +9,14 @@ require_relative "whatweb_plugin_stub"
 
 FIXTURES = File.join(__dir__, "fixtures", "dolibarr")
 
-VULNERABLE_LANDING = File.read(File.join(FIXTURES, "landing-vulnerable-24.0.4.html"))
-FIXED_LANDING = File.read(File.join(FIXTURES, "landing-fixed-24.0.4.html"))
+SHARED_LANDING = File.read(File.join(FIXTURES, "landing-24.0.4.html"))
 CUSTOM_TITLE = File.read(File.join(FIXTURES, "landing-custom-title-23.0.1.html"))
+MISMATCHED_TITLE = File.read(File.join(FIXTURES, "landing-title-version-mismatch.html"))
 TITLE_ONLY = File.read(File.join(FIXTURES, "title-only.html"))
 PROSE = File.read(File.join(FIXTURES, "prose.html"))
 ACTIONLOGIN_ONLY = File.read(File.join(FIXTURES, "actionlogin-only.html"))
 WRONG_PRODUCT = File.read(File.join(FIXTURES, "wrong-product.html"))
-EMPTY = ""
+EMPTY = File.read(File.join(FIXTURES, "empty.html"))
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_dolibarr_check.rb <plugins directory>"
 load File.join(plugins_directory, "dolibarr.rb")
@@ -51,9 +51,9 @@ TEXT_PLAIN = "text/plain; charset=utf-8"
 HTML_TYPE = "text/html; charset=utf-8"
 
 cases = {
-  "real Dolibarr 24.0.4 vulnerable login" => [VULNERABLE_LANDING, true, "24.0.4", HTML_TYPE],
-  "real Dolibarr 24.0.4 fixed login" => [FIXED_LANDING, true, "24.0.4", HTML_TYPE],
+  "real Dolibarr 24.0.4 login (vulnerable and fixed serve the same landing page)" => [SHARED_LANDING, true, "24.0.4", HTML_TYPE],
   "custom application title 23.0.1" => [CUSTOM_TITLE, true, "23.0.1", HTML_TYPE],
+  "runtime version extracted when it differs from the title" => [MISMATCHED_TITLE, true, "23.0.1", HTML_TYPE],
   "title-only lookalike" => [TITLE_ONLY, false, nil, HTML_TYPE],
   "prose page mentioning Dolibarr" => [PROSE, false, nil, HTML_TYPE],
   "actionlogin-only page" => [ACTIONLOGIN_ONLY, false, nil, HTML_TYPE],
