@@ -17,12 +17,13 @@ VULNERABLE_2_2_56 = <<~HTML
   window['__nocobase_modern_client_prefix__'] = 'v';
   window['__nocobase_api_base_url__'] = '/api/';
   window['__nocobase_api_client_storage_prefix__'] = 'NOCOBASE_';
-  window['__nocobase_api_client_storage_type__'] = 'localStorage';</script><script src="/browser-checker.js?v=1"></script></head>
+  window['__nocobase_api_client_storage_type__'] = 'localStorage';</script><script src="/browser-checker.js?v=1"></script><script type="module" src="/assets/runtime-a6c61a78.js"></script></head>
   <body><div id="root"></div></body>
   </html>
 HTML
 
 FIXED_2_2_57 = VULNERABLE_2_2_56.sub("/assets/runtime-a6c61a78.js", "/assets/runtime-ffffff01.js")
+abort "the fixed landing fixture must differ from the vulnerable one" if FIXED_2_2_57 == VULNERABLE_2_2_56
 
 PREFIX_LANDING = VULNERABLE_2_2_56
   .sub("window['__nocobase_public_path__'] = '/';", "window['__nocobase_public_path__'] = '/console/';")
