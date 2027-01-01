@@ -4,7 +4,7 @@
 #
 # The package ships a standalone editor server whose landing document carries:
 #
-#   <title>Dword</title>
+#   <title>Dword</title> (or <title>Qword</title> in a release that corrects the title)
 #   <script src="/qword/qword.js"></script>
 #
 # The title and editor script path are shipped together in the package's
@@ -13,7 +13,7 @@
 # carries no release, so version extraction is a recorded gap; the companion
 # CVE detector reads its own evidence.
 ##
-qword_landing = /\A(?=.*<title[^>]*>\s*Dword\s*<\/title>)(?=.*<script[^>]*\bsrc\s*=\s*["'][^"']*\/qword\/qword\.js["'])/mi
+qword_landing = /\A(?=.*<title[^>]*>\s*(?:Dword|Qword)\s*<\/title>)(?=.*<script[^>]*\bsrc\s*=\s*["'][^"']*\/qword\/qword\.js["'])/mi
 
 Plugin.define do
   name "Qword"
