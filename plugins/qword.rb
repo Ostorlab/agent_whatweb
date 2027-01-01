@@ -1,5 +1,5 @@
 ##
-# qword web-editor fingerprint for the asset inventory and vulnerable-component
+# Qword web-editor fingerprint for the asset inventory and vulnerable-component
 # matching.
 #
 # The package ships a standalone editor server whose landing document carries:
@@ -16,19 +16,19 @@
 qword_landing = /\A(?=.*<title[^>]*>\s*Dword\s*<\/title>)(?=.*<script[^>]*\bsrc\s*=\s*["'][^"']*\/qword\/qword\.js["'])/mi
 
 Plugin.define do
-  name "qword"
+  name "Qword"
   authors [
     "Ostorlab",
   ]
   version "0.1"
-  description "Identifies the qword CloudCmd web editor from its shipped standalone landing title and editor script path. The landing carries no release; version extraction is a gap."
+  description "Identifies the Qword CloudCmd web editor from its shipped standalone landing title and editor script path. The landing carries no release; version extraction is a gap."
   website "https://github.com/cloudcmd/qword"
 
   matches [
     {
       :search => "body",
       :regexp => qword_landing,
-      :name => "qword landing title and editor script",
+      :name => "Qword landing title and editor script",
     },
   ]
 end
