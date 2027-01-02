@@ -62,7 +62,8 @@ PRODUCTS = {
       "Qword landing with corrected Qword title" => [
         landing("Qword", "/qword/qword.js"), true
       ],
-      "Qword title only" => [title_only("Dword"), false],
+      "Qword title only (shipped Dword title)" => [title_only("Dword"), false],
+      "Qword title only (Qword title)" => [title_only("Qword"), false],
       "Qword script only" => [script_only("/qword/qword.js"), false],
       "Dword landing is not Qword" => [landing("Dword", "/dword/dword.js"), false],
     },
