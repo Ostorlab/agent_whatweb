@@ -42,7 +42,6 @@ Plugin.define do
     {
       :name => "Data-Analysis-Agent landing asset version",
       :search => "body",
-      :regexp => data_analysis_agent_versioned,
       :version => data_analysis_agent_versioned,
     },
   ]

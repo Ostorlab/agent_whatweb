@@ -51,6 +51,10 @@ abort "expected website https://github.com/Zafer-Liu/Data-Analysis-Agent" unless
 
 product_matchers = plugin.matches.select { |match| match[:regexp].is_a?(Regexp) }
 version_matchers = plugin.matches.select { |match| match[:version].is_a?(Regexp) }
+combined = plugin.matches.select do |match|
+  match[:regexp].is_a?(Regexp) && match[:version].is_a?(Regexp)
+end
+abort "match entries must not carry both :regexp and :version: #{combined.inspect}" unless combined.empty?
 
 def product_matched?(matchers, page)
   matchers.any? { |match| page.match?(match[:regexp]) }
