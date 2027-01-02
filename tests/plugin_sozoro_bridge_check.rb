@@ -40,6 +40,19 @@ cases = {
   "proxy-appended expose headers" => [
     true, { "Access-Control-Expose-Headers" => "#{REAL_EXPOSE}, X-Proxy-Trace" }, 404, "text/plain",
   ],
+  "reversed custom expose headers" => [
+    true, { "Access-Control-Expose-Headers" => "X-Received-Bytes, X-File-SHA256" },
+    404, "text/plain",
+  ],
+  "interleaved custom expose headers" => [
+    true,
+    { "Access-Control-Expose-Headers" => "Accept-Ranges, X-File-SHA256, X-Proxy-Trace, X-Received-Bytes" },
+    404, "text/plain",
+  ],
+  "custom header names only as prefixes of other names" => [
+    false, { "Access-Control-Expose-Headers" => "X-File-SHA256-Backup, X-Received-Bytes-Old" },
+    200, "text/plain",
+  ],
   "generic Node 404" => [
     false, { "Content-Type" => "text/plain" }, 404, "text/plain",
   ],
