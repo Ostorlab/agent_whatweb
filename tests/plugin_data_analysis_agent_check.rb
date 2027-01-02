@@ -42,6 +42,7 @@ DOCS_SAMPLE = <<~HTML
 HTML
 
 MISSING_ACTION = LANDING_171.gsub('data-action="addMcpServer"', 'data-action="other"')
+NO_VERSION = LANDING_171.sub("theme_bootstrap.js?v=v1.7.1", "theme_bootstrap.js")
 
 plugins_directory = ARGV[0] or abort "usage: ruby plugin_data_analysis_agent_check.rb <plugins directory>"
 load File.join(plugins_directory, "data_analysis_agent.rb")
@@ -77,6 +78,7 @@ cases = {
   "Chinese title only" => [TITLE_ONLY, false, nil],
   "HTML-escaped documentation sample" => [DOCS_SAMPLE, false, nil],
   "landing without the MCP action" => [MISSING_ACTION, false, nil],
+  "landing without a version query" => [NO_VERSION, true, nil],
 }
 
 failures = cases.filter_map do |name, (body, expected, expected_version)|
