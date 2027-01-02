@@ -13,7 +13,7 @@
 # carries no release, so version extraction is a recorded gap; the companion
 # CVE detector reads its own evidence.
 ##
-deepword_landing = /\A(?=.*<title[^>]*>\s*Deepword\s*<\/title>)(?=.*<script[^>]*\bsrc\s*=\s*["'][^"']*\/deepword\/deepword\.js["'])/mi
+deepword_landing = /\A(?=.*<title[^<>]*>\s*Deepword\s*<\/title>)(?=.*<script[^<>]*\bsrc\s*=\s*["'][^"'<>]*\/deepword\/deepword\.js["'])/mi
 
 Plugin.define do
   name "Deepword"

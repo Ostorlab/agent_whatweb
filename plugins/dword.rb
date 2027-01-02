@@ -13,7 +13,7 @@
 # carries no release, so version extraction is a recorded gap; the companion
 # CVE detector reads its own evidence.
 ##
-dword_landing = /\A(?=.*<title[^>]*>\s*Dword\s*<\/title>)(?=.*<script[^>]*\bsrc\s*=\s*["'][^"']*\/dword\/dword\.js["'])/mi
+dword_landing = /\A(?=.*<title[^<>]*>\s*Dword\s*<\/title>)(?=.*<script[^<>]*\bsrc\s*=\s*["'][^"'<>]*\/dword\/dword\.js["'])/mi
 
 Plugin.define do
   name "Dword"

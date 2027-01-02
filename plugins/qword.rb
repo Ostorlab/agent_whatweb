@@ -13,7 +13,7 @@
 # carries no release, so version extraction is a recorded gap; the companion
 # CVE detector reads its own evidence.
 ##
-qword_landing = /\A(?=.*<title[^>]*>\s*(?:Dword|Qword)\s*<\/title>)(?=.*<script[^>]*\bsrc\s*=\s*["'][^"']*\/qword\/qword\.js["'])/mi
+qword_landing = /\A(?=.*<title[^<>]*>\s*(?:Dword|Qword)\s*<\/title>)(?=.*<script[^<>]*\bsrc\s*=\s*["'][^"'<>]*\/qword\/qword\.js["'])/mi
 
 Plugin.define do
   name "Qword"

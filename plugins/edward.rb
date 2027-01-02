@@ -13,7 +13,7 @@
 # carries no release, so version extraction is a recorded gap; the companion
 # CVE detector reads its own evidence.
 ##
-edward_landing = /\A(?=.*<title[^>]*>\s*Edward\s*<\/title>)(?=.*<script[^>]*\bsrc\s*=\s*["'][^"']*\/edward\/edward\.js["'])/mi
+edward_landing = /\A(?=.*<title[^<>]*>\s*Edward\s*<\/title>)(?=.*<script[^<>]*\bsrc\s*=\s*["'][^"'<>]*\/edward\/edward\.js["'])/mi
 
 Plugin.define do
   name "Edward"
