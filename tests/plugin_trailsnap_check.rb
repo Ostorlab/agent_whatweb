@@ -49,6 +49,14 @@ REORDERED_LANDING = REAL_LANDING
   .sub('<h1 class="boot-splash__title">行影集</h1>',
        '<h1 class="boot-splash__title">行影集</h1><link rel="manifest" href="/manifest.webmanifest" />')
 
+REORDERED_BOOT_SPLASH = REAL_LANDING
+  .sub('<div class="boot-splash" role="status" aria-live="polite" aria-label="行影集正在启动">',
+       '<div aria-label="行影集正在启动" role="status" aria-live="polite" class="boot-splash is-ready">')
+
+QUOTED_DOC_LANDING = '<html><head><title>行影集 ✨</title><link rel="manifest" href="/manifest.webmanifest" /></head>' \
+  '<body><pre>&lt;div class="boot-splash" aria-label="行影集正在启动"&gt;' \
+  '&lt;img class="boot-splash__logo" src="/logo.svg"&gt;</pre></body></html>'
+
 BUILT_LANDING = REAL_LANDING.sub(
   '<script type="module" src="/src/main.ts"></script>',
   '<script type="module" crossorigin src="/assets/index-AbCdEf12.js"></script>' \
@@ -59,6 +67,7 @@ BUILT_LANDING = REAL_LANDING.sub(
 cases = {
   "real shipped landing" => [true, REAL_LANDING],
   "real shipped landing with reordered markers" => [true, REORDERED_LANDING],
+  "boot-splash with aria-label before class and extra class token" => [true, REORDERED_BOOT_SPLASH],
   "built landing with hashed assets" => [true, BUILT_LANDING],
   "title only" => [
     false, "<html><head><title>行影集 ✨</title></head><body></body></html>",
@@ -88,6 +97,7 @@ cases = {
     '<html><head><title>行影集 ✨</title><link rel="manifest" href="/manifest.webmanifest" /></head>' \
     '<body><div class="boot-splash" aria-label="另一个应用正在启动"><img class="boot-splash__logo" src="/logo.svg" /></div></body></html>',
   ],
+  "splash markup quoted as documentation text" => [false, QUOTED_DOC_LANDING],
   "prose mention only" => [
     false,
     "<html><head><title>相册</title></head><body>行影集 正在启动 boot-splash manifest.webmanifest</body></html>",
