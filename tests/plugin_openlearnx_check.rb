@@ -38,6 +38,11 @@ ENDPOINTS_ONLY = '{"status":"Other API","endpoints":{"comprehensive_stats":' \
 PROSE_ONLY = "<html><head><title>OpenLearnX Professional Dashboard API</title></head>" \
              "<body>OpenLearnX dashboard API documentation with /api/health</body></html>"
 
+HTML_EMBEDDED_JSON = '<html><body><pre>{"status":"OpenLearnX Professional Dashboard API",' \
+                     '"comprehensive_stats":"/api/dashboard/comprehensive-stats",' \
+                     '"health":"/api/health",' \
+                     '"unique_certificates":"/certificate/<share_code>"}</pre></body></html>'
+
 STATUS_SUFFIX = '{"status":"OpenLearnX Professional Dashboard API v2",' \
                 '"endpoints":{"comprehensive_stats":"/api/dashboard/comprehensive-stats",' \
                 '"health":"/api/health","unique_certificates":"/certificate/<share_code>"}}'
@@ -64,6 +69,7 @@ cases = {
   "status with only health endpoint" => [STATUS_ONLY, false],
   "endpoints with other status" => [ENDPOINTS_ONLY, false],
   "HTML prose mentioning OpenLearnX" => [PROSE_ONLY, false],
+  "HTML page embedding the exact JSON snippets" => [HTML_EMBEDDED_JSON, false],
   "status with a suffix" => [STATUS_SUFFIX, false],
 }
 

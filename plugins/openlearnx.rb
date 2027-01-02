@@ -18,7 +18,7 @@
 # so version extraction is a recorded gap; the companion CVE-2026-163975 check
 # is behavioural and never version-gated.
 ##
-openlearnx_landing = /\A(?=.*"status"\s*:\s*"OpenLearnX Professional Dashboard API")(?=.*"comprehensive_stats"\s*:\s*"\/api\/dashboard\/comprehensive-stats")(?=.*"health"\s*:\s*"\/api\/health")(?=.*"unique_certificates"\s*:\s*"\/certificate\/<share_code>")/m
+openlearnx_landing = /\A\s*\{(?=.*"status"\s*:\s*"OpenLearnX Professional Dashboard API")(?=.*"comprehensive_stats"\s*:\s*"\/api\/dashboard\/comprehensive-stats")(?=.*"health"\s*:\s*"\/api\/health")(?=.*"unique_certificates"\s*:\s*"\/certificate\/<share_code>")/m
 
 Plugin.define do
   name "OpenLearnX"
