@@ -111,6 +111,10 @@ cases = {
     false,
     '<html><head><title>Loading</title></head><body><div class="splash">Loading...</div></body></html>',
   ],
+  "title followed by unclosed angle brackets" => [
+    false,
+    '<html><head><title>行影集 ✨</title></head><body>' + ("<" * 50_000) + "</body></html>",
+  ],
 }
 
 if regexp
@@ -118,6 +122,16 @@ if regexp
     actual = body.match?(regexp)
     failures << "#{name}: expected #{expected}, got #{actual}" if actual != expected
   end
+  adversarial_body = cases.fetch("title followed by unclosed angle brackets").last
+  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  begin
+    limited = Regexp.new(regexp.source, regexp.options, timeout: 1.0)
+    limited.match?(adversarial_body)
+  rescue Regexp::TimeoutError
+    failures << "title followed by unclosed angle brackets: regex exceeded 1s"
+  end
+  elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+  failures << "title followed by unclosed angle brackets: took #{elapsed.round(3)}s" if elapsed > 1.0
 end
 
 abort failures.join("\n") unless failures.empty?
