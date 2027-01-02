@@ -4,41 +4,7 @@
 # Exits 1 if a genuine Sozoro Bridge root response does not match, or a
 # lookalike matches. When WHATWEB_BINARY is set, the header fixtures are also
 # run through the real WhatWeb runtime.
-
-class Plugin
-  @plugins = []
-  ALLOWED = %i[name authors version description website dorks matches passive aggressive].freeze
-
-  class << self
-    attr_reader :plugins
-
-    def define(&block)
-      plugin = new
-      plugin.instance_eval(&block)
-      @plugins << plugin
-    end
-  end
-
-  ALLOWED.each do |attribute|
-    define_method(attribute) do |value = nil|
-      instance_variable_set("@#{attribute}", value) unless value.nil?
-      instance_variable_get("@#{attribute}")
-    end
-  end
-
-  def matches(value = nil)
-    @matches = value unless value.nil?
-    @matches || []
-  end
-
-  def method_missing(name, *_args, &_block)
-    raise NoMethodError, "unknown WhatWeb Plugin DSL attribute: #{name}"
-  end
-
-  def respond_to_missing?(name, _include_private = false)
-    ALLOWED.include?(name)
-  end
-end
+require_relative "whatweb_plugin_stub"
 
 plugins_directory = ARGV[0]
 load File.join(plugins_directory, "sozoro_bridge.rb")
