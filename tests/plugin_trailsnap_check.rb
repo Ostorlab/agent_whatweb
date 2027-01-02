@@ -85,7 +85,14 @@ cases = {
   "missing boot logo class" => [
     false,
     '<html><head><title>行影集 ✨</title><link rel="manifest" href="/manifest.webmanifest" /></head>' \
-    '<body><div class="boot-splash" aria-label="行影集正在启动"></div></body></html>',
+    '<body><div class="boot-splash" aria-label="行影集正在启动">' \
+    '<div class="boot-splash__logo-wrap"></div></div></body></html>',
+  ],
+  "data-prefixed attributes do not satisfy real attributes" => [
+    false,
+    '<html><head><title>行影集 ✨</title><link rel="manifest" href="/manifest.webmanifest" /></head>' \
+    '<body><div data-class="boot-splash" data-aria-label="行影集正在启动">' \
+    '<img class="boot-splash__logo" src="/logo.svg" /></div></body></html>',
   ],
   "missing manifest link" => [
     false,

@@ -32,7 +32,7 @@ Plugin.define do
   matches [
     {
       :search => "body",
-      :regexp => /\A(?=[\s\S]*<title[^<>]*>\s*行影集\s*✨\s*<\/title>)(?=[\s\S]*<[a-z][^<>]*\bclass=["'][^"']*\bboot-splash\b[^"']*["'][^<>]*>)(?=[\s\S]*<[a-z][^<>]*\baria-label=["']行影集正在启动["'][^<>]*>)(?=[\s\S]*<[a-z][^<>]*\bclass=["'][^"']*\bboot-splash__logo\b[^"']*["'][^<>]*>)(?=[\s\S]*<link[^<>]*\bhref=["']\/manifest\.webmanifest["'][^<>]*>)/,
+      :regexp => /\A(?=[\s\S]*<title[^<>]*>\s*行影集\s*✨\s*<\/title>)(?=[\s\S]*<[a-z][^<>]*(?<=[\s"'])class=["'][^"']*(?<=[\s"'])boot-splash(?=[\s"'])[^"']*["'][^<>]*>)(?=[\s\S]*<[a-z][^<>]*(?<=[\s"'])aria-label=["']行影集正在启动["'][^<>]*>)(?=[\s\S]*<[a-z][^<>]*(?<=[\s"'])class=["'][^"']*(?<=[\s"'])boot-splash__logo(?=[\s"'])[^"']*["'][^<>]*>)(?=[\s\S]*<link[^<>]*(?<=[\s"'])href=["']\/manifest\.webmanifest["'][^<>]*>)/,
       :name => "TrailSnap boot-splash landing",
     },
   ]
