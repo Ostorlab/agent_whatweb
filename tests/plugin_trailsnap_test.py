@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import pathlib
-import shutil
 import subprocess
-
-import pytest
 
 PLUGINS_DIRECTORY = pathlib.Path(__file__).parent.parent / "plugins"
 CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_trailsnap_check.rb"
@@ -14,8 +11,6 @@ CHECK_SCRIPT = pathlib.Path(__file__).parent / "plugin_trailsnap_check.rb"
 
 def testPlugin_whenTrailSnapLandingOrLookalike_matchesOnlyTrailSnap() -> None:
     """The shipped boot-splash landing markers identify TrailSnap."""
-    if shutil.which("ruby") is None:
-        pytest.skip("ruby is required to exercise the TrailSnap plugin check")
     result = subprocess.run(
         [
             "ruby",

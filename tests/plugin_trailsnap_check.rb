@@ -125,20 +125,16 @@ cases = {
 }
 
 if regexp
+  limited = Regexp.new(regexp.source, regexp.options, timeout: 1.0)
   cases.each do |name, (expected, body)|
-    actual = body.match?(regexp)
+    begin
+      actual = limited.match?(body)
+    rescue Regexp::TimeoutError
+      failures << "#{name}: regex exceeded 1s"
+      next
+    end
     failures << "#{name}: expected #{expected}, got #{actual}" if actual != expected
   end
-  adversarial_body = cases.fetch("title followed by unclosed angle brackets").last
-  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-  begin
-    limited = Regexp.new(regexp.source, regexp.options, timeout: 1.0)
-    limited.match?(adversarial_body)
-  rescue Regexp::TimeoutError
-    failures << "title followed by unclosed angle brackets: regex exceeded 1s"
-  end
-  elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
-  failures << "title followed by unclosed angle brackets: took #{elapsed.round(3)}s" if elapsed > 1.0
 end
 
 abort failures.join("\n") unless failures.empty?
