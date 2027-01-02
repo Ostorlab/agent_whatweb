@@ -7,11 +7,11 @@
 #   <title>Deepword</title>
 #   <script src="/deepword/deepword.js"></script>
 #
-# The title and editor script path are shipped together in the package's
-# standalone landing; both are required so a title-only page, a script-only page
-# and a page carrying two editor packages' markers are not matched. The landing
-# carries no release, so version extraction is a recorded gap; the companion
-# CVE detector reads its own evidence.
+# The title and editor script path must belong to the same package: both are
+# required, so a title-only page, a script-only page, and a page combining a
+# title from one package with another package's script are not matched. The
+# landing carries no release, so version extraction is a recorded gap; the
+# companion CVE detector reads its own evidence.
 ##
 deepword_landing = /\A(?=.*<title[^<>]*>\s*Deepword\s*<\/title>)(?=.*<script[^<>]*\bsrc\s*=\s*["'][^"'<>]*\/deepword\/deepword\.js["'])/mi
 
