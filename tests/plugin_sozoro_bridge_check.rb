@@ -89,10 +89,6 @@ cases = {
     false, { "Access-Control-Expose-Headers" => "Content-Range, X-Received-Bytes" },
     200, "text/plain",
   ],
-  "reversed custom headers" => [
-    false, { "Access-Control-Expose-Headers" => "X-Received-Bytes, X-File-SHA256" },
-    200, "text/plain",
-  ],
   "empty expose headers" => [
     false, { "Access-Control-Expose-Headers" => "" }, 200, "text/plain",
   ],

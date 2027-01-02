@@ -16,7 +16,10 @@
 #
 # Those two custom header names together are shipped by the Bridge and do not
 # appear on a generic Node/Express 404; the allow-headers list is supporting
-# context. The public `/health` and `/version` documents that name the service
+# context. `Access-Control-Expose-Headers` is an unordered set, so the two
+# names are matched with order-independent lookaheads rather than as an
+# adjacent pair: a proxy that sorts or inserts names between them still
+# matches, while a page carrying only one custom name does not. The public `/health` and `/version` documents that name the service
 # and release are on separate paths, which default-aggression WhatWeb does not
 # fetch, so the release is a recorded version-extraction gap; the companion
 # CVE-2026-163955 Asteroid rule reads `/health` and `/version` itself.
@@ -33,7 +36,7 @@ Plugin.define do
   matches [
     {
       :search => "headers[access-control-expose-headers]",
-      :regexp => /(?:^|,)\s*X-File-SHA256\s*,\s*X-Received-Bytes\s*(?:,|$)/i,
+      :regexp => /(?=.*(?:^|,)\s*X-File-SHA256\s*(?:,|$))(?=.*(?:^|,)\s*X-Received-Bytes\s*(?:,|$))/i,
       :name => "Sozoro Bridge file transfer CORS expose headers",
     },
   ]
