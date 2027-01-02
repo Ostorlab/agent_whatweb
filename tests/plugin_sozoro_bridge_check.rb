@@ -6,7 +6,7 @@
 # run through the real WhatWeb runtime.
 require_relative "whatweb_plugin_stub"
 
-plugins_directory = ARGV[0]
+plugins_directory = ARGV[0] or abort "usage: ruby plugin_sozoro_bridge_check.rb <plugins directory>"
 load File.join(plugins_directory, "sozoro_bridge.rb")
 plugin = Plugin.plugins.last
 match = plugin.matches.find do |candidate|
@@ -47,6 +47,10 @@ cases = {
   "interleaved custom expose headers" => [
     true,
     { "Access-Control-Expose-Headers" => "Accept-Ranges, X-File-SHA256, X-Proxy-Trace, X-Received-Bytes" },
+    404, "text/plain",
+  ],
+  "lowercased custom expose headers" => [
+    true, { "Access-Control-Expose-Headers" => "Accept-Ranges, x-file-sha256, x-received-bytes" },
     404, "text/plain",
   ],
   "custom header names only as prefixes of other names" => [
